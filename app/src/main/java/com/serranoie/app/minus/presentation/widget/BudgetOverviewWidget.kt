@@ -138,7 +138,7 @@ class BudgetOverviewWidget : GlanceAppWidget() {
             Spacer(modifier = GlanceModifier.width(8.dp))
 
             Box(
-                modifier = GlanceModifier.defaultWeight().height(20.dp),
+                modifier = GlanceModifier.defaultWeight().height(28.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -154,7 +154,7 @@ class BudgetOverviewWidget : GlanceAppWidget() {
                 if (daysCount > 0) {
                     Box(
                         modifier = GlanceModifier.fillMaxWidth(),
-                        contentAlignment = Alignment.TopCenter
+                        contentAlignment = Alignment.Center
                     ) {
                         Box(
                             modifier = GlanceModifier
