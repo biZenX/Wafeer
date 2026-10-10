@@ -85,23 +85,12 @@ android {
     val releaseStorePassword = keystoreProps.getProperty("storePassword")
     val releaseKeyAlias = keystoreProps.getProperty("keyAlias")
     val releaseKeyPassword = keystoreProps.getProperty("keyPassword")
-    val fallbackKeystore = rootProject.file("keystore/wafeer-release.jks")
-    val hasExplicitReleaseSigningConfig = listOf(
+    val hasReleaseSigningConfig = listOf(
         releaseStoreFile,
         releaseStorePassword,
         releaseKeyAlias,
         releaseKeyPassword,
     ).all { v -> !v.isNullOrBlank() }
-
-    val effectiveStoreFile = when {
-        hasExplicitReleaseSigningConfig -> File(releaseStoreFile!!)
-        fallbackKeystore.exists() -> fallbackKeystore
-        else -> null
-    }
-    val ***REMOVED*** = if (hasExplicitReleaseSigningConfig) ***REMOVED*** else "wafeer_release_pwd"
-    val effectiveKeyAlias = if (hasExplicitReleaseSigningConfig) releaseKeyAlias!! else "wafeer"
-    val ***REMOVED*** = if (hasExplicitReleaseSigningConfig) ***REMOVED*** else "wafeer_release_pwd"
-    val hasReleaseSigningConfig = effectiveStoreFile != null && effectiveStoreFile.exists()
 
     defaultConfig {
         applicationId = "com.wafeer.app"
@@ -126,9 +115,9 @@ android {
     signingConfigs {
         if (hasReleaseSigningConfig) {
             create("release") {
-                storeFile = effectiveStoreFile
+                storeFile = File(releaseStoreFile!!)
                 storePassword = ***REMOVED***
-                keyAlias = effectiveKeyAlias
+                keyAlias = releaseKeyAlias!!
                 keyPassword = ***REMOVED***
             }
         }
