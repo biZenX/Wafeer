@@ -46,7 +46,7 @@ jobs:
         if: failure()
         run: |
           if [ -f android-validation.log ]; then
-            grep -E '^(e: |e: file:|FAILURE:|\* What went wrong:|> |\* Exception is:|[[:space:]]*Caused by:|Execution failed for task)' android-validation.log | tail -30 | while IFS= read -r line; do
+            grep -E '^(e: |FAILURE:|[[:space:]]*Caused by:|Execution failed for task|[0-9]+ tests completed)' android-validation.log | head -8 | while IFS= read -r line; do
               line="${line//'%'/'%25'}"
               line="${line//$'\r'/'%0D'}"
               echo "::error::$line"
