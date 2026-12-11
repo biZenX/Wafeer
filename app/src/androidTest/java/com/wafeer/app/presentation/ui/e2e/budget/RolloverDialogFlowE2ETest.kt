@@ -327,7 +327,6 @@ class RolloverDialogFlowE2ETest {
                             }
                         },
                         onCarryToNextDay = {},
-                        onViewAnalytics = null,
                         onDismiss = {},
                     )
                 }
