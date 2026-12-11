@@ -69,4 +69,31 @@ class EvaluatorTest {
         assertNull(evaluateExpression("2/0"))
         assertNull(evaluateExpression("10+5/0"))
     }
+    @Test
+    fun `parentheses and percentages follow calculator precedence`() {
+        assertEquals("20", evaluateExpression("(2+3)×4"))
+        assertEquals("21", evaluateExpression("((1+2)×(3+4))"))
+        assertEquals("-5", evaluateExpression("-(2+3)"))
+        assertEquals("5", evaluateExpression("(2+3"))
+        assertEquals("0.5", evaluateExpression("50%"))
+        assertEquals("20", evaluateExpression("200×10%"))
+        assertEquals("220", evaluateExpression("200+10%"))
+        assertEquals("180", evaluateExpression("200-10%"))
+        assertEquals("115", evaluateExpression("100+(10+5)%"))
+        assertNull(evaluateExpression("2**3"))
+        assertNull(evaluateExpression("()"))
+        assertNull(evaluateExpression("5)"))
+    }
+
+    @Test
+    fun `category splitting respects parentheses in calculated amounts`() {
+        val result = splitExpense("(2+3)*4+10", "Food+Travel")
+        assertEquals(
+            SplitOutcome.Split(listOf(
+                ExpenseSplit("Food", java.math.BigDecimal("20")),
+                ExpenseSplit("Travel", java.math.BigDecimal("10")),
+            )),
+            result,
+        )
+    }
 }

@@ -36,7 +36,25 @@ private fun isSignedInput(input: String): Boolean = input.trim().let { it.starts
 private fun positiveAmount(term: String): BigDecimal? =
     evaluateExpression(term)?.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
 
-private fun amountTerms(input: String): List<String> = input.trim().split('+')
+// A plus inside parentheses belongs to the calculation, not to the next category.
+private fun amountTerms(input: String): List<String> {
+    val text = input.trim()
+    val terms = mutableListOf<String>()
+    var depth = 0
+    var start = 0
+    text.forEachIndexed { index, char ->
+        when (char) {
+            '(' -> depth++
+            ')' -> if (depth > 0) depth--
+            '+' -> if (depth == 0) {
+                terms.add(text.substring(start, index))
+                start = index + 1
+            }
+        }
+    }
+    terms.add(text.substring(start))
+    return terms
+}
 
 internal fun previewSplit(input: String, comment: String): List<SplitPreview> {
     val categories = splitCategories(comment)
