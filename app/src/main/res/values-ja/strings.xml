@@ -1039,5 +1039,4 @@
     <string name="about_developer">Developer: Abdulrhman</string>
     <!-- Credits -->
     <string name="about_foss_badge">100% 自由かつオープンソース</string>
-    <string name="about_credits_summary">Abdulrhman (@biZenX) が開発 • Isaac Serrano による Minus アプリを基盤として</string>
 </resources>

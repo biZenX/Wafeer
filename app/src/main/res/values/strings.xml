@@ -1231,7 +1231,6 @@
     <string name="about_architecture_tag">M3 Expressive</string>
     <string name="about_foss_badge">مفتوح المصدر 100%</string>
     <!-- Credits -->
-    <string name="about_credits_summary">تطوير وفير بواسطة عبدالرحمن (@biZenX) • مبني على تطبيق Minus للمطور Isaac Serrano</string>
 
     <!-- Planned Expenses & Recurrent Once -->
     <string name="planned_expense_title">Planned Expense</string>

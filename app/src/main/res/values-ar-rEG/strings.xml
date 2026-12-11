@@ -850,5 +850,4 @@
     <string name="settings_reset_tips_toast">تمت إعادة تفعيل كل النصائح بنجاح</string>
     <!-- Credits -->
     <string name="about_developer_name">عبدالرحمن</string>
-    <string name="about_credits_summary">تطوير وفير بواسطة عبدالرحمن (@biZenX) • مبني على تطبيق Minus للمطور Isaac Serrano</string>
 </resources>

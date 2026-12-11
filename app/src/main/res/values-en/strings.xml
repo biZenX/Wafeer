@@ -1200,7 +1200,6 @@
     <string name="about_architecture_tag">M3 Expressive</string>
     <string name="about_foss_badge">100% Free &amp; Open Source</string>
     <!-- Credits -->
-    <string name="about_credits_summary">Wafeer developed by Abdulrhman (@biZenX) • Built on the Minus app by Isaac Serrano</string>
 
     <!-- Planned Expenses & Recurrent Once -->
     <string name="planned_expense_title">Planned Expense</string>
