@@ -178,7 +178,6 @@ class SmartToolsViewModelTest {
 
             val tabs = listOf(
                 SmartToolTab.COMMITMENTS,
-                SmartToolTab.WALLET_PARSER,
                 SmartToolTab.MICRO_GOALS,
                 SmartToolTab.WISHLIST_48H,
                 SmartToolTab.FUN_FUND,
