@@ -42,4 +42,52 @@ jobs:
         run: ./gradlew :app:compileFossDebugKotlin :wear:compileDebugKotlin :sync-contract:compileKotlin
 
       - name: Verify screenshots
-        run: ./gradlew :app:verifyPaparazziFossDebug
+        run: |
+          set +e
+          ./gradlew :app:verifyPaparazziFossDebug --stacktrace 2>&1 | tee screenshot-verification.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Surface screenshot errors
+        if: failure()
+        run: |
+          if [ -f screenshot-verification.log ]; then
+            grep -E '^(e: |FAILURE:|\* What went wrong:|[[:space:]]*Caused by:|Execution failed for task|[0-9]+ tests completed)' screenshot-verification.log | head -8 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done || true
+          fi
+
+      - name: Summarize failed screenshot tests
+        if: failure()
+        run: |
+          python3 - <<'PYCODE'
+          import glob
+          import xml.etree.ElementTree as ET
+          failures = []
+          for path in glob.glob('app/build/test-results/testFossDebugUnitTest/TEST-*.xml'):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              for case in root.iter('testcase'):
+                  failure = case.find('failure')
+                  if failure is not None:
+                      message = failure.get('message', '').splitlines()[0][:300]
+                      failures.append(f"{case.get('classname')}.{case.get('name')}: {message}")
+          if failures:
+              text = '\n'.join(failures[:30]).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::error title=Failed screenshot tests::{text}')
+          PYCODE
+
+      - name: Upload screenshot reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-verification-reports
+          if-no-files-found: ignore
+          path: |
+            screenshot-verification.log
+            app/build/reports/**
+            app/build/paparazzi/**
+            app/build/test-results/**
