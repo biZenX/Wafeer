@@ -33,13 +33,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build and run unit tests
-        run: >-
-          ./gradlew --no-daemon --continue --stacktrace
-          :app:assembleFossDebug
-          :app:assembleFossDebugAndroidTest
-          :wear:assembleDebug
-          :sync-contract:test
-          :app:testFossDebugUnitTest
+        run: |
+          set +e
+          ./gradlew --no-daemon --continue --stacktrace \
+            :app:assembleFossDebug \
+            :app:assembleFossDebugAndroidTest \
+            :wear:assembleDebug \
+            :sync-contract:test \
+            :app:testFossDebugUnitTest 2>&1 | tee android-validation.log
+          exit "${PIPESTATUS[0]}"
+      - name: Surface build errors
+        if: failure()
+        run: |
+          if [ -f android-validation.log ]; then
+            grep -E '^(e: |e: file:|FAILURE:|\* What went wrong:|> |\* Exception is:|[[:space:]]*Caused by:|Execution failed for task)' android-validation.log | tail -30 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done || true
+          fi
       - name: Upload test and build reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -47,6 +59,7 @@ jobs:
           name: android-unit-reports
           if-no-files-found: warn
           path: |
+            android-validation.log
             **/build/reports/**
             **/build/test-results/**
       - name: Upload debug APK
