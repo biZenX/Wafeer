@@ -16,10 +16,10 @@ class PlannedPreviewTest {
         val settings = BudgetSettings(
             period = BudgetPeriod.MONTHLY,
             splitMode = BudgetSplitMode.STATIC,
-            periodStartDate = LocalDate.of(2026, 11, 1),
+            startDate = LocalDate.of(2026, 11, 1),
             totalBudget = BigDecimal("1000.00")
         )
-        val state = BudgetState(
+        val state = BudgetState.EMPTY.copy(
             totalBudget = BigDecimal("1000.00"),
             totalSpentInPeriod = BigDecimal("200.00"),
             daysRemaining = 10,
