@@ -22,6 +22,10 @@ internal fun splitExpense(input: String, comment: String): SplitOutcome {
     val terms = amountTerms(input)
     if (terms.size != categories.size) return SplitOutcome.Mismatch(terms.size, categories.size)
     val amounts = terms.map { positiveAmount(it) ?: return SplitOutcome.InvalidAmount }
+    // Relative percentages (for example 100+10%) depend on the preceding total.
+    // Never save separate category amounts that add up to a different total.
+    val total = evaluateExpression(input)?.toBigDecimalOrNull() ?: return SplitOutcome.InvalidAmount
+    if (amounts.sumOf { it }.compareTo(total) != 0) return SplitOutcome.InvalidAmount
     return SplitOutcome.Split(categories.zip(amounts, ::ExpenseSplit))
 }
 

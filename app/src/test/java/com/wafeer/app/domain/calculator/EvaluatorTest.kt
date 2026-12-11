@@ -96,4 +96,9 @@ class EvaluatorTest {
             result,
         )
     }
+    @Test
+    fun `category split cannot silently change a relative percentage total`() {
+        assertEquals("110", evaluateExpression("100+10%"))
+        assertEquals(SplitOutcome.InvalidAmount, splitExpense("100+10%", "Food+Travel"))
+    }
 }
