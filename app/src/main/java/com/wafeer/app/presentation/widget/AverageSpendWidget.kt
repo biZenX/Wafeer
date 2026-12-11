@@ -40,10 +40,11 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.wafeer.app.R
+import com.wafeer.app.domain.calculator.averageDailySpend
+import com.wafeer.app.domain.calculator.averageSpendDays
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.presentation.util.font.format.formatCurrencySymbolOnly
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.Date
 
 private const val AVERAGE_CHART_BAR_COUNT = 10
@@ -199,9 +200,10 @@ suspend fun updateAverageSpendWidget(
     startDate: Date,
     endDate: Date,
 ) {
-    val activeSpends = spends.filterNot { it.isDeleted }
-    val days = calculateAverageSpendDays(startDate, endDate)
-    val average = calculateAverageSpend(activeSpends, days)
+    val activeSpends = spends.filter { !it.isDeleted && it.amount > BigDecimal.ZERO }
+    val zone = java.time.ZoneId.systemDefault()
+    val days = averageSpendDays(startDate.toInstant().atZone(zone).toLocalDate(), endDate.toInstant().atZone(zone).toLocalDate())
+    val average = averageDailySpend(activeSpends.map { it.amount }, days)
     val averageDisplay = average?.let {
         formatCurrencySymbolOnly(
             value = it,
@@ -231,17 +233,6 @@ suspend fun updateAverageSpendWidget(
         }
         AverageSpendWidget().update(context, glanceId)
     }
-}
-
-private fun calculateAverageSpendDays(startDate: Date, endDate: Date): Int {
-    val diff = endDate.time - startDate.time
-    return (diff / (1000 * 60 * 60 * 24)).toInt().coerceAtLeast(1)
-}
-
-private fun calculateAverageSpend(spends: List<Transaction>, days: Int): BigDecimal? {
-    if (spends.isEmpty()) return null
-    val totalAmount = spends.sumOf { it.amount }
-    return totalAmount.divide(days.toBigDecimal(), 2, RoundingMode.HALF_EVEN)
 }
 
 @Preview(widthDp = 180, heightDp = 120)
