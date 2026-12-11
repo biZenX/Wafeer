@@ -182,7 +182,9 @@ class SupportedCurrency(
             SupportedCurrency("AZN", "₼"),
             SupportedCurrency("QAR", "QAR"),
             SupportedCurrency("AED", "AED"),
-            SupportedCurrency("CRC", "₡")
+            SupportedCurrency("CRC", "₡"),
+            SupportedCurrency("LKR", "LKR"),
+            SupportedCurrency("NPR", "रु")
         )
 
         fun findByCode(code: String): SupportedCurrency? =
@@ -266,6 +268,7 @@ data class SupportedCurrencyData(
             "COP", // Colombian Peso
             "PKR", // Pakistani Rupee
             "VND", // Vietnamese Dong
+            "LKR", // Sri Lankan Rupee
         )
 
         private val SUPPORTED_CODES: List<Pair<String, SymbolPosition>> = listOf(
@@ -349,6 +352,8 @@ data class SupportedCurrencyData(
             "QAR" to SymbolPosition.START,
             "AED" to SymbolPosition.START,
             "CRC" to SymbolPosition.START,
+            "LKR" to SymbolPosition.START,
+            "NPR" to SymbolPosition.START,
         )
 
         private fun fractionDigits(code: String): Int =
