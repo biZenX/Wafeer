@@ -1050,5 +1050,4 @@
     <string name="about_developer">Developer: Abdulrhman</string>
     <!-- Credits -->
     <string name="about_foss_badge">100% свободное и открытое ПО</string>
-    <string name="about_credits_summary">Разработано Abdulrhman (@biZenX) • На основе приложения Minus от Isaac Serrano</string>
 </resources>
