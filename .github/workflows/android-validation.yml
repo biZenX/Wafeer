@@ -26,10 +26,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-36' 'platform-tools'
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build and run unit tests
@@ -68,10 +68,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android platform
-        run: sdkmanager 'platforms;android-36' 'platform-tools'
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Enable emulator acceleration
