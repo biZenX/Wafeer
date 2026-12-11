@@ -42,4 +42,30 @@ jobs:
         run: ./gradlew :app:compileFossDebugKotlin :wear:compileDebugKotlin :sync-contract:compileKotlin
 
       - name: Verify screenshots
-        run: ./gradlew :app:verifyPaparazziFossDebug
+        run: |
+          set +e
+          ./gradlew :app:verifyPaparazziFossDebug --stacktrace 2>&1 | tee screenshot-verification.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Surface screenshot errors
+        if: failure()
+        run: |
+          if [ -f screenshot-verification.log ]; then
+            grep -E '^(e: |FAILURE:|\* What went wrong:|[[:space:]]*Caused by:|Execution failed for task|[[:space:]]*> |[0-9]+ tests completed)' screenshot-verification.log | head -8 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done || true
+          fi
+
+      - name: Upload screenshot reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-verification-reports
+          if-no-files-found: ignore
+          path: |
+            screenshot-verification.log
+            app/build/reports/**
+            app/build/paparazzi/**
+            app/build/test-results/**
