@@ -1,0 +1,50 @@
+name: Record screenshot goldens (manual, scoped)
+
+# Maintenance tool: re-records a named subset of Paparazzi goldens from the current code and
+# uploads the resulting images. It never runs on push and never publishes anything. The
+# uploaded snapshots are reviewed before anyone commits them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Space separated Gradle --tests filters'
+        required: true
+        default: 'com.wafeer.app.presentation.ui.screenshot.RolloverDialogScreenshotTest'
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android platform
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Record the named tests
+        env:
+          FILTERS: ${{ inputs.tests }}
+        run: |
+          set -euo pipefail
+          args=()
+          for f in $FILTERS; do args+=(--tests "$f"); done
+          ./gradlew --no-daemon :app:recordPaparazziFossDebug "${args[@]}"
+      - name: Show what changed
+        run: git status --short app/src/test/snapshots
+      - name: Upload recorded snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorded-snapshots
+          if-no-files-found: error
+          path: app/src/test/snapshots/images/*.png
