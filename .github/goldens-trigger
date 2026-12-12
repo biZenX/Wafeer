@@ -8,3 +8,4 @@ com.wafeer.app.presentation.ui.screenshot.PagesRendersScreenshotTest.pagesAnalyt
 com.wafeer.app.presentation.ui.screenshot.NumpadScreenshotTest.numpadCalculationMode
 com.wafeer.app.presentation.ui.screenshot.HistoryScreenshotTest.historyCurrentAndPastExpenses
 com.wafeer.app.presentation.ui.screenshot.SubscriptionsScreenshotTest.subscriptionsDueSoonAndUpcoming
+# re-run: the first attempt failed on the mangled signing config, fixed upstream
