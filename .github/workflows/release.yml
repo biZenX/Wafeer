@@ -83,12 +83,28 @@ jobs:
             exit 1
           fi
           APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner was not found in the Android build-tools."
+            exit 1
+          fi
+          # The retired release key is public: it was committed to this repository and its
+          # password was printed in this workflow. An APK signed with it can be forged by
+          # anyone, so a release carrying it must never be published.
+          RETIRED_SHA256="27:18:23:2E:5E:72:14:6A:4A:5E:BA:2A:68:86:D2:12:EF:F7:C1:A4:8C:FF:60:CE:6F:CD:75:18:D0:11:DE:0C"
           for apk in "${APKS[@]}"; do
             echo "== $apk"
-            if [ -n "$APKSIGNER" ]; then
-              "$APKSIGNER" verify --print-certs "$apk"
-            else
-              keytool -printcert -jarfile "$apk"
+            "$APKSIGNER" verify --print-certs "$apk" | tee certs.txt
+            if ! grep -q "Signer #1 certificate SHA-256 digest:" certs.txt; then
+              echo "::error::$apk has no signer certificate."
+              exit 1
+            fi
+            if grep -qi "CN=Android Debug" certs.txt; then
+              echo "::error::$apk is signed with the debug key."
+              exit 1
+            fi
+            if grep -qi "$RETIRED_SHA256" certs.txt; then
+              echo "::error::$apk is signed with the retired release key and must not be published."
+              exit 1
             fi
           done
 
@@ -104,7 +120,20 @@ jobs:
           echo "ar_file=$AR_FILE" >> "$GITHUB_OUTPUT"
           echo "en_file=$EN_FILE" >> "$GITHUB_OUTPUT"
 
+      - name: Upload APKs for a signing dry run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apks-dry-run
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/foss/release/*.apk
+            wear/build/outputs/apk/release/*.apk
+
+      # A manual run from a branch builds, signs and verifies the APKs and stops there. Only a
+      # tag push publishes, so a dry run can never create or edit a release.
       - name: Create GitHub Release and Upload APKs
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
