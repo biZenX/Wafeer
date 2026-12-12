@@ -38,6 +38,7 @@ fun AverageSpendCard(
     spends: List<Transaction>,
     startDate: Date? = null,
     finishDate: Date? = null,
+    actualFinishDate: Date? = null,
     currency: String = "MXN",
 ) {
     val context = LocalContext.current
@@ -46,10 +47,13 @@ fun AverageSpendCard(
         spends.filter { !it.isDeleted && it.amount > BigDecimal.ZERO }
     }
 
-    val days = remember(filteredSpends, startDate, finishDate) {
+    val days = remember(filteredSpends, startDate, finishDate, actualFinishDate) {
         val dates = filteredSpends.mapNotNull { it.date?.toLocalDate() }
-        val start = startDate?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate() ?: dates.minOrNull()
-        val end = finishDate?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate() ?: dates.maxOrNull()
+        val zone = ZoneId.systemDefault()
+        val start = startDate?.toInstant()?.atZone(zone)?.toLocalDate() ?: dates.minOrNull()
+        val plannedEnd = finishDate?.toInstant()?.atZone(zone)?.toLocalDate()
+        val actualEnd = actualFinishDate?.toInstant()?.atZone(zone)?.toLocalDate()
+        val end = plannedEnd?.let { planned -> actualEnd?.let { minOf(planned, it) } ?: planned } ?: dates.maxOrNull()
         if (start != null && end != null) averageSpendDays(start, end) else 1
     }
 
