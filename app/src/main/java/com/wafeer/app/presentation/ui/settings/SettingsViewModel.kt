@@ -89,7 +89,7 @@ sealed interface SettingsUiEffect {
 sealed interface CsvPreviewDialog {
     data object Loading : CsvPreviewDialog
     data object Unreadable : CsvPreviewDialog
-    data class Ready(val uri: String, val summary: CsvImportPreview) : CsvPreviewDialog
+    data class Ready(val uri: String, val summary: CsvImportPreview, val sha256: String) : CsvPreviewDialog
 }
 
 @HiltViewModel
@@ -524,8 +524,8 @@ class SettingsViewModel @Inject constructor(
                     context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 val manager = csvTransferManager ?: error("CSV import is not available")
-                val summary = manager.previewImport(uri.toString())
-                _csvPreview.value = CsvPreviewDialog.Ready(uri.toString(), summary)
+                val preview = manager.previewImport(uri.toString())
+                _csvPreview.value = CsvPreviewDialog.Ready(uri.toString(), preview.summary, preview.sha256)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -543,7 +543,7 @@ class SettingsViewModel @Inject constructor(
         val preview = _csvPreview.value as? CsvPreviewDialog.Ready ?: return
         if (!preview.summary.canImport) return
         _csvPreview.value = null
-        csvTransferManager?.enqueueImport(preview.uri)
+        csvTransferManager?.enqueueImport(preview.uri, preview.sha256)
     }
 
     fun onResetTutorial() {

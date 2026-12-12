@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.wafeer.app.data.csv.CsvImportPreview
+import com.wafeer.app.data.csv.hexDigest
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.NetworkType
@@ -25,8 +26,12 @@ import kotlinx.coroutines.withContext
 import logcat.asLog
 import logcat.logcat
 import java.io.File
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class VerifiedCsvPreview(val summary: CsvImportPreview, val sha256: String)
 
 @Singleton
 class CsvTransferManager @Inject constructor(
@@ -114,17 +119,20 @@ class CsvTransferManager @Inject constructor(
         null
     }
 
-    suspend fun previewImport(uriString: String): CsvImportPreview = withContext(Dispatchers.IO) {
+    suspend fun previewImport(uriString: String): VerifiedCsvPreview = withContext(Dispatchers.IO) {
         val stream = context.contentResolver.openInputStream(uriString.toUri())
             ?: error("Unable to open CSV stream")
-        stream.use { csvService.previewImport(it) }
+        val digest = MessageDigest.getInstance("SHA-256")
+        val summary = DigestInputStream(stream, digest).use { csvService.previewImport(it) }
+        VerifiedCsvPreview(summary, digest.hexDigest())
     }
 
-    fun enqueueImport(uriString: String) {
+    fun enqueueImport(uriString: String, expectedSha256: String) {
         val request = OneTimeWorkRequestBuilder<CsvImportWorker>()
             .setInputData(
                 Data.Builder()
                     .putString(CsvImportWorker.KEY_INPUT_URI, uriString)
+                    .putString(CsvImportWorker.KEY_EXPECTED_SHA256, expectedSha256)
                     .build()
             )
             .setConstraints(
