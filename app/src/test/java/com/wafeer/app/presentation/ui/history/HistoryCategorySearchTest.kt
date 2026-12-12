@@ -28,4 +28,26 @@ class HistoryCategorySearchTest {
         assertThat(historySearchHighlight("#food tacos", Locale.US).ranges("Food tacos"))
             .containsExactly(5..9)
     }
+
+    @Test
+    fun hashMatchesAnArabicCategoryName() {
+        val arabicNames = mapOf(8L to "طعام", 9L to "مواصلات")
+        val matches = historySearchMatcher("#طعام", Locale("ar"), arabicNames)
+        assertThat(matches(transaction("غداء", 8L))).isTrue()
+        assertThat(matches(transaction("غداء", 9L))).isFalse()
+    }
+
+    @Test
+    fun hashIgnoresCaseInTheCategoryName() {
+        val matches = historySearchMatcher("#FOOD", Locale.US, names)
+        assertThat(matches(transaction("Tacos", 5L))).isTrue()
+        assertThat(matches(transaction("Tacos", 6L))).isFalse()
+    }
+
+    @Test
+    fun hashOnAnUnknownCategoryMatchesNothing() {
+        val matches = historySearchMatcher("#pets", Locale.US, names)
+        assertThat(matches(transaction("pets food", 5L))).isFalse()
+        assertThat(matches(transaction("pets", null))).isFalse()
+    }
 }
