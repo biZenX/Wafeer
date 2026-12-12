@@ -32,6 +32,15 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Verify unsigned releases are refused
+        run: |
+          for module in app wear; do
+            if ./gradlew --no-daemon ":$module:verifyReleaseSigning" > "release-guard-$module.log" 2>&1; then
+              echo "::error::Unsigned $module release unexpectedly accepted"
+              exit 1
+            fi
+            grep -F 'Release signing requires an explicit keystore' "release-guard-$module.log"
+          done
       - name: Build and run unit tests
         run: |
           set +e
@@ -60,6 +69,7 @@ jobs:
           if-no-files-found: warn
           path: |
             android-validation.log
+            release-guard-*.log
             **/build/reports/**
             **/build/test-results/**
       - name: Upload debug APK

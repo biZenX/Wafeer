@@ -36,89 +36,78 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Setup release signing keystore
+      - name: Validate and prepare release signing
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.WAFEER_RELEASE_KEYSTORE_BASE64 || secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.WAFEER_RELEASE_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.WAFEER_RELEASE_KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.WAFEER_RELEASE_KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_CERT_SHA256: ${{ secrets.WAFEER_RELEASE_CERT_SHA256 }}
         run: |
-          STORE_PASS=""
-          KEY_ALIAS=""
-          KEY_PASS=""
+          set -eu
+          test -n "$RELEASE_KEYSTORE_BASE64"
+          test -n "$RELEASE_STORE_PASSWORD"
+          test -n "$RELEASE_KEY_ALIAS"
+          test -n "$RELEASE_KEY_PASSWORD"
+          test -n "$RELEASE_CERT_SHA256"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wafeer-release.jks"
+          chmod 600 "$RUNNER_TEMP/wafeer-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/wafeer-release.jks" -alias "$RELEASE_KEY_ALIAS" \
+            -storepass:env RELEASE_STORE_PASSWORD >/dev/null
 
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "Attempting to use keystore from base64 secret..."
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > test-secret-keystore.jks
-            for p in "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_PASSWORD" "WafeerRelease2026Key!"; do
-              if [ -n "$p" ] && keytool -list -keystore test-secret-keystore.jks -storepass "$p" >/dev/null 2>&1; then
-                mv test-secret-keystore.jks release-keystore.jks
-                STORE_PASS="$p"
-                KEY_ALIAS="${RELEASE_KEY_ALIAS:-wafeer}"
-                KEY_PASS="${RELEASE_KEY_PASSWORD:-$p}"
-                echo "Secret keystore validated successfully."
-                break
-              fi
-            done
-            rm -f test-secret-keystore.jks
-          fi
+      - name: Verify release tag matches version
+        run: |
+          set -eu
+          version=$(sed -n 's/^VERSION_NAME=//p' version.properties | tr -d '\r')
+          test "${GITHUB_REF_TYPE}" = tag
+          test "${GITHUB_REF_NAME}" = "v${version}"
 
-          if [ ! -f "release-keystore.jks" ] && [ -f "config/signing/release.jks" ]; then
-            echo "Using canonical release keystore from repository."
-            cp config/signing/release.jks release-keystore.jks
-            for p in "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_PASSWORD" "WafeerRelease2026Key!"; do
-              if [ -n "$p" ] && keytool -list -keystore release-keystore.jks -storepass "$p" >/dev/null 2>&1; then
-                STORE_PASS="$p"
-                KEY_ALIAS="${RELEASE_KEY_ALIAS:-wafeer}"
-                KEY_PASS="${RELEASE_KEY_PASSWORD:-$p}"
-                if ! keytool -list -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$STORE_PASS" -keypass "$KEY_PASS" >/dev/null 2>&1; then
-                  KEY_ALIAS="wafeer"
-                  KEY_PASS="$STORE_PASS"
-                fi
-                echo "Canonical release keystore validated successfully."
-                break
-              fi
-            done
-          fi
+      - name: Validate release build and unit tests
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :app:assembleFossDebug :app:assembleFossDebugAndroidTest
+          :wear:assembleDebug :sync-contract:test :app:testFossDebugUnitTest
+          :app:verifyPaparazziFossDebug
 
-          if [ ! -f "release-keystore.jks" ] || [ -z "$STORE_PASS" ]; then
-            echo "Generating fallback release keystore."
-            STORE_PASS="WafeerRelease2026Key!"
-            KEY_ALIAS="wafeer"
-            KEY_PASS="WafeerRelease2026Key!"
-            keytool -genkeypair -v \
-              -keystore release-keystore.jks \
-              -alias "$KEY_ALIAS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass "$STORE_PASS" \
-              -keypass "$KEY_PASS" \
-              -dname "CN=Wafeer, OU=Wafeer, O=Wafeer, L=Cairo, S=Cairo, C=EG"
-          fi
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
-          cat > keystore.properties << EOF
-          storeFile=${{ github.workspace }}/release-keystore.jks
-          storePassword=${STORE_PASS}
-          keyAlias=${KEY_ALIAS}
-          keyPassword=${KEY_PASS}
-          EOF
-
-          echo "RELEASE_STORE_FILE=${{ github.workspace }}/release-keystore.jks" >> "$GITHUB_ENV"
-          echo "RELEASE_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "RELEASE_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-
-          echo "Verifying keystore access prior to build:"
-          keytool -list -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$STORE_PASS"
+      - name: Run Android instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew --no-daemon --stacktrace :app:connectedFossDebugAndroidTest
 
       - name: Build Release APKs
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+          RELEASE_STORE_FILE: ${{ runner.temp }}/wafeer-release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.WAFEER_RELEASE_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.WAFEER_RELEASE_KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.WAFEER_RELEASE_KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleFossRelease --no-daemon --stacktrace
-          ./gradlew :wear:assembleRelease --no-daemon --stacktrace || true
-          ./gradlew :app:assembleWearRelease --no-daemon --stacktrace || true
+          ./gradlew :app:assembleFossRelease :wear:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify APK signatures match trusted release certificate
+        env:
+          RELEASE_CERT_SHA256: ${{ secrets.WAFEER_RELEASE_CERT_SHA256 }}
+        run: |
+          set -eu
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$apksigner"
+          expected=$(printf '%s' "$RELEASE_CERT_SHA256" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          test "${#expected}" -eq 64
+          for dir in app/build/outputs/apk/foss/release wear/build/outputs/apk/release; do
+            apk=$(find "$dir" -maxdepth 1 -name '*.apk' -type f | head -n 1)
+            test -n "$apk"
+            actual=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+            test "$actual" = "$expected"
+          done
 
       - name: Resolve Version and Changelog
         id: version
@@ -126,7 +115,7 @@ jobs:
           CODE=$(grep 'VERSION_CODE=' version.properties | cut -d'=' -f2 | tr -d ' \r\n')
           [ -z "$CODE" ] && CODE=30101
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          
+
           AR_FILE="fastlane/metadata/android/ar/changelogs/${CODE}.txt"
           EN_FILE="fastlane/metadata/android/en-US/changelogs/${CODE}.txt"
           echo "ar_file=$AR_FILE" >> "$GITHUB_OUTPUT"
@@ -147,7 +136,7 @@ jobs:
           [ -f "$PHONE_APK" ] && APKS+=("$PHONE_APK")
           [ -f "$WATCH_APK" ] && APKS+=("$WATCH_APK")
           echo "Selected APKs (${#APKS[@]}): ${APKS[*]}"
-          
+
           format_bilingual_release_notes() {
             local ar_path="$1"
             local en_path="$2"
@@ -208,7 +197,7 @@ jobs:
 
           NOTES_FILE="release_notes.md"
           format_bilingual_release_notes "$AR_FILE" "$EN_FILE" "$TAG" "$NOTES_FILE"
-          
+
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists. Uploading assets..."
             gh release upload "$TAG" "${APKS[@]}" --clobber
