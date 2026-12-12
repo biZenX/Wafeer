@@ -113,6 +113,8 @@ html[lang="ar"] .headline{line-height:1.3;letter-spacing:0;font-weight:700}
 /* ---------- top app bar ---------- */
 .appbar{position:sticky;top:0;z-index:60;background:var(--surface);border-bottom:1px solid var(--outline-variant)}
 .appbar__inner{display:flex;align-items:center;gap:clamp(12px,2vw,28px);height:68px}
+.appbar__inner>*{min-width:0}
+.appbar__actions{flex:0 0 auto}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1.0625rem;letter-spacing:-.01em}
 .brand__mark{width:26px;height:32px;color:var(--primary);flex:none}
 .brand__name{font-variation-settings:"wght" 700}
@@ -243,7 +245,15 @@ html[lang="ar"] .tag{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;let
   .watches{order:2}
 }
 @media (max-width:720px){
-  .appbar__inner{height:60px}
+  .appbar__inner{height:60px;gap:8px}
+  .container{padding-inline:16px}
+  .appbar .ver{display:none}
+  .brand__name{font-size:1rem}
+  .brand{gap:8px}
+  .appbar__actions{gap:4px}
+  .icon-btn{width:40px;height:40px}
+  .segmented{padding:2px}
+  .seg{min-width:38px;padding-inline:8px;height:32px}
   .appbar .btn--compact span:not(.material-symbols-rounded){display:none}
   .appbar .btn--compact{padding-inline:12px}
   .tagstrip__viewport{grid-template-columns:repeat(2,1fr);height:180px}
