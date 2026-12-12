@@ -1265,4 +1265,5 @@
     <string name="pockets_period_added">قمت بادخار %1$s في جيوبك الادخارية.</string>
     <string name="pockets_period_withdrawn">قمت بسحب %1$s من جيوبك الادخارية.</string>
     <string name="pockets_period_added_and_withdrawn">قمت بادخار %1$s وسحب %2$s من جيوبك الادخارية.</string>
+    <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
 </resources>

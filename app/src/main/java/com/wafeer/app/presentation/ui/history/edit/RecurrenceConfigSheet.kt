@@ -59,6 +59,7 @@ import com.wafeer.app.presentation.ui.theme.labelMediumCondensed
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.wafeer.app.presentation.util.font.format.localizedDatePattern
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -81,7 +82,7 @@ internal fun RecurrenceConfigSheet(
     var localRecurrentEndDate by remember(recurrentEndDate) { mutableStateOf(recurrentEndDate) }
     val today = LocalDate.now()
     val maxSelectableDate = today.plusMonths(12)
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault()) }
+    val dateFormatter = remember { DateTimeFormatter.ofPattern(localizedDatePattern("yMMMd", Locale.getDefault()), Locale.getDefault()) }
 
     Column(
         modifier = Modifier

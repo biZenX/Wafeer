@@ -7,6 +7,7 @@ import com.wafeer.app.BuildConfig
 import com.wafeer.app.R
 import com.wafeer.app.data.repository.BudgetRepository
 import com.wafeer.app.data.repository.SettingsRepository
+import com.wafeer.app.presentation.util.font.format.formatNumber
 import com.wafeer.app.domain.calculator.categoryLimitStatuses
 import com.wafeer.app.domain.calculator.rankCategoriesForEntry
 import com.wafeer.app.domain.model.UserSettings
@@ -605,7 +606,7 @@ class BudgetViewModel @Inject constructor(
             val multiCategory = categories.joinToString("+")
 
             // Format note with the normalized product names (e.g. بنطلون جينز (350) • جيبة (200))
-            val itemsSummary = items.joinToString(" • ") { "${it.name} (${it.price.stripTrailingZeros().toPlainString()})" }
+            val itemsSummary = items.joinToString(" • ") { "${it.name} (${formatNumber(it.price, 2)})" }
             val note = if (!merchant.isNullOrBlank()) "$merchant: $itemsSummary" else itemsSummary
             editorStateController.process(
                 EditorIntent.NoteUpdated(note),

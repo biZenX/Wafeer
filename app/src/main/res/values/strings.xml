@@ -1233,17 +1233,17 @@
     <!-- Credits -->
 
     <!-- Planned Expenses & Recurrent Once -->
-    <string name="planned_expense_title">Planned Expense</string>
-    <string name="planned_expenses_title">Planned Expenses</string>
-    <string name="planned_on_date_label">On</string>
-    <string name="recurrent_frequency_once">Once</string>
-    <string name="summary_once_format">It will be charged once on %1$s.</string>
-    <string name="planned_preview_held">Amount set aside and deducted from daily budget until due date.</string>
-    <string name="planned_preview_changes_to">%1$s changes to %2$s</string>
-    <string name="planned_preview_other_period">Held in the period that includes %1$s.</string>
+    <string name="planned_expense_title">مصروف مخطط</string>
+    <string name="planned_expenses_title">المصاريف المخططة</string>
+    <string name="planned_on_date_label">في</string>
+    <string name="recurrent_frequency_once">مرة واحدة</string>
+    <string name="summary_once_format">يُخصم لمرة واحدة في %1$s.</string>
+    <string name="planned_preview_held">يتم احتجاز المبلغ وخصمه تدريجياً من الميزانية اليومية حتى موعده.</string>
+    <string name="planned_preview_changes_to">%1$s يتغير إلى %2$s</string>
+    <string name="planned_preview_other_period">يُحتجز في الدورة التي تشمل %1$s.</string>
 
     <!-- History Search -->
-    <string name="history_search_placeholder">Name, note, date or amount</string>
+    <string name="history_search_placeholder">الاسم، الملاحظة، التاريخ أو المبلغ</string>
     <string-array name="history_search_examples">
         <item>Range: 19 nov to 30 nov</item>
         <item>Day: Food 12 oct</item>
@@ -1252,39 +1252,40 @@
         <item>Category: Groceries</item>
         <item>Notes: coffee with friends</item>
     </string-array>
-    <string name="history_search_clear">Clear search</string>
-    <string name="history_search_no_results">No expenses match "%1$s"</string>
+    <string name="history_search_clear">مسح البحث</string>
+    <string name="history_search_no_results">لا توجد مصاريف تطابق "%1$s"</string>
     <plurals name="history_search_results_summary">
         <item quantity="one">%1$d match · %2$s spent</item>
         <item quantity="other">%1$d matches · %2$s spent</item>
     </plurals>
 
     <!-- Savings Pockets -->
-    <string name="pockets_title">Savings pockets</string>
-    <string name="pockets_empty">Put money aside for a goal. It leaves your budget until you take it out.</string>
-    <string name="pockets_new">New pocket</string>
-    <string name="pockets_name_label">Name</string>
-    <string name="pockets_target_label">Goal amount (optional)</string>
-    <string name="pockets_amount_label">Amount</string>
-    <string name="pockets_add_money">Add money</string>
-    <string name="pockets_take_out">Take out</string>
-    <string name="pockets_add_money_title">Add to %1$s</string>
-    <string name="pockets_take_out_title">Take out of %1$s</string>
-    <string name="pockets_take_out_max">Up to %1$s</string>
-    <string name="pockets_of_target">of %1$s</string>
-    <string name="pockets_of_target_by">of %1$s by %2$s</string>
-    <string name="pockets_goal_name">Savings</string>
-    <string name="pockets_set_aside">Set aside</string>
-    <string name="pockets_saved_to">%1$s saved to %2$s</string>
-    <string name="pockets_delete">Delete pocket</string>
-    <string name="pockets_delete_title">Delete %1$s?</string>
-    <string name="pockets_delete_desc">The pocket is empty, so no money is lost.</string>
-    <string name="pockets_action_failed">Couldn\'t update the pocket. Try again.</string>
-    <string name="rollover_dialog_save_to_pocket_title">Save to %1$s</string>
-    <string name="rollover_dialog_save_to_pocket_desc">Put %1$s aside in this pocket</string>
+    <string name="pockets_title">الجيوب الادخارية</string>
+    <string name="pockets_empty">ضع مالاً جانباً لهدف معين. يخرج من ميزانيتك حتى تقرر سحبه.</string>
+    <string name="pockets_new">جيب جديد</string>
+    <string name="pockets_name_label">اسم الجيب</string>
+    <string name="pockets_target_label">المبلغ المستهدف (اختياري)</string>
+    <string name="pockets_amount_label">المبلغ</string>
+    <string name="pockets_add_money">إيداع مبلغ</string>
+    <string name="pockets_take_out">سحب مبلغ</string>
+    <string name="pockets_add_money_title">إيداع في %1$s</string>
+    <string name="pockets_take_out_title">سحب من %1$s</string>
+    <string name="pockets_take_out_max">حتى %1$s</string>
+    <string name="pockets_of_target">من %1$s</string>
+    <string name="pockets_of_target_by">من %1$s بحلول %2$s</string>
+    <string name="pockets_goal_name">المدخرات</string>
+    <string name="pockets_set_aside">تخصيص جانباً</string>
+    <string name="pockets_saved_to">تم ادخار %1$s في %2$s</string>
+    <string name="pockets_delete">حذف الجيب</string>
+    <string name="pockets_delete_title">حذف %1$s؟</string>
+    <string name="pockets_delete_desc">الجيب فارغ، لن تفقد أي أموال.</string>
+    <string name="pockets_action_failed">تعذر تحديث الجيب. حاول مجدداً.</string>
+    <string name="rollover_dialog_save_to_pocket_title">ادخار في %1$s</string>
+    <string name="rollover_dialog_save_to_pocket_desc">وضع %1$s جانباً في هذا الجيب</string>
 
-    <string name="pockets_period_title">Savings this period</string>
-    <string name="pockets_period_added">You set aside %1$s into your pockets.</string>
-    <string name="pockets_period_withdrawn">You took %1$s out of your pockets.</string>
-    <string name="pockets_period_added_and_withdrawn">You set aside %1$s and took out %2$s.</string>
+    <string name="pockets_period_title">الادخار في هذه الدورة</string>
+    <string name="pockets_period_added">قمت بادخار %1$s في جيوبك الادخارية.</string>
+    <string name="pockets_period_withdrawn">قمت بسحب %1$s من جيوبك الادخارية.</string>
+    <string name="pockets_period_added_and_withdrawn">قمت بادخار %1$s وسحب %2$s من جيوبك الادخارية.</string>
+    <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
 </resources>

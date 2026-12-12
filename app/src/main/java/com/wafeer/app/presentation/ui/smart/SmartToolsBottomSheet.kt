@@ -88,6 +88,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.wafeer.app.R
+import com.wafeer.app.presentation.util.font.format.formatAmount
+import com.wafeer.app.presentation.util.font.format.formatNumber
 import com.wafeer.app.domain.model.smart.AffordabilityVerdictLevel
 import com.wafeer.app.domain.model.smart.GameyaItem
 import com.wafeer.app.domain.model.smart.InstallmentItem
@@ -489,7 +491,7 @@ private fun AffordabilityCalculatorTab(
                         FilledTonalButton(
                             onClick = {
                                 val title = itemTitle.ifBlank {
-                                    "حاجة بـ ${result.price.toPlainString()} $currencyCode"
+                                    "حاجة بـ ${formatAmount(result.price, currencyCode)}"
                                 }
                                 onAddToWishlist(title, result.price)
                             },
@@ -504,7 +506,7 @@ private fun AffordabilityCalculatorTab(
                         FilledTonalButton(
                             onClick = {
                                 val title = itemTitle.ifBlank {
-                                    "شراء ${result.price.toPlainString()} $currencyCode"
+                                    "شراء ${formatAmount(result.price, currencyCode)}"
                                 }
                                 onAddToJar(title, result.price)
                             },
@@ -600,7 +602,7 @@ private fun CommitmentsTab(
                     }
 
                     Text(
-                        text = "${totalCommitments.toPlainString()} $currencyCode",
+                        text = formatAmount(totalCommitments, currencyCode),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary,
@@ -613,7 +615,7 @@ private fun CommitmentsTab(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.smart_commitments_installments_part, totalMonthlyInstallments.toPlainString(), currencyCode),
+                        text = stringResource(R.string.smart_commitments_installments_part, formatNumber(totalMonthlyInstallments, 2), currencyCode),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -623,7 +625,7 @@ private fun CommitmentsTab(
                         color = MaterialTheme.colorScheme.outline,
                     )
                     Text(
-                        text = stringResource(R.string.smart_commitments_gameya_part, totalMonthlyGameyas.toPlainString(), currencyCode),
+                        text = stringResource(R.string.smart_commitments_gameya_part, formatNumber(totalMonthlyGameyas, 2), currencyCode),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -650,7 +652,7 @@ private fun CommitmentsTab(
                             color = MaterialTheme.colorScheme.outline,
                         )
                         Text(
-                            text = "${netRemainingAfterCommitments.toPlainString()} $currencyCode",
+                            text = formatAmount(netRemainingAfterCommitments, currencyCode),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isDeficit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -870,12 +872,12 @@ private fun InstallmentCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "${item.monthlyAmount.toPlainString()} $currencyCode / شهر",
+                    text = "${formatAmount(item.monthlyAmount, currencyCode)} / شهر",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(R.string.smart_installment_remaining_amount, item.remainingAmount.toPlainString(), currencyCode),
+                    text = stringResource(R.string.smart_installment_remaining_amount, formatNumber(item.remainingAmount, 2), currencyCode),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline,
                 )
@@ -972,7 +974,7 @@ private fun GameyaCard(
             }
 
             Text(
-                text = stringResource(R.string.smart_gameya_payout_target, item.payoutMonth, item.totalPayout.toPlainString(), currencyCode),
+                text = stringResource(R.string.smart_gameya_payout_target, item.payoutMonth, formatNumber(item.totalPayout, 2), currencyCode),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -980,7 +982,7 @@ private fun GameyaCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "${item.monthlyShare.toPlainString()} $currencyCode / شهر • دُفع ${item.currentMonth} من ${item.totalMonths} شهر",
+                text = "${formatAmount(item.monthlyShare, currencyCode)} / شهر • دُفع ${item.currentMonth} من ${item.totalMonths} شهر",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
@@ -1184,8 +1186,8 @@ private fun GoalCard(
             Text(
                 text = stringResource(
                     R.string.smart_goal_progress_text,
-                    goal.savedAmount.toPlainString(),
-                    goal.targetAmount.toPlainString(),
+                    formatNumber(goal.savedAmount, 2),
+                    formatNumber(goal.targetAmount, 2),
                     currencyCode,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1233,7 +1235,7 @@ private fun GoalCard(
                         Text(
                             text = stringResource(
                                 R.string.smart_goal_pace_tip,
-                                paceDaily.setScale(0, RoundingMode.HALF_UP).toPlainString(),
+                                formatNumber(paceDaily, 0),
                                 currencyCode,
                                 days,
                             ),
@@ -1312,7 +1314,7 @@ private fun Wishlist48HTab(
                             color = Color(0xFF2E7D32),
                         )
                         Text(
-                            text = "${totalSavings.toPlainString()} $currencyCode",
+                            text = formatAmount(totalSavings, currencyCode),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF2E7D32),
@@ -1414,7 +1416,7 @@ private fun WishlistCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "${item.price.toPlainString()} $currencyCode",
+                        text = formatAmount(item.price, currencyCode),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold,
@@ -1475,7 +1477,7 @@ private fun WishlistCard(
                 }
                 WishlistStatus.SAVED_AND_DISMISSED -> {
                     Text(
-                        text = stringResource(R.string.smart_wishlist_status_saved, item.price.toPlainString(), currencyCode),
+                        text = stringResource(R.string.smart_wishlist_status_saved, formatNumber(item.price, 2), currencyCode),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF2E7D32),
                         fontWeight = FontWeight.Bold,
@@ -1556,7 +1558,7 @@ private fun FunFundTab(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${funAllowance.toPlainString()} $currencyCode",
+                    text = formatAmount(funAllowance, currencyCode),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -2017,7 +2019,7 @@ private fun DepositGoalDialog(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("${amount.toPlainString()} $currencyCode", fontSize = 11.sp, maxLines = 1)
+                            Text(formatAmount(amount, currencyCode), fontSize = 11.sp, maxLines = 1)
                         }
                     }
                 }
