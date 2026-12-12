@@ -50,6 +50,10 @@ fun AnalyticsScreen(
                 viewModel.onClose()
             },
             onNavigateToSubscriptions = onNavigateToSubscriptions,
+            onCreatePocket = { name, target -> viewModel.onCreatePocket(name, target) },
+            onPocketDeposit = { id, amount -> viewModel.onPocketDeposit(id, amount) },
+            onPocketWithdraw = { id, amount -> viewModel.onPocketWithdraw(id, amount) },
+            onPocketDelete = { id -> viewModel.onPocketDelete(id) },
             onMarkCreditPaid = {
                 viewModel.onMarkCreditPaid()
             },

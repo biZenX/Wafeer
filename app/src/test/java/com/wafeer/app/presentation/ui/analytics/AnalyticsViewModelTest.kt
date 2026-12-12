@@ -11,6 +11,7 @@ import com.wafeer.app.domain.model.Category
 import com.wafeer.app.domain.model.PaidRecurrentOccurrence
 import com.wafeer.app.domain.model.RecurrentFrequency
 import com.wafeer.app.domain.model.RecurrentOccurrenceStatus
+import com.wafeer.app.domain.model.SavingsPocket
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.domain.model.UserSettings
 import com.wafeer.app.domain.usecase.ClearEarlyFinishStateUseCase
@@ -56,6 +57,7 @@ class AnalyticsViewModelTest {
     private val boundaryFlow = flowOf(0L to 1L)
     private val userSettingsFlow = flowOf(UserSettings())
     private val rolloverFlow = flowOf(BigDecimal.ZERO to false)
+    private val pocketsFlow = MutableStateFlow<List<SavingsPocket>>(emptyList())
 
     @Before
     fun setUp() {
@@ -66,6 +68,7 @@ class AnalyticsViewModelTest {
         every { budgetRepository.getAllCategories() } returns allCategoriesFlow
         every { budgetRepository.getArchivedBudgets() } returns archivedFlow
         every { budgetRepository.getPaidRecurrentOccurrences() } returns paidOccurrencesFlow
+        every { budgetRepository.getSavingsPockets() } returns pocketsFlow
         every { observeCurrentPeriodBoundaryUseCase() } returns boundaryFlow
         every { settingsRepository.observeSettings() } returns userSettingsFlow
         every { settingsRepository.observeCurrentPeriodRollover() } returns rolloverFlow
