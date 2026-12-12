@@ -126,51 +126,24 @@ private fun MainScreenArabic(budgetUiState: BudgetUiState) {
             )
         }
     }
-}
 
-private fun arabicBudgetState(): BudgetUiState = BudgetUiState(
-    budgetSettings = BudgetSettings(
-        totalBudget = BigDecimal("12000.00"),
-        period = BudgetPeriod.MONTHLY,
-        startDate = LocalDate.of(2026, 12, 1),
-        endDate = LocalDate.of(2026, 12, 30),
-        currencyCode = "EGP",
-        daysInPeriod = 30,
-    ),
-    budgetState = BudgetState(
-        remainingToday = BigDecimal("420.00"),
-        totalSpentToday = BigDecimal("245.50"),
-        dailyBudget = BigDecimal("665.50"),
-        daysRemaining = 18,
-        progress = 0.42f,
-        isOverBudget = false,
-        totalBudget = BigDecimal("12000.00"),
-        totalSpentInPeriod = BigDecimal("5012.75"),
-    ),
-    transactions = listOf(
-        Transaction(
-            id = 1L,
-            amount = BigDecimal("245.50"),
-            comment = "عشاء مع الأصدقاء",
-            date = LocalDate.of(2026, 12, 12).atTime(20, 30),
-            periodId = 7L,
-        ),
-        Transaction(
-            id = 2L,
-            amount = BigDecimal("180.00"),
-            comment = "بقالة الأسبوع",
-            date = LocalDate.of(2026, 12, 12).atTime(11, 5),
-            periodId = 7L,
-        ),
-        Transaction(
-            id = 3L,
-            amount = BigDecimal("75.00"),
-            comment = "تاكسي",
-            date = LocalDate.of(2026, 12, 11).atTime(9, 20),
-            periodId = 7L,
-        ),
-    ),
-    selectedDate = LocalDate.of(2026, 12, 12),
-    currentPeriodStartedAtMillis = LocalDate.of(2026, 12, 1).toEpochDay(),
-    currentPeriodId = 7L,
-)
+    @Test
+    fun heroDigitsProbe() {
+        paparazzi.snapshot {
+            androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize()) {
+                androidx.compose.material3.Text(
+                    text = "١٢٣٤٥٦٧٨٩٠",
+                    fontSize = androidx.compose.ui.unit.TextUnit(48f, androidx.compose.ui.unit.TextUnitType.Sp),
+                )
+                androidx.compose.material3.Text(
+                    text = com.wafeer.app.presentation.util.font.format.formatCurrencySymbolOnly(
+                        value = java.math.BigDecimal("420.00"),
+                        currencyCode = "EGP",
+                        locale = java.util.Locale.forLanguageTag("ar-EG"),
+                    ),
+                    fontSize = androidx.compose.ui.unit.TextUnit(48f, androidx.compose.ui.unit.TextUnitType.Sp),
+                )
+            }
+        }
+    }
+}
