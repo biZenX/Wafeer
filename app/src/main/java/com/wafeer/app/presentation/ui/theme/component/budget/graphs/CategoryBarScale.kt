@@ -7,6 +7,13 @@ package com.wafeer.app.presentation.ui.theme.component.budget.graphs
  * [progress], capped at the plot height and never thinner than the 1px floor that keeps a
  * small amount visible.
  */
+/**
+ * Whether the category charts animate their bars in when they first appear. Production wants the
+ * animation; a fixture that renders a single frame passes false so the picture shows the chart
+ * rather than its first frame. Kept as a constant so the default cannot drift unnoticed.
+ */
+internal const val DEFAULT_ANIMATE_CATEGORY_BARS = true
+
 internal fun categorySegmentHeight(
     amount: Float,
     maxVal: Float,

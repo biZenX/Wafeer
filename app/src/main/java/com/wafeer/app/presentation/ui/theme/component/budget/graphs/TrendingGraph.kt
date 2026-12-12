@@ -433,7 +433,7 @@ fun BudgetGraph(
     onSelectedDateChanged: (LocalDate) -> Unit = {},
     selectedDate: LocalDate? = null,
     initialViewMode: BudgetGraphViewMode = BudgetGraphViewMode.CUMULATIVE,
-    animateBars: Boolean = true,
+    animateBars: Boolean = DEFAULT_ANIMATE_CATEGORY_BARS,
 ) {
     val view = LocalView.current
     val locale = LocalConfiguration.current.locales[0]

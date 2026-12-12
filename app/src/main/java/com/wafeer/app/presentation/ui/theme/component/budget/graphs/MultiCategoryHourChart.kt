@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -102,7 +101,7 @@ internal fun MultiCategoryHourChart(
     modifier: Modifier = Modifier,
     currencyCode: String,
     isToday: Boolean = false,
-    animateBars: Boolean = true,
+    animateBars: Boolean = DEFAULT_ANIMATE_CATEGORY_BARS,
 ) {
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -117,13 +116,13 @@ internal fun MultiCategoryHourChart(
     )
 
     // Bars are laid out at their final height unless the entry animation is asked for and has
-    // started. A preview is inspected rather than animated, so it gets the settled chart.
-    val shouldAnimate = animateBars && !LocalInspectionMode.current
+    // started. A single frame render never advances that animation, so the settled chart is the
+    // honest picture; fixtures and previews pass animateBars = false to get it.
     var animationStarted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { animationStarted = true }
     val loadProgresses = List(24) { index ->
         animateFloatAsState(
-            targetValue = categoryEntryProgress(shouldAnimate, animationStarted),
+            targetValue = categoryEntryProgress(animateBars, animationStarted),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
@@ -370,6 +369,7 @@ private fun PreviewMultiCategoryHourChart() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp),
+                    animateBars = false,
                 )
             }
         }

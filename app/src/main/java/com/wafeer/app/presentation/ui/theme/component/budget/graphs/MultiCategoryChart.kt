@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -204,7 +203,7 @@ internal fun MultiCategoryChart(
     selectedDate: LocalDate? = null,
     onDayTap: ((LocalDate) -> Unit)? = null,
     forcedTooltipDate: LocalDate? = null,
-    animateBars: Boolean = true,
+    animateBars: Boolean = DEFAULT_ANIMATE_CATEGORY_BARS,
 ) {
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
@@ -224,13 +223,13 @@ internal fun MultiCategoryChart(
     val millionsUnit = stringResource(R.string.unit_millions)
 
     // Bars are laid out at their final height unless the entry animation is asked for and has
-    // started. A preview is inspected rather than animated, so it gets the settled chart.
-    val shouldAnimate = animateBars && !LocalInspectionMode.current
+    // started. A single frame render never advances that animation, so the settled chart is the
+    // honest picture; fixtures and previews pass animateBars = false to get it.
     var animationStarted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { animationStarted = true }
     val loadProgresses = List(dataSize) { index ->
         animateFloatAsState(
-            targetValue = categoryEntryProgress(shouldAnimate, animationStarted),
+            targetValue = categoryEntryProgress(animateBars, animationStarted),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
@@ -610,6 +609,7 @@ private fun PreviewMultiCategoryChart() {
                     dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
                     selectedDate = startLocalDate.plusDays(6),
                     forcedTooltipDate = startLocalDate.plusDays(6),
+                    animateBars = false,
                 )
             }
         }
@@ -647,6 +647,7 @@ private fun PreviewMultiCategoryChartSparse() {
                     scrollStep = 1,
                     dataSize = 7,
                     dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
+                    animateBars = false,
                 )
             }
         }
