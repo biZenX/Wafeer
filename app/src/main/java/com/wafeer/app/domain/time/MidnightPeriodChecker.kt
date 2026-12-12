@@ -7,6 +7,8 @@ import com.wafeer.app.domain.model.RemainingBudgetStrategy
 import com.wafeer.app.presentation.ui.history.splitRecurringAndOneTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -42,6 +44,11 @@ class MidnightPeriodChecker @Inject constructor(
         val periodEndDate: LocalDate?,
         val remainingAmount: BigDecimal,
     )
+
+    // Two paths can settle the same pending surplus: the dialog the user confirms and the
+    // automatic resolution at a period boundary. Without this lock both can read the same
+    // pending amount and apply it twice.
+    private val surplusMutex = Mutex()
 
     private val _midnightTransitionData = MutableStateFlow<MidnightTransitionData?>(null)
     val midnightTransitionData: StateFlow<MidnightTransitionData?> =
@@ -273,7 +280,7 @@ class MidnightPeriodChecker @Inject constructor(
     val pendingRollover: Flow<Pair<BigDecimal, RemainingBudgetStrategy?>> =
         settingsRepository.observePendingRollover()
 
-    suspend fun resolveUnresolvedSurplus(strategy: RemainingBudgetStrategy?) {
+    suspend fun resolveUnresolvedSurplus(strategy: RemainingBudgetStrategy?) = surplusMutex.withLock {
         val (pendingAmount, _) = settingsRepository.getPendingRollover()
         if (pendingAmount <= BigDecimal.ZERO) {
             onTransitionDialogConfirmed()
