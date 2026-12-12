@@ -65,7 +65,7 @@ class WafeerCsvParser {
 
                 runCatching {
                     val row = parseRecord(raw)
-                    if (row.amount <= BigDecimal.ZERO) {
+                    if (row.amount <= BigDecimal.ZERO && !row.isAdjustment) {
                         errors.add("Line $lineNo discarded: amount must be > 0")
                         null
                     } else {
@@ -139,6 +139,7 @@ class WafeerCsvParser {
             isCredit = isCredit,
             isCreditPaid = isCreditPaid,
             periodId = periodId,
+            isAdjustment = raw.valueOf(WafeerCsvContract.COL_IS_ADJUSTMENT).trim() == "1",
         )
     }
 

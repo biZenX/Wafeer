@@ -1,0 +1,15 @@
+<resources>
+    <string name="csv_preview_title">مراجعة استيراد CSV</string>
+    <string name="csv_preview_loading">جارٍ قراءة الملف…</string>
+    <string name="csv_preview_unreadable">تعذرت قراءة الملف. تأكد من أنه ملف CSV صالح وحاول مجددًا.</string>
+    <string name="csv_preview_transactions">المعاملات: %1$d</string>
+    <string name="csv_preview_recurring">المعاملات المتكررة: %1$d</string>
+    <string name="csv_preview_archived">الفترات المؤرشفة: %1$d</string>
+    <string name="csv_preview_occurrences">المواعيد المسددة: %1$d</string>
+    <string name="csv_preview_replace">ستستبدل هذه النسخة المعاملات والفترات المؤرشفة الحالية وتحدّث إعدادات الميزانية.</string>
+    <string name="csv_preview_merge">ستُضاف السجلات أو تُحدّث؛ وقد تُستبدل المعاملات ذات المعرفات المطابقة.</string>
+    <string name="csv_preview_errors">عدد السجلات غير الصالحة: %1$d. أصلح الملف قبل الاستيراد؛ تظهر أول الأخطاء بالأسفل.</string>
+    <string name="csv_preview_empty">لا يحتوي الملف على بيانات قابلة للاستيراد.</string>
+    <string name="csv_preview_confirm">استيراد</string>
+    <string name="csv_preview_cancel">إلغاء</string>
+</resources>

@@ -160,6 +160,9 @@ class WafeerCsvExporter {
                         "",
                         "",
                         "",
+                        "", // credit_card_cutoff_day
+                        "", // split_mode
+                        if (tx.isAdjustment) "1" else "0",
                     )
                 }
                 printer.flush()

@@ -18,6 +18,7 @@ object WafeerCsvContract {
     const val COL_IS_CREDIT_PAID = "is_credit_paid"
     const val COL_PERIOD_ID = "period_id"
     const val COL_CREATED_AT = "created_at"
+    const val COL_IS_ADJUSTMENT = "is_adjustment"
 
     const val MARKER_META = "__META__"
     const val MARKER_ARCHIVED = "__ARCHIVED__"
@@ -64,6 +65,7 @@ object WafeerCsvContract {
         COL_CURRENT_PERIOD_ID,
         COL_CREDIT_CARD_CUTOFF_DAY,
         COL_SPLIT_MODE,
+        COL_IS_ADJUSTMENT,
     )
     val FORMULA_PREFIXES = charArrayOf('=', '+', '-', '@', '\t', '\r')
 
