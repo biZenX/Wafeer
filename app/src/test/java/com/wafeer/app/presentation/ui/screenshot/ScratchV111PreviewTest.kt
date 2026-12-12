@@ -49,6 +49,7 @@ import com.wafeer.app.presentation.ui.editor.Editor
 import com.wafeer.app.presentation.ui.onboarding.LanguageStep
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
 import com.wafeer.app.presentation.ui.tutorial.WafeerTourStep
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
@@ -76,13 +77,11 @@ private fun arEg() = Locale.forLanguageTag("ar-EG")
  * Locale.setDefault. It is set only around the Arabic snapshots, so the other goldens in the
  * suite keep rendering in the language they were recorded in.
  */
-private fun <T> withArabicStrings(block: () -> T): T {
+private fun <T> withArabicStrings(block: () -> T): T = block()
+
+/** Set before the rule is built; cleared after the class so other goldens stay as recorded. */
+private fun enableArabicStrings() {
     System.setProperty("app.cash.paparazzi.defaultLocale", "ar")
-    return try {
-        block()
-    } finally {
-        System.clearProperty("app.cash.paparazzi.defaultLocale")
-    }
 }
 
 private fun longAmountState(): BudgetUiState = BudgetUiState(
@@ -191,6 +190,17 @@ class ScratchStatusBarMarkTest {
  * actually passes in.
  */
 class ScratchTourStepsTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
 
     @get:Rule
     val paparazzi = Paparazzi(
@@ -306,6 +316,17 @@ class ScratchTourStepsTest {
 /** The language step, which now has to offer مصري. */
 class ScratchLanguageStepTest {
 
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
+
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
@@ -327,6 +348,17 @@ class ScratchLanguageStepTest {
 
 /** What's New with the real generated changelog: the card must read the installed version. */
 class ScratchChangelogVersionTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
 
     @get:Rule
     val paparazzi = Paparazzi(
@@ -352,6 +384,17 @@ class ScratchChangelogVersionTest {
 
 /** The toolbar across the widths that have to work, in both locales, at normal and large text. */
 class ScratchToolbarSmallArTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(320, 640),
@@ -366,6 +409,17 @@ class ScratchToolbarSmallArTest {
 }
 
 class ScratchToolbarSmallArLargeTextTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(320, 640, fontScale = 1.3f),
@@ -380,6 +434,17 @@ class ScratchToolbarSmallArLargeTextTest {
 }
 
 class ScratchToolbarPhoneArTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
@@ -394,6 +459,17 @@ class ScratchToolbarPhoneArTest {
 }
 
 class ScratchToolbarPhoneArLargeTextTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740, fontScale = 1.3f),
@@ -437,6 +513,17 @@ class ScratchToolbarTabletEnTest {
 
 /** No budget yet: the capsule must invite setup, not shout that a limit was exceeded. */
 class ScratchToolbarNoBudgetTest {
+
+    companion object {
+        init {
+            enableArabicStrings()
+        }
+    }
+
+    @After
+    fun resetStringsLocale() {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),

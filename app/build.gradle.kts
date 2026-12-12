@@ -721,11 +721,10 @@ fun humanizeChangelogTitle(text: String): String {
 }
 
 fun changelogResolveReleaseDate(versionName: String): String {
+    // The entry for the build being made is dated today; every older entry keeps the day its
+    // own tag shipped, so a released version does not drift with later builds.
+    if (versionName == appVersionName) return changelogTodayIsoDate()
     val tag = "v$versionName"
-    // Only trust a tag that belongs to this history. A leftover tag from an unrelated era
-    // (v1.1.1 still points at an old commit) must not become the release date of today's entry.
-    val belongsToThisHistory = gitOutput("merge-base", "$tag^{commit}", "HEAD") != null
-    if (!belongsToThisHistory) return changelogTodayIsoDate()
     return gitOutput("log", "-1", "--format=%cs", tag) ?: changelogTodayIsoDate()
 }
 
