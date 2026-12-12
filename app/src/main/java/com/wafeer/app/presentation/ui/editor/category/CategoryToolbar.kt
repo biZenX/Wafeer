@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextLayoutResult
@@ -137,6 +138,7 @@ fun CategoryToolbar(
         modifier = modifier.fillMaxWidth()
     ) {
         val toolbarWidth = maxWidth - 48.dp
+        val layoutDirection = LocalLayoutDirection.current
         val chipFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         val chipSizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
 
@@ -151,10 +153,14 @@ fun CategoryToolbar(
                 )
                 .padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
+            // Trailing edge in English, leading edge in Arabic: the chips hug the side the
+            // reader starts from, so they are on the right in Arabic and the left-to-right
+            // order of the chips follows the reading direction too.
+            horizontalArrangement =
+                if (layoutDirection == LayoutDirection.Rtl) Arrangement.Start else Arrangement.End,
         ) {
             val visibleTagCount = if (tags.take(5).contains(currentComment)) 6 else 5
-            tags.take(visibleTagCount).reversed().forEach { tag ->
+            orderedChips(tags, visibleTagCount, layoutDirection).forEach { tag ->
                 key(tag) {
                     AnimatedVisibility(
                         visible = showAddComment && !isNoteEdit,
@@ -465,4 +471,18 @@ private fun CategoryToolbarPreviewEmpty() {
             modifier = Modifier.padding(vertical = 16.dp)
         )
     }
+}
+
+/**
+ * The chips in reading order. In English the row is right-aligned, so the list is reversed to
+ * put the most recent tag nearest that edge; in Arabic the row starts at the right, so the
+ * natural order already does it.
+ */
+internal fun orderedChips(
+    tags: List<String>,
+    limit: Int,
+    layoutDirection: LayoutDirection,
+): List<String> {
+    val visible = tags.take(limit)
+    return if (layoutDirection == LayoutDirection.Rtl) visible else visible.reversed()
 }

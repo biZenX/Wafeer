@@ -47,11 +47,11 @@ fun formatCurrencySymbolOnly(
             this.minimumFractionDigits = resolvedMinDigits
         }
         val separator = if (symbol.any { it.isLetter() }) " " else ""
-        val formatted = numberFormatter.format(value)
+        val formatted = isolateLtr(numberFormatter.format(value))
         return if (symbolPos == SymbolPosition.END) {
             "$formatted$separator$symbol"
         } else {
-            "$symbol$formatted"
+            "$symbol$separator$formatted"
         }
     }
     return try {
@@ -60,13 +60,13 @@ fun formatCurrencySymbolOnly(
             this.maximumFractionDigits = resolvedMaxDigits
             this.minimumFractionDigits = resolvedMinDigits
         }
-        formatter.format(value)
+        isolateLtr(formatter.format(value))
     } catch (e: Exception) {
         val numberFormatter = NumberFormat.getNumberInstance(locale).apply {
             this.maximumFractionDigits = resolvedMaxDigits
             this.minimumFractionDigits = resolvedMinDigits
         }
-        "$currencyCode${numberFormatter.format(value)}"
+        "$currencyCode${isolateLtr(numberFormatter.format(value))}"
     }
 }
 
@@ -144,17 +144,30 @@ fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = Local
 
 /** A plain number in the reader's digits with a fixed decimal count. */
 fun formatNumber(value: Number, fractionDigits: Int = 2, locale: Locale = Locale.getDefault()): String =
-    NumberFormat.getNumberInstance(locale).apply {
-        maximumFractionDigits = fractionDigits
-        minimumFractionDigits = fractionDigits
-    }.format(value)
+    isolateLtr(
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = fractionDigits
+            minimumFractionDigits = fractionDigits
+        }.format(value),
+    )
 
 /** Locale-aware percent from whole percentage points: 28 becomes 28% or the Arabic form. */
 fun formatPercentPoints(
     points: Number,
     maximumFractionDigits: Int = 0,
     locale: Locale = Locale.getDefault(),
-): String = NumberFormat.getPercentInstance(locale).apply {
-    this.maximumFractionDigits = maximumFractionDigits
-    this.minimumFractionDigits = 0
-}.format(points.toDouble() / 100.0)
+): String = isolateLtr(
+    NumberFormat.getPercentInstance(locale).apply {
+        this.maximumFractionDigits = maximumFractionDigits
+        this.minimumFractionDigits = 0
+    }.format(points.toDouble() / 100.0),
+)
+
+private const val LRI = "\u2066" // LEFT-TO-RIGHT ISOLATE
+private const val PDI = "\u2069" // POP DIRECTIONAL ISOLATE
+
+/**
+ * Keeps a number a left-to-right run inside Arabic text. Without the isolate the digits are
+ * reordered by the bidi algorithm when the paragraph is right to left, so 114 draws as 411.
+ */
+internal fun isolateLtr(number: String): String = "$LRI$number$PDI"
