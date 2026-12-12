@@ -790,10 +790,10 @@
     <string name="notification_channel_recurrent_description">إشعارات عند حلول موعد المصاريف الدورية</string>
     <string name="notification_channel_credit_name">تذكيرات البطاقة الائتمانية</string>
     <string name="notification_channel_credit_description">تذكيرات قبل موعد صدور كشف حساب البطاقة الائتمانية</string>
-    <string name="notification_period_end_title">انتهت فترة الميزانية</string>
-    <string name="notification_period_end_message_positive">انتهت الفترة ومتبقٍ لديك %1$s وفراً. انقر لعرض التفاصيل.</string>
-    <string name="notification_period_end_message_negative">انتهت الفترة بتجاوز للميزانية قدره %1$s. انقر لعرض التفاصيل.</string>
-    <string name="notification_period_end_message_neutral">انتهت الفترة دون تسجيل أي مصاريف. انقر لعرض التفاصيل.</string>
+    <string name="notification_period_end_title">خلصت فترة الميزانية</string>
+    <string name="notification_period_end_message_positive">فضل معاك %1$s. دوس تشوف التفاصيل.</string>
+    <string name="notification_period_end_message_negative">عدّيت الميزانية بـ%1$s. دوس تشوف التفاصيل.</string>
+    <string name="notification_period_end_message_neutral">الفترة خلصت ومفيش مصاريف متسجلة. دوس تشوف التفاصيل.</string>
     <string name="notification_recurrent_due_today_title">موعد سداد \"%1$s\" يحل اليوم</string>
     <string name="notification_recurrent_charged_weekly">مصروفك الأسبوعي بقيمة %1$s حان وقت سداده.</string>
     <string name="notification_recurrent_charged_biweekly">مصروفك نصف الشهري بقيمة %1$s حان وقت سداده.</string>
