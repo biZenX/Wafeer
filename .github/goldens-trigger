@@ -1,6 +1,5 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
-# README hero export: three full-screen renders at PIXEL_5 (1080x2340), existing fixtures,
-# exported only. Nothing from this run is committed as a golden.
-com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneEditingExpense
-com.wafeer.app.presentation.ui.screenshot.AnalyticsScreenshotTest.analyticsActivePeriod
-com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest.editorEditingCalculationExpression
+# Re-record the CalendarHeatmap baseline only. The committed image dates from the upstream
+# v2.3.0 snapshot cleanup, before the component was rewritten at the fork's initial release,
+# so it has never matched this implementation.
+com.wafeer.app.presentation.ui.screenshot.CalendarHeatmapScreenshotTest.calendarHeatmap
