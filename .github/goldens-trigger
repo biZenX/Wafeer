@@ -11,3 +11,5 @@ com.wafeer.app.presentation.ui.screenshot.ScratchHeroArabicTest
 # digits probe v2
 
 # isolate verification
+
+# rtl isolate probe

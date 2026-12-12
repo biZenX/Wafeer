@@ -102,9 +102,18 @@ class ScratchHeroArabicTest {
     @Test
     fun heroDigitsProbe() {
         paparazzi.snapshot {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Text(
                     text = "١٢٣٤٥٦٧٨٩٠",
+                    fontSize = TextUnit(48f, TextUnitType.Sp),
+                )
+                Text(
+                    text = "بدون عزل: ١١٤",
+                    fontSize = TextUnit(48f, TextUnitType.Sp),
+                )
+                Text(
+                    text = "بعزل: " + com.wafeer.app.presentation.util.font.format.isolateLtr("١١٤"),
                     fontSize = TextUnit(48f, TextUnitType.Sp),
                 )
                 Text(
@@ -115,6 +124,7 @@ class ScratchHeroArabicTest {
                     ),
                     fontSize = TextUnit(48f, TextUnitType.Sp),
                 )
+            }
             }
         }
     }
