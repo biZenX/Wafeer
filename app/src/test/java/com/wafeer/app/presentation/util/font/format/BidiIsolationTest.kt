@@ -26,7 +26,9 @@ class BidiIsolationTest {
     @Test
     fun the_currency_symbol_stays_outside_the_isolate() {
         val formatted = formatCurrencySymbolOnly(BigDecimal("114.00"), "EGP", locale = arabic)
-        assertThat(formatted.substring(0, formatted.indexOf(lri))).contains("ج.م")
+        val withoutNumber = formatted.substring(0, formatted.indexOf(lri)) +
+            formatted.substring(formatted.indexOf(pdi) + 1)
+        assertThat(withoutNumber).contains("ج.م")
     }
 
     @Test

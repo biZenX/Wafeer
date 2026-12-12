@@ -60,13 +60,13 @@ fun formatCurrencySymbolOnly(
             this.maximumFractionDigits = resolvedMaxDigits
             this.minimumFractionDigits = resolvedMinDigits
         }
-        formatter.format(value)
+        isolateLtr(formatter.format(value))
     } catch (e: Exception) {
         val numberFormatter = NumberFormat.getNumberInstance(locale).apply {
             this.maximumFractionDigits = resolvedMaxDigits
             this.minimumFractionDigits = resolvedMinDigits
         }
-        "$currencyCode${numberFormatter.format(value)}"
+        "$currencyCode${isolateLtr(numberFormatter.format(value))}"
     }
 }
 
