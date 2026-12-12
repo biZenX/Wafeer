@@ -39,6 +39,10 @@ val mockkAgent by configurations.creating {
 
 tasks.withType<Test>().configureEach {
     systemProperty("app.cash.paparazzi.differ", "offbytwo")
+    // The goldens were recorded against the English resources. Paparazzi resolves
+    // resources from the default configuration, which is res/values (Arabic), so without
+    // this every screenshot renders Arabic and the comparison fails on language alone.
+    systemProperty("app.cash.paparazzi.defaultLocale", "en")
     systemProperty("paparazzi.maxPercentDifferenceDefault", "5.0")
     jvmArgs("-Djdk.attach.allowAttachSelf=true")
     // Required for MockK / ByteBuddy on JDK 21.
