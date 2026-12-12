@@ -28,6 +28,7 @@ class CategoryAnalyticsScreenshotTest {
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5,
+        useDeviceResolution = true,
         renderingMode = SessionParams.RenderingMode.SHRINK,
         maxPercentDifference = 10.0,
     )
