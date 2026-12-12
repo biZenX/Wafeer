@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.wafeer.app.R
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
+import com.wafeer.app.presentation.ui.theme.component.date.PersianDateCaption
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -53,6 +54,7 @@ internal fun EditDatePickerDialog(
         }
     ) {
         DatePicker(state = datePickerState)
+        PersianDateCaption(datePickerState.selectedDateMillis)
     }
 
     @Suppress("UNUSED_VARIABLE")

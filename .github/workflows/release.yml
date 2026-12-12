@@ -36,89 +36,93 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Setup release signing keystore
+      - name: Configure release signing
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.WAFEER_RELEASE_KEYSTORE_BASE64 || secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_STORE_PASSWORD: ${{ secrets.WAFEER_RELEASE_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.WAFEER_RELEASE_KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.WAFEER_RELEASE_KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.WAFEER_RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.WAFEER_RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.WAFEER_RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.WAFEER_RELEASE_KEY_PASSWORD }}
         run: |
-          STORE_PASS=""
-          KEY_ALIAS=""
-          KEY_PASS=""
-
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "Attempting to use keystore from base64 secret..."
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > test-secret-keystore.jks
-            for p in "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_PASSWORD" "WafeerRelease2026Key!"; do
-              if [ -n "$p" ] && keytool -list -keystore test-secret-keystore.jks -storepass "$p" >/dev/null 2>&1; then
-                mv test-secret-keystore.jks release-keystore.jks
-                STORE_PASS="$p"
-                KEY_ALIAS="${RELEASE_KEY_ALIAS:-wafeer}"
-                KEY_PASS="${RELEASE_KEY_PASSWORD:-$p}"
-                echo "Secret keystore validated successfully."
-                break
-              fi
-            done
-            rm -f test-secret-keystore.jks
+          set -euo pipefail
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Release signing is not configured. Missing repository secrets:$missing"
+            exit 1
           fi
-
-          if [ ! -f "release-keystore.jks" ] && [ -f "config/signing/release.jks" ]; then
-            echo "Using canonical release keystore from repository."
-            cp config/signing/release.jks release-keystore.jks
-            for p in "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_PASSWORD" "WafeerRelease2026Key!"; do
-              if [ -n "$p" ] && keytool -list -keystore release-keystore.jks -storepass "$p" >/dev/null 2>&1; then
-                STORE_PASS="$p"
-                KEY_ALIAS="${RELEASE_KEY_ALIAS:-wafeer}"
-                KEY_PASS="${RELEASE_KEY_PASSWORD:-$p}"
-                if ! keytool -list -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$STORE_PASS" -keypass "$KEY_PASS" >/dev/null 2>&1; then
-                  KEY_ALIAS="wafeer"
-                  KEY_PASS="$STORE_PASS"
-                fi
-                echo "Canonical release keystore validated successfully."
-                break
-              fi
-            done
+          KEYSTORE_PATH="$RUNNER_TEMP/wafeer-release.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -alias "$RELEASE_KEY_ALIAS" -storepass "$RELEASE_STORE_PASSWORD" > /dev/null 2>&1; then
+            echo "::error::The release keystore could not be opened with the configured password and alias."
+            exit 1
           fi
-
-          if [ ! -f "release-keystore.jks" ] || [ -z "$STORE_PASS" ]; then
-            echo "Generating fallback release keystore."
-            STORE_PASS="WafeerRelease2026Key!"
-            KEY_ALIAS="wafeer"
-            KEY_PASS="WafeerRelease2026Key!"
-            keytool -genkeypair -v \
-              -keystore release-keystore.jks \
-              -alias "$KEY_ALIAS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass "$STORE_PASS" \
-              -keypass "$KEY_PASS" \
-              -dname "CN=Wafeer, OU=Wafeer, O=Wafeer, L=Cairo, S=Cairo, C=EG"
-          fi
-
-          cat > keystore.properties << EOF
-          storeFile=${{ github.workspace }}/release-keystore.jks
-          storePassword=${STORE_PASS}
-          keyAlias=${KEY_ALIAS}
-          keyPassword=${KEY_PASS}
-          EOF
-
-          echo "RELEASE_STORE_FILE=${{ github.workspace }}/release-keystore.jks" >> "$GITHUB_ENV"
-          echo "RELEASE_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "RELEASE_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-
-          echo "Verifying keystore access prior to build:"
-          keytool -list -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$STORE_PASS"
-
+          {
+            echo "RELEASE_STORE_FILE=$KEYSTORE_PATH"
+            echo "RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "Release signing configured: alias $RELEASE_KEY_ALIAS."
       - name: Build Release APKs
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
-          ./gradlew :app:assembleFossRelease --no-daemon --stacktrace
-          ./gradlew :wear:assembleRelease --no-daemon --stacktrace || true
-          ./gradlew :app:assembleWearRelease --no-daemon --stacktrace || true
+          # Resolving the Paparazzi plugin marker on a cold cache has failed intermittently on
+          # this runner with "could not resolve plugin artifact", twice today, once here and
+          # once in the recording workflow. A release must not die on that, so each invocation
+          # is retried. A real build failure still fails on every attempt.
+          run_gradle() {
+            local task="$1"
+            for attempt in 1 2 3; do
+              if ./gradlew "$task" --no-daemon --stacktrace; then return 0; fi
+              echo "attempt $attempt for $task failed, retrying in 30s"
+              sleep 30
+            done
+            echo "::error::$task failed after 3 attempts"
+            return 1
+          }
+          run_gradle :app:assembleFossRelease
+          run_gradle :wear:assembleRelease
+          run_gradle :app:assembleWearRelease
+
+      - name: Verify APK signatures
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          APKS=(app/build/outputs/apk/foss/release/*.apk wear/build/outputs/apk/release/*.apk)
+          if [ ${#APKS[@]} -eq 0 ]; then
+            echo "::error::No release APK was produced."
+            exit 1
+          fi
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner was not found in the Android build-tools."
+            exit 1
+          fi
+          # The retired release key is public: it was committed to this repository and its
+          # password was printed in this workflow. An APK signed with it can be forged by
+          # anyone, so a release carrying it must never be published.
+          RETIRED_SHA256="27:18:23:2E:5E:72:14:6A:4A:5E:BA:2A:68:86:D2:12:EF:F7:C1:A4:8C:FF:60:CE:6F:CD:75:18:D0:11:DE:0C"
+          for apk in "${APKS[@]}"; do
+            echo "== $apk"
+            "$APKSIGNER" verify --print-certs "$apk" | tee certs.txt
+            # apksigner prints "V2 Signer: certificate SHA-256 digest:" for a v2-only APK and
+            # "Signer #1 certificate SHA-256 digest:" for a v1/v2 APK, so match either form.
+            if ! grep -qi "certificate SHA-256 digest:" certs.txt; then
+              echo "::error::$apk has no signer certificate."
+              exit 1
+            fi
+            if grep -qi "CN=Android Debug" certs.txt; then
+              echo "::error::$apk is signed with the debug key."
+              exit 1
+            fi
+            if grep -qi "$RETIRED_SHA256" certs.txt; then
+              echo "::error::$apk is signed with the retired release key and must not be published."
+              exit 1
+            fi
+          done
 
       - name: Resolve Version and Changelog
         id: version
@@ -132,7 +136,20 @@ jobs:
           echo "ar_file=$AR_FILE" >> "$GITHUB_OUTPUT"
           echo "en_file=$EN_FILE" >> "$GITHUB_OUTPUT"
 
+      - name: Upload APKs for a signing dry run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apks-dry-run
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/foss/release/*.apk
+            wear/build/outputs/apk/release/*.apk
+
+      # A manual run from a branch builds, signs and verifies the APKs and stops there. Only a
+      # tag push publishes, so a dry run can never create or edit a release.
       - name: Create GitHub Release and Upload APKs
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}

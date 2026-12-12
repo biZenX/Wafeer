@@ -50,6 +50,8 @@ class WafeerCsvService @Inject constructor(
         exporter.export(transactions, archivedBudgets, metadata, paidOccurrences, outputStream)
     }
 
+    fun previewImport(inputStream: InputStream): CsvImportPreview = parser.parse(inputStream).toPreview()
+
     suspend fun hasNoLocalData(): Boolean {
         return repository.getArchivedBudgets().first().isEmpty() &&
                 repository.getRecentTransactions(1).isEmpty()
