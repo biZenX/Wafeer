@@ -41,9 +41,10 @@ class CalendarHeatmapScreenshotTest {
                     transactions = sampleTransactions(),
                     startDate = fixedDate(2026, 1, 1),
                     finishDate = fixedDate(2026, 1, 30),
+                    // No fixed height: the component lays out the whole month plus the legend,
+                    // and a hard 300.dp cap silently clipped the last week and the legend away.
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
                         .padding(16.dp),
                 )
             }
