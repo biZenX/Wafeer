@@ -243,6 +243,32 @@ class ScratchLanguageStepTest {
     }
 }
 
+/** What's New with the real generated changelog: the card must read the installed version. */
+class ScratchChangelogVersionTest {
+
+    @get:Rule
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
+        renderingMode = SessionParams.RenderingMode.SHRINK,
+    )
+
+    @Test
+    fun whatsNewShowsTheInstalledVersion() {
+        Locale.setDefault(arEg())
+        val releases = com.wafeer.app.data.repository.ChangelogRepository().getAllReleases()
+        paparazzi.snapshot {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                WafeerTheme {
+                    com.wafeer.app.presentation.ui.changelog.ChangelogHistoryScreen(
+                        releases = releases,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** The toolbar across the widths that have to work, in both locales, at normal and large text. */
 class ScratchToolbarSmallArTest {
     @get:Rule

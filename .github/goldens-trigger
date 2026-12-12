@@ -1,7 +1,8 @@
-# scratch previews for the v1.1.1 follow-ups, run 2
+# scratch previews for the v1.1.1 follow-ups, run 3
 com.wafeer.app.presentation.ui.screenshot.ScratchStatusBarMarkTest
 com.wafeer.app.presentation.ui.screenshot.ScratchTourStepsTest
 com.wafeer.app.presentation.ui.screenshot.ScratchLanguageStepTest
+com.wafeer.app.presentation.ui.screenshot.ScratchChangelogVersionTest
 com.wafeer.app.presentation.ui.screenshot.ScratchToolbarSmallArTest
 com.wafeer.app.presentation.ui.screenshot.ScratchToolbarSmallArLargeTextTest
 com.wafeer.app.presentation.ui.screenshot.ScratchToolbarPhoneArTest
