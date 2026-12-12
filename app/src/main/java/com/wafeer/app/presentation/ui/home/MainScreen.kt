@@ -19,14 +19,10 @@ import com.wafeer.app.presentation.ui.changelog.ChangelogGate
 import com.wafeer.app.presentation.ui.theme.component.budget.formula.BudgetFormulaHost
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.Label
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -59,8 +55,9 @@ import androidx.compose.ui.text.font.FontWeight
 import com.wafeer.app.presentation.LocalWindowInsets
 import com.wafeer.app.presentation.ui.tutorial.SensorDiagnosticDialog
 import com.wafeer.app.presentation.ui.tutorial.TutorialBox
-import com.wafeer.app.presentation.ui.tutorial.TutorialTooltip
 import com.wafeer.app.presentation.ui.tutorial.rememberTutorialBoxState
+import com.wafeer.app.presentation.ui.tutorial.wafeerTourOrder
+import com.wafeer.app.presentation.ui.tutorial.WafeerTourStep
 import logcat.logcat
 
 private const val TAG = "MainScreen"
@@ -154,13 +151,7 @@ fun MainScreen(
     }
 
     val hasNoBudget = budgetUiState.budgetSettings == null || budgetUiState.budgetSettings?.endDate == null
-    val tutorialWalkOrder = remember(hasNoBudget) {
-        if (hasNoBudget) {
-            listOf(1, 0, 2, 5)
-        } else {
-            listOf(0, 1, 2, 5)
-        }
-    }
+    val tutorialWalkOrder = remember(hasNoBudget) { wafeerTourOrder(hasNoBudget) }
     val showSpotlightTour = !mainScreenState.spotlightTourV2Completed &&
         !mainScreenState.showBudgetPeriodSheet &&
         !isHistoryVisible &&
@@ -213,44 +204,7 @@ fun MainScreen(
                 tutorialBoxState.advance()
             },
             state = tutorialBoxState,
-            tutorialTarget = { index ->
-                val practiceBadge = stringResource(R.string.tutorial_practice_mode)
-                when (index) {
-                    0 -> TutorialTooltip(
-                        title = stringResource(R.string.tutorial_numpad_title),
-                        description = stringResource(R.string.tutorial_numpad_description),
-                        icon = Icons.Rounded.Dialpad,
-                        badgeText = practiceBadge,
-                    )
-                    1 -> TutorialTooltip(
-                        title = if (hasNoBudget) {
-                            stringResource(R.string.tutorial_budget_pill_setup_title)
-                        } else {
-                            stringResource(R.string.tutorial_budget_pill_title)
-                        },
-                        description = if (hasNoBudget) {
-                            stringResource(R.string.tutorial_budget_pill_setup_description)
-                        } else {
-                            stringResource(R.string.tutorial_budget_pill_description)
-                        },
-                        icon = Icons.Rounded.AccountBalanceWallet,
-                        badgeText = practiceBadge,
-                    )
-                    2 -> TutorialTooltip(
-                        title = stringResource(R.string.tutorial_settings_title),
-                        description = stringResource(R.string.tutorial_settings_description),
-                        icon = Icons.Rounded.Tune,
-                        badgeText = practiceBadge,
-                    )
-                    5 -> TutorialTooltip(
-                        title = stringResource(R.string.tutorial_analytics_title),
-                        description = stringResource(R.string.tutorial_analytics_description),
-                        icon = Icons.Rounded.BarChart,
-                        badgeText = practiceBadge,
-                    )
-                    else -> Text(text = "")
-                }
-            },
+            tutorialTarget = { index -> WafeerTourStep(index, hasNoBudget) },
         ) {
             BudgetFormulaHost {
                 Box(Modifier.fillMaxSize()) {

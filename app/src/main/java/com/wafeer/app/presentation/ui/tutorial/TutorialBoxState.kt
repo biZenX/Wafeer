@@ -29,6 +29,14 @@ class TutorialBoxState {
 
     internal val registrationOrder: SnapshotStateList<Int> = mutableStateListOf()
 
+    /**
+     * True once the host has declared the walk order. From then on a control that registers
+     * itself only supplies its bounds; it can never extend the tour. Before this, every newly
+     * measured control was appended to the walk, which is how the tour ended up walking steps
+     * the host had no words for - an empty card with a Next button.
+     */
+    internal var orderIsDeclared: Boolean = false
+
     internal val currentIndexState = mutableStateOf(-1)
 
     var isCompleted: Boolean by mutableStateOf(false)
@@ -120,6 +128,7 @@ fun rememberTutorialBoxState(
         if (currentOrder != order) {
             state.registrationOrder.clear()
             state.registrationOrder.addAll(order)
+            state.orderIsDeclared = order.isNotEmpty()
 
             // If we were at -1 or our current index is no longer in the order, reset to first
             if (state.currentIndexState.value == -1 || state.currentIndexState.value !in order) {
@@ -156,7 +165,7 @@ fun Modifier.markForTutorial(
         val bounds = coordinates.boundsInWindow()
         if (bounds.isFinite && !bounds.isEmpty) {
             val wasRegistered = index in state.registrationOrder
-            if (!wasRegistered) {
+            if (!wasRegistered && !state.orderIsDeclared) {
                 state.registrationOrder.add(index)
             }
 

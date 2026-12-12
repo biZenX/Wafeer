@@ -236,7 +236,7 @@ fun TutorialBox(
 }
 
 @Composable
-private fun TutorialOverlay(
+internal fun TutorialOverlay(
     bounds: Rect,
     canvasSize: Size,
     index: Int,
