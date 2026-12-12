@@ -6,6 +6,8 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -66,6 +68,7 @@ class ScratchHeroArabicTest {
     @Test
     fun heroEditorArabic() {
         paparazzi.snapshot {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             WafeerTheme {
                 Editor(
                     uiState = arabicBudgetState().copy(
@@ -83,6 +86,7 @@ class ScratchHeroArabicTest {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            }
         }
     }
 }
@@ -92,6 +96,7 @@ private fun MainScreenArabic(budgetUiState: BudgetUiState) {
     CompositionLocalProvider(
         LocalWindowSize provides WindowWidthSizeClass.Compact,
         LocalWindowInsets provides PaddingValues(0.dp),
+        LocalLayoutDirection provides LayoutDirection.Rtl,
     ) {
         WafeerTheme {
             MainScreenContent(
