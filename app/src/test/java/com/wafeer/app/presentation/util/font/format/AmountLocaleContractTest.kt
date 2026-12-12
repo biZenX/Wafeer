@@ -22,15 +22,15 @@ class AmountLocaleContractTest {
         val formatted = formatAmount(BigDecimal("181.33"), "EGP", arabic)
         val plain = plain(formatted)
         assertEquals("١٨١٫٣٣ ج.م", plain)
-        assertTrue("digits must be Arabic-Indic", plain.contains("١٨١"))
-        assertTrue("no Latin digits in an Arabic amount", plain.none { it in '0'..'9' })
+        assertTrue("digits must be Arabic-Indic", plain(formatted).contains("١٨١"))
+        assertTrue("no Latin digits in an Arabic amount", plain(formatted).none { it in '0'..'9' })
     }
 
     @Test
     fun englishAmountUsesLatinDigitsInOrder() {
         val formatted = formatAmount(BigDecimal("181.33"), "USD", english)
         assertEquals("\$181.33", plain(formatted))
-        assertTrue("no Arabic-Indic digits in an English amount", plain.none { it in '\u0660'..'\u0669' })
+        assertTrue("no Arabic-Indic digits in an English amount", plain(formatted).none { it in '\u0660'..'\u0669' })
     }
 
     @Test
