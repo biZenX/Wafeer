@@ -9,7 +9,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -157,29 +155,7 @@ fun CalendarHeatmap(
             containerColor = cardContainerColor,
         )
     ) {
-        BoxWithConstraints {
-            // A month can need five or six week rows. Fixed 40dp rows overflow a short
-            // container and the last row is silently dropped, so derive the row height from
-            // the height actually available. In a tall container this resolves to CELL_SIZE
-            // and nothing about the layout changes.
-            val calendarUiStateForCount = calendarState.calendarUiState.value
-            val weekCount = calendarState.listMonths.sumOf { month ->
-                month.weeks.count { week ->
-                    val endOfWeek = week.startDate.plusDays(6)
-                    val start = calendarUiStateForCount.disabledBefore
-                    val end = calendarUiStateForCount.disabledAfter
-                    start != null && end != null && !endOfWeek.isBefore(start) && !week.startDate.isAfter(end)
-                }
-            }
-            val rowCellSize = if (constraints.hasBoundedHeight && weekCount > 0) {
-                val available = maxHeight - CARD_PADDING * 2 - MONTH_HEADER_RESERVE - CELL_SIZE
-                val perRow = available / weekCount
-                if (perRow < CELL_SIZE) perRow.coerceAtLeast(MIN_CELL_SIZE) else CELL_SIZE
-            } else {
-                CELL_SIZE
-            }
-
-            Column(modifier = Modifier.padding(CARD_PADDING)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             val calendarUiState = calendarState.calendarUiState.value
 
             calendarState.listMonths.forEach { month ->
@@ -202,7 +178,6 @@ fun CalendarHeatmap(
                             spendingDays = spendingDays,
                             maxSpending = maxSpending,
                             onDayClick = onDayClick,
-                            cellSize = rowCellSize,
                         )
                     }
                 }
@@ -213,7 +188,6 @@ fun CalendarHeatmap(
                     .align(Alignment.End)
                     .padding(top = 8.dp),
             )
-            }
         }
     }
 }
@@ -313,7 +287,6 @@ private fun WeekRow(
     maxSpending: BigDecimal,
     onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    cellSize: Dp = CELL_SIZE,
 ) {
     Row(modifier = modifier.fillMaxWidth()) {
         for (i in 0..6) {
@@ -330,13 +303,12 @@ private fun WeekRow(
                     spendingRatio = spendingDay?.intensity ?: 0f,
                     hasSpending = spendingDay != null,
                     isHighestDay = spendingDay?.spending == maxSpending && maxSpending > BigDecimal.ZERO,
-                    cellSize = cellSize,
                 )
             } else {
                 Spacer(
                     modifier = Modifier
                         .weight(1f)
-                        .height(cellSize)
+                        .height(CELL_SIZE)
                 )
             }
         }
@@ -366,7 +338,6 @@ internal fun DayCell(
     spendingRatio: Float,
     hasSpending: Boolean,
     modifier: Modifier = Modifier,
-    cellSize: Dp = CELL_SIZE,
     isHighestDay: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -409,7 +380,7 @@ internal fun DayCell(
 
     Box(
         modifier = modifier
-            .heightIn(min = cellSize)
+            .heightIn(min = CELL_SIZE)
             .zIndex(normalizedHeat)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -492,9 +463,6 @@ private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float {
 }
 
 internal val CELL_SIZE = 40.dp
-private val MIN_CELL_SIZE = 20.dp
-private val CARD_PADDING = 16.dp
-private val MONTH_HEADER_RESERVE = 48.dp
 
 data class CalendarUiState(
     val disabledBefore: LocalDate? = null,
