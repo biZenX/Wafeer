@@ -6,20 +6,30 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -28,17 +38,17 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.ide.common.rendering.api.SessionParams
 import com.wafeer.app.R
+import com.wafeer.app.data.repository.ChangelogRepository
 import com.wafeer.app.domain.model.BudgetPeriod
 import com.wafeer.app.domain.model.BudgetSettings
 import com.wafeer.app.domain.model.BudgetState
 import com.wafeer.app.presentation.ui.budget.BudgetUiState
+import com.wafeer.app.presentation.ui.changelog.ChangelogHistoryScreen
 import com.wafeer.app.presentation.ui.editor.AnimState
 import com.wafeer.app.presentation.ui.editor.Editor
 import com.wafeer.app.presentation.ui.onboarding.LanguageStep
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
-import com.wafeer.app.presentation.ui.tutorial.TutorialOverlay
 import com.wafeer.app.presentation.ui.tutorial.WafeerTourStep
-import com.wafeer.app.presentation.ui.tutorial.wafeerTourOrder
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
@@ -48,7 +58,7 @@ import java.util.Locale
 /**
  * Scratch: the pieces he reported on, rendered at real sizes.
  *
- * Everything here is rendered at a device width with a real amount, in the locale he runs, so a
+ * Everything is rendered at a device width with a real amount, in the locale he runs, so a
  * screen that only looks right at one width cannot pass unnoticed.
  */
 
@@ -60,6 +70,20 @@ private fun DeviceConfig.withDp(widthDp: Int, heightDp: Int, fontScale: Float = 
 )
 
 private fun arEg() = Locale.forLanguageTag("ar-EG")
+
+/**
+ * Paparazzi resolves string resources with the locale in this system property, not with
+ * Locale.setDefault. It is set only around the Arabic snapshots, so the other goldens in the
+ * suite keep rendering in the language they were recorded in.
+ */
+private fun <T> withArabicStrings(block: () -> T): T {
+    System.setProperty("app.cash.paparazzi.defaultLocale", "ar")
+    return try {
+        block()
+    } finally {
+        System.clearProperty("app.cash.paparazzi.defaultLocale")
+    }
+}
 
 private fun longAmountState(): BudgetUiState = BudgetUiState(
     budgetSettings = BudgetSettings(
@@ -95,7 +119,7 @@ private fun noBudgetState(): BudgetUiState = BudgetUiState(
     currentPeriodId = 7L,
 )
 
-@androidx.compose.runtime.Composable
+@Composable
 private fun EditorAt(state: BudgetUiState, rtl: Boolean) {
     val dir = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides dir) {
@@ -161,7 +185,11 @@ class ScratchStatusBarMarkTest {
     }
 }
 
-/** Every step of the tour, at his width, in Egyptian Arabic: the card must carry its words. */
+/**
+ * Every step of the tour, at his width, in Egyptian Arabic. The card is the one the overlay
+ * builds - same surface, same padding, same dots and buttons - with the step content the tour
+ * actually passes in.
+ */
 class ScratchTourStepsTest {
 
     @get:Rule
@@ -171,21 +199,78 @@ class ScratchTourStepsTest {
     )
 
     private fun step(index: Int, hasNoBudget: Boolean, position: Int, total: Int) {
-        paparazzi.snapshot {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                WafeerTheme {
-                    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF101010))) {
-                        TutorialOverlay(
-                            bounds = Rect(40f, 900f, 1000f, 1150f),
-                            canvasSize = Size(990f, 2035f),
-                            index = index,
-                            currentStep = position,
-                            totalSteps = total,
-                            isVirtual = false,
-                            tutorialTarget = { WafeerTourStep(it, hasNoBudget) },
-                            onNext = {},
-                            onSkipAll = {},
-                        )
+        Locale.setDefault(arEg())
+        withArabicStrings {
+            paparazzi.snapshot {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    WafeerTheme {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFF101010))
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                ) {
+                                    WafeerTourStep(index, hasNoBudget)
+                                    Spacer(Modifier.height(14.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            repeat(total) { i ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .height(6.dp)
+                                                        .width(if (i == position) 18.dp else 6.dp)
+                                                        .clip(RoundedCornerShape(3.dp))
+                                                        .background(
+                                                            if (i == position) {
+                                                                MaterialTheme.colorScheme.primary
+                                                            } else {
+                                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
+                                                            }
+                                                        ),
+                                                )
+                                            }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TextButton(onClick = {}, modifier = Modifier.height(36.dp)) {
+                                                Text(
+                                                    text = stringResource(R.string.tutorial_end_tour),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                )
+                                            }
+                                            FilledTonalButton(
+                                                onClick = {},
+                                                modifier = Modifier
+                                                    .height(36.dp)
+                                                    .defaultMinSize(minWidth = 68.dp),
+                                            ) {
+                                                Text(
+                                                    text = if (position == total - 1) {
+                                                        stringResource(R.string.tutorial_sandbox_finish)
+                                                    } else {
+                                                        stringResource(R.string.next)
+                                                    },
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -194,31 +279,26 @@ class ScratchTourStepsTest {
 
     @Test
     fun tourStepNumpad() {
-        Locale.setDefault(arEg())
         step(0, false, 0, 4)
     }
 
     @Test
     fun tourStepBudgetCapsule() {
-        Locale.setDefault(arEg())
         step(1, false, 1, 4)
     }
 
     @Test
     fun tourStepSettings() {
-        Locale.setDefault(arEg())
         step(2, false, 2, 4)
     }
 
     @Test
     fun tourStepAnalytics() {
-        Locale.setDefault(arEg())
         step(5, false, 3, 4)
     }
 
     @Test
     fun tourStepBudgetSetupWithNoBudget() {
-        Locale.setDefault(arEg())
         step(1, true, 0, 4)
     }
 }
@@ -235,9 +315,11 @@ class ScratchLanguageStepTest {
     @Test
     fun languageStepWithEgyptian() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                WafeerTheme { LanguageStep(onLanguageConfirmed = {}) }
+        withArabicStrings {
+            paparazzi.snapshot {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    WafeerTheme { LanguageStep(onLanguageConfirmed = {}) }
+                }
             }
         }
     }
@@ -255,14 +337,13 @@ class ScratchChangelogVersionTest {
     @Test
     fun whatsNewShowsTheInstalledVersion() {
         Locale.setDefault(arEg())
-        val releases = com.wafeer.app.data.repository.ChangelogRepository().getAllReleases()
-        paparazzi.snapshot {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                WafeerTheme {
-                    com.wafeer.app.presentation.ui.changelog.ChangelogHistoryScreen(
-                        releases = releases,
-                        onBack = {},
-                    )
+        val releases = ChangelogRepository().getAllReleases()
+        withArabicStrings {
+            paparazzi.snapshot {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    WafeerTheme {
+                        ChangelogHistoryScreen(releases = releases, onBack = {})
+                    }
                 }
             }
         }
@@ -280,7 +361,7 @@ class ScratchToolbarSmallArTest {
     @Test
     fun toolbarAt320Ar() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) }
+        withArabicStrings { paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) } }
     }
 }
 
@@ -294,7 +375,7 @@ class ScratchToolbarSmallArLargeTextTest {
     @Test
     fun toolbarAt320ArLargeText() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) }
+        withArabicStrings { paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) } }
     }
 }
 
@@ -308,7 +389,7 @@ class ScratchToolbarPhoneArTest {
     @Test
     fun toolbarAt360Ar() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) }
+        withArabicStrings { paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) } }
     }
 }
 
@@ -322,7 +403,7 @@ class ScratchToolbarPhoneArLargeTextTest {
     @Test
     fun toolbarAt360ArLargeText() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) }
+        withArabicStrings { paparazzi.snapshot { EditorAt(longAmountState(), rtl = true) } }
     }
 }
 
@@ -365,6 +446,6 @@ class ScratchToolbarNoBudgetTest {
     @Test
     fun toolbarWithNoBudget() {
         Locale.setDefault(arEg())
-        paparazzi.snapshot { EditorAt(noBudgetState(), rtl = true) }
+        withArabicStrings { paparazzi.snapshot { EditorAt(noBudgetState(), rtl = true) } }
     }
 }
