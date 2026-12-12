@@ -11,6 +11,9 @@ class CurrencyFormatTest {
 
     private lateinit var originalLocale: Locale
 
+    /** The numeric part is wrapped in a left-to-right isolate so bidi cannot reorder it. */
+    private fun iso(number: String): String = "\u2066" + number + "\u2069"
+
     @Before
     fun setUp() {
         originalLocale = Locale.getDefault()
@@ -25,49 +28,49 @@ class CurrencyFormatTest {
     @Test
     fun `USD gets a leading dollar sign and grouped thousands`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("1234567"), "USD"))
-            .isEqualTo("$1,234,567.00")
+            .isEqualTo("$" + iso("1,234,567.00"))
     }
 
     @Test
     fun `USD keeps two decimals when the value has them`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("12.34"), "USD"))
-            .isEqualTo("$12.34")
+            .isEqualTo("$" + iso("12.34"))
     }
 
     @Test
     fun `minimumFractionDigits pads a whole value`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("12"), "USD", minimumFractionDigits = 2))
-            .isEqualTo("$12.00")
+            .isEqualTo("$" + iso("12.00"))
     }
 
     @Test
     fun `maximumFractionDigits of zero drops the fractional part`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("12.34"), "USD", maximumFractionDigits = 0))
-            .isEqualTo("$12")
+            .isEqualTo("$" + iso("12"))
     }
 
     @Test
     fun `an end-position currency puts the symbol after the number`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("1000"), "VND"))
-            .isEqualTo("1,000₫")
+            .isEqualTo(iso("1,000") + "₫")
     }
 
     @Test
     fun `currency code lookup is case-insensitive`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("5"), "usd"))
-            .isEqualTo("$5.00")
+            .isEqualTo("$" + iso("5.00"))
     }
 
     @Test
     fun `an unknown currency code falls back to prefixing the raw code`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "XyZ"))
-            .isEqualTo("XyZ100.00")
+            .isEqualTo("XyZ" + iso("100.00"))
     }
 
     @Test
     fun `the simple formatter concatenates the symbol before a negative number`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("-50"), "USD"))
-            .isEqualTo("$-50.00")
+            .isEqualTo("$" + iso("-50.00"))
     }
 
     @Test
@@ -98,14 +101,14 @@ class CurrencyFormatTest {
     fun `EGP formats with pound symbol in English locale and Arabic symbol in Arabic locale`() {
         // English locale (US)
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP"))
-            .isEqualTo("£100.00")
+            .isEqualTo("£" + iso("100.00"))
         assertThat(symbolOnlyCurrencyFormat("EGP").format(BigDecimal("100")))
             .isEqualTo("£100")
 
         // Arabic locale
         val arabicLocale = Locale.forLanguageTag("ar")
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP", locale = arabicLocale))
-            .isEqualTo("١٠٠٫٠٠ ج.م")
+            .isEqualTo(iso("١٠٠٫٠٠") + " ج.م")
         assertThat(symbolOnlyCurrencyFormat("EGP", locale = arabicLocale).format(BigDecimal("100")))
             .isEqualTo("١٠٠ ج.م")
     }
@@ -113,13 +116,13 @@ class CurrencyFormatTest {
     @Test
     fun `money always shows the currency decimal count so a list reads evenly`() {
         // 42.8 and 120 must not sit next to each other in different shapes.
-        assertThat(formatCurrencySymbolOnly(BigDecimal("42.8"), "USD")).isEqualTo("$42.80")
-        assertThat(formatCurrencySymbolOnly(BigDecimal("120"), "USD")).isEqualTo("$120.00")
+        assertThat(formatCurrencySymbolOnly(BigDecimal("42.8"), "USD")).isEqualTo("$" + iso("42.80"))
+        assertThat(formatCurrencySymbolOnly(BigDecimal("120"), "USD")).isEqualTo("$" + iso("120.00"))
     }
 
     @Test
     fun `percent points follow the reader digits`() {
-        assertThat(formatPercentPoints(28, locale = Locale.US)).isEqualTo("28%")
+        assertThat(formatPercentPoints(28, locale = Locale.US)).isEqualTo(iso("28") + "%")
         // CLDR data differs between JDK versions on the invisible marks around the sign,
         // so assert the digits and the sign rather than the whole string.
         val arabic = formatPercentPoints(28, locale = Locale.forLanguageTag("ar"))
