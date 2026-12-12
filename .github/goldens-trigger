@@ -1,6 +1,6 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
 # Second batch: the category charts, after the bars were fixed.
-# Re-fired on the final code, where animateBars is the only mechanism.
+# Re-fired with a retry around the Gradle call after two cold-cache plugin resolution failures.
 com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_hourly
 com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_hourly_sameHourMultipleCategories
 com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_empty

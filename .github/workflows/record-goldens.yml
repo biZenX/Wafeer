@@ -39,8 +39,17 @@ jobs:
             case "$f" in \#*) continue ;; esac
             args+=(--tests "$f")
           done < .github/goldens-trigger
-          printf 'recording: %s\n' "${args[*]}"
-          ./gradlew --no-daemon :app:recordPaparazziFossDebug "${args[@]}"
+          printf 'recording: %s\n' "${args[@]}"
+          # Resolving the Paparazzi plugin on a cold cache has failed twice on this runner with
+          # "could not resolve plugin artifact", so the invocation is retried. A genuine test
+          # failure still fails on every attempt and still fails the job.
+          ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon :app:recordPaparazziFossDebug "${args[@]}"; then ok=1; break; fi
+            echo "attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
+          if [ "$ok" -ne 1 ]; then echo "::error::recording failed after 3 attempts"; exit 1; fi
       - name: Show what changed
         run: git status --short app/src/test/snapshots
       - name: Upload recorded snapshots
