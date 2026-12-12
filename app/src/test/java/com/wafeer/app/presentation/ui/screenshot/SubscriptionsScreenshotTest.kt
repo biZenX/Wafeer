@@ -22,6 +22,7 @@ class SubscriptionsScreenshotTest {
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5,
         renderingMode = SessionParams.RenderingMode.NORMAL,
+        useDeviceResolution = true,
         maxPercentDifference = 10.0,
     )
 

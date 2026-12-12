@@ -118,6 +118,7 @@ import com.wafeer.app.presentation.ui.theme.component.budget.RecurringSummaryCar
 import com.wafeer.app.presentation.ui.theme.component.budget.SpendBudgetCard
 import com.wafeer.app.presentation.ui.theme.component.budget.SpendsCountCard
 import com.wafeer.app.presentation.ui.theme.component.budget.graphs.BudgetGraph
+import com.wafeer.app.presentation.ui.theme.component.budget.graphs.BudgetGraphViewMode
 import com.wafeer.app.presentation.ui.theme.component.charts.CategoriesChartCard
 import com.wafeer.app.presentation.ui.theme.component.charts.SpendsChart
 import com.wafeer.app.presentation.ui.theme.component.date.CalendarHeatmap
@@ -211,6 +212,10 @@ fun Analytics(
     actions: AnalyticsActions = AnalyticsActions(),
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
     showTutorialOverride: Boolean? = null,
+    // Test-only knobs: they let a screenshot test capture the graph in categories mode with
+    // settled bars. The defaults are the app's real behaviour, so nothing changes at runtime.
+    initialGraphViewMode: BudgetGraphViewMode = BudgetGraphViewMode.CUMULATIVE,
+    animateGraphBars: Boolean = true,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -499,6 +504,8 @@ fun Analytics(
                         BudgetGraph(
                             state = shown,
                             onGranularityChanged = actions.onGranularityChanged,
+                            initialViewMode = initialGraphViewMode,
+                            animateBars = animateGraphBars,
                             modifier = Modifier.padding(horizontal = 16.dp)
                                 .bringIntoViewRequester(bringIntoViewRequesters[2]!!)
                                 .markIfInOrder(2),
