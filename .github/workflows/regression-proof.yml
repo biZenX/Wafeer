@@ -1,0 +1,70 @@
+name: Regression proof for the category bar rule (manual)
+
+# Maintenance tool. Runs CategoryBarScaleTest three times in one job: on the current code, on
+# the code with only the progress rule reverted to the behaviour that caused the defect, and
+# again on the current code. The middle run is expected to fail; if it passes, the test does
+# not actually guard the defect and the job fails loudly. Runs only when
+# .github/regression-proof-trigger changes. Publishes nothing.
+
+on:
+  push:
+    paths:
+      - '.github/regression-proof-trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android platform
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Run 1 - the test against the current code, expected to pass
+        run: |
+          ./gradlew --no-daemon :app:testFossDebugUnitTest \
+            --tests 'com.wafeer.app.presentation.ui.theme.component.budget.graphs.CategoryBarScaleTest'
+      - name: Revert only the progress rule
+        run: |
+          set -euo pipefail
+          f=app/src/main/java/com/wafeer/app/presentation/ui/theme/component/budget/graphs/CategoryBarScale.kt
+          sed -i 's/    if (!shouldAnimate || animationStarted) 1f else 0f/    if (animationStarted) 1f else 0f/' "$f"
+          echo "the rule now reads:"
+          grep -n 'if (animationStarted) 1f else 0f' "$f"
+          git diff --stat
+      - name: Run 2 - the same test against the old rule, expected to fail
+        run: |
+          set +e
+          ./gradlew --no-daemon :app:testFossDebugUnitTest \
+            --tests 'com.wafeer.app.presentation.ui.theme.component.budget.graphs.CategoryBarScaleTest' 2>&1 | tee reverted.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -eq 0 ]; then
+            echo "::error::the test passed with the old rule, so it does not guard the defect"
+            exit 1
+          fi
+          echo "expected failure confirmed, Gradle exit code $code"
+          grep -E 'CategoryBarScaleTest > .* FAILED' reverted.log || true
+      - name: Restore the rule
+        run: git checkout -- app/src/main/java/com/wafeer/app/presentation/ui/theme/component/budget/graphs/CategoryBarScale.kt
+      - name: Run 3 - the test against the restored code, expected to pass
+        run: |
+          ./gradlew --no-daemon :app:testFossDebugUnitTest \
+            --tests 'com.wafeer.app.presentation.ui.theme.component.budget.graphs.CategoryBarScaleTest'
+      - name: Upload the reverted run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reverted-run-log
+          if-no-files-found: warn
+          path: reverted.log
