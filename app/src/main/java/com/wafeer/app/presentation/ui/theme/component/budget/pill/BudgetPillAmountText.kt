@@ -21,11 +21,13 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +67,7 @@ internal fun SegmentedAmountText(
 
         else -> unsigned
     }
+    val bodyText = body.trim()
     val splitStyling = currencySymbol.length > 2
 
     BoxWithConstraints(modifier = modifier) {
@@ -75,7 +79,7 @@ internal fun SegmentedAmountText(
         val widthProbe = buildString {
             append(sign)
             if (currencySymbol.isNotEmpty() && !symbolAtEnd) append(currencySymbol)
-            append(body)
+            append(bodyText)
             if (currencySymbol.isNotEmpty() && symbolAtEnd) append(currencySymbol)
         }
         val fontSize = calcAdaptiveFont(
@@ -136,7 +140,14 @@ internal fun SegmentedAmountText(
                 )
             }
 
-            val chars = body.toCharArray()
+            // The glyphs are a number: keep them in a left-to-right run so an RTL layout
+            // cannot lay them out backwards (181.33 drawing as 33.181).
+            val chars = bodyText.filterNot { it == '\u2066' || it == '\u2069' }.toCharArray()
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(glyphGap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
             chars.forEachIndexed { index, ch ->
                 key(chars.size - index) {
                     AnimatedContent(
@@ -159,6 +170,8 @@ internal fun SegmentedAmountText(
                             maxLines = 1,
                         )
                     }
+                }
+            }
                 }
             }
 

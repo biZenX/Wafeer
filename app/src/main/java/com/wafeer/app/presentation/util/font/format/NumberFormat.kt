@@ -2,6 +2,7 @@ package com.wafeer.app.presentation.util.font.format
 
 import android.content.Context
 import com.wafeer.app.domain.model.SupportedCurrency
+import com.wafeer.app.presentation.util.LocaleHelper
 import com.wafeer.app.domain.model.SymbolPosition
 import java.math.BigDecimal
 import java.text.DecimalFormat
@@ -10,7 +11,7 @@ import java.util.Currency
 import java.util.Locale
 
 fun getFloatDivider(): String {
-    val numberFormat: NumberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+    val numberFormat: NumberFormat = NumberFormat.getNumberInstance(LocaleHelper.appLocale())
 
     numberFormat.maximumFractionDigits = 1
     numberFormat.minimumFractionDigits = 1
@@ -30,7 +31,7 @@ fun formatCurrencySymbolOnly(
     currencyCode: String,
     maximumFractionDigits: Int = -1, // -1 means use currency's default
     minimumFractionDigits: Int = -1, // -1 means match the currency's decimal count
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocaleHelper.appLocale(),
 ): String {
     val supported = SupportedCurrency.findByCode(currencyCode)
     val resolvedMaxDigits = if (maximumFractionDigits < 0) {
@@ -78,7 +79,7 @@ fun symbolOnlyCurrencyFormat(
     currencyCode: String,
     maximumFractionDigits: Int = -1,  // -1 means use currency's default
     minimumFractionDigits: Int = 0,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocaleHelper.appLocale(),
 ): NumberFormat {
     val supported = SupportedCurrency.findByCode(currencyCode)
     val resolvedMaxDigits = if (maximumFractionDigits < 0) {
@@ -133,7 +134,7 @@ fun String.join(third: Boolean = false): String {
  * The app's canonical money format: the currency symbol plus the currency's own decimal
  * count, in the reader's digits (Arabic-Indic for Arabic, Latin for English).
  */
-fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = Locale.getDefault()): String =
+fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = LocaleHelper.appLocale()): String =
     formatCurrencySymbolOnly(
         value = value,
         currencyCode = currencyCode,
@@ -143,7 +144,7 @@ fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = Local
     )
 
 /** A plain number in the reader's digits with a fixed decimal count. */
-fun formatNumber(value: Number, fractionDigits: Int = 2, locale: Locale = Locale.getDefault()): String =
+fun formatNumber(value: Number, fractionDigits: Int = 2, locale: Locale = LocaleHelper.appLocale()): String =
     isolateLtr(
         NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = fractionDigits
@@ -155,7 +156,7 @@ fun formatNumber(value: Number, fractionDigits: Int = 2, locale: Locale = Locale
 fun formatPercentPoints(
     points: Number,
     maximumFractionDigits: Int = 0,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocaleHelper.appLocale(),
 ): String = isolateLtr(
     NumberFormat.getPercentInstance(locale).apply {
         this.maximumFractionDigits = maximumFractionDigits
