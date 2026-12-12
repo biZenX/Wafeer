@@ -153,6 +153,9 @@ class BudgetGraphScreenshotTest {
                         ),
                         onGranularityChanged = {},
                         initialViewMode = BudgetGraphViewMode.CATEGORIES,
+                        // Settled bars: one frame of an entry animation that starts at zero
+                        // would capture the whole chart empty.
+                        animateBars = false,
                         selectedDate = selectedDay,
                     )
                 }
@@ -190,6 +193,9 @@ class BudgetGraphScreenshotTest {
                         ),
                         onGranularityChanged = {},
                         initialViewMode = BudgetGraphViewMode.CATEGORIES,
+                        // Settled bars: one frame of an entry animation that starts at zero
+                        // would capture the whole chart empty.
+                        animateBars = false,
                         selectedDate = selectedDay,
                     )
                 }
@@ -217,6 +223,9 @@ class BudgetGraphScreenshotTest {
                         ),
                         onGranularityChanged = {},
                         initialViewMode = BudgetGraphViewMode.CATEGORIES,
+                        // Settled bars: one frame of an entry animation that starts at zero
+                        // would capture the whole chart empty.
+                        animateBars = false,
                         selectedDate = LocalDate.of(2026, 8, 3),
                     )
                 }
