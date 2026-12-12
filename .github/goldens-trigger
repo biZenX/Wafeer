@@ -1,6 +1,10 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
-# README hero export: three full-screen renders at PIXEL_5 (1080x2340), existing fixtures,
-# exported only. Nothing from this run is committed as a golden.
-com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneEditingExpense
-com.wafeer.app.presentation.ui.screenshot.AnalyticsScreenshotTest.analyticsActivePeriod
+# Scratch: re-export the seven README hero screens at device resolution for review.
+# Nothing from this run is committed as a golden.
+com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneIdle
+com.wafeer.app.presentation.ui.screenshot.CategoryAnalyticsScreenshotTest.categoryAnalytics_threeTransactionsAcrossDays
+com.wafeer.app.presentation.ui.screenshot.HistoryScreenshotTest.historyCurrentAndPastExpenses
 com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest.editorEditingCalculationExpression
+com.wafeer.app.presentation.ui.screenshot.SubscriptionsScreenshotTest.subscriptionsDueSoonAndUpcoming
+com.wafeer.app.presentation.ui.screenshot.PastPeriodsBottomSheetScreenshotTest.pastPeriodsBottomSheet_moreThanFourCategoriesFillsBar
+com.wafeer.app.presentation.ui.screenshot.NumpadScreenshotTest.numpadIdle
