@@ -15,22 +15,21 @@ class AmountLocaleContractTest {
     private val arabic = Locale.forLanguageTag("ar-EG")
     private val english = Locale.US
 
-    private fun plain(formatted: String) = formatted.replace("\u2066", "").replace("\u2069", "")
+    private fun stripIsolates(formatted: String) = formatted.replace("\u2066", "").replace("\u2069", "")
 
     @Test
     fun arabicAmountUsesArabicIndicDigitsInOrder() {
-        val formatted = formatAmount(BigDecimal("181.33"), "EGP", arabic)
-        val plain = plain(formatted)
-        assertEquals("١٨١٫٣٣ ج.م", plain)
-        assertTrue("digits must be Arabic-Indic", plain(formatted).contains("١٨١"))
-        assertTrue("no Latin digits in an Arabic amount", plain(formatted).none { it in '0'..'9' })
+        val text = stripIsolates(formatAmount(BigDecimal("181.33"), "EGP", arabic))
+        assertEquals("١٨١٫٣٣ ج.م", text)
+        assertTrue("digits must be Arabic-Indic", text.contains("١٨١"))
+        assertTrue("no Latin digits in an Arabic amount", text.none { it in '0'..'9' })
     }
 
     @Test
     fun englishAmountUsesLatinDigitsInOrder() {
-        val formatted = formatAmount(BigDecimal("181.33"), "USD", english)
-        assertEquals("\$181.33", plain(formatted))
-        assertTrue("no Arabic-Indic digits in an English amount", plain(formatted).none { it in '\u0660'..'\u0669' })
+        val text = stripIsolates(formatAmount(BigDecimal("181.33"), "USD", english))
+        assertEquals("\$181.33", text)
+        assertTrue("no Arabic-Indic digits in an English amount", text.none { it in '\u0660'..'\u0669' })
     }
 
     @Test
