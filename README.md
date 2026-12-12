@@ -1,3 +1,8 @@
+<!--
+  README hero. The replacement banner is a three-screen composition and is not in the tree yet.
+  When it lands, add it under assets/ and point the image below at it; assets/banner.png stays
+  until the replacement exists so the page never shows a broken image.
+-->
 <p align="center">
   <img src="assets/banner.png" alt="Wafeer Banner" width="100%">
 </p>
@@ -10,11 +15,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/biZenX/Wafeer/releases/latest"><img src="https://img.shields.io/badge/Release-Latest-4CAF50?style=flat-square&logo=github" alt="Latest Release"></a>
-  <img src="https://img.shields.io/badge/Platform-Android_%7C_Wear_OS-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform">
-  <img src="https://img.shields.io/badge/Architecture-Material_3_Expressive-7F52FF?style=flat-square" alt="Material 3 Expressive">
-  <img src="https://img.shields.io/badge/Offline-100%25_Local-blue?style=flat-square" alt="Offline">
-  <img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="License">
+  <a href="https://github.com/biZenX/Wafeer/releases/latest"><img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Github/github1.svg" alt="Latest release"></a>
+  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Android/android1.svg" alt="Android and Wear OS">
+  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Kotlin/kotlin1.svg" alt="Kotlin">
+  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/SQLite/sqlite1.svg" alt="Local SQLite storage">
+  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv31.svg" alt="GPLv3">
 </p>
 
 <p align="center">
@@ -108,12 +113,12 @@ Everything runs **100% locally on your device** with zero accounts, no cloud dep
 Download the official signed release package directly from GitHub:
 
 1. Go to the [**Latest Release**](https://github.com/biZenX/Wafeer/releases/latest).
-2. Download `Wafeer-v2.2.0.apk`.
-3. Open the APK on your Android device (Android 8.0+ / API 26+) and confirm installation.
+2. Download `Wafeer-v1.1.0.apk`.
+3. Open the APK on your Android device (Android 8.1+ / API 27+) and confirm installation.
 
 > [!NOTE]
 > **Upgrading from older builds (v1.x or earlier):**  
-> Release v2.2.0 uses a hardened cryptographic release signing key. If Android displays `App not installed`, export your data via **Settings > Data > Export Backup**, uninstall the older build, install v2.2.0, and import your backup with one click.
+> Release v1.1.0 is signed with a new release key, so Android will refuse to install it over v1.0.0 or v1.0.1. Export your data via **Settings > Data > Export Backup**, uninstall the older build, install v1.1.0, and import your backup with one click.
 
 ---
 
