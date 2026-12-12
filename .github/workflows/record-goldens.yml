@@ -1,0 +1,60 @@
+name: Record screenshot goldens (manual, scoped)
+
+# Maintenance tool. Re-records a named subset of Paparazzi goldens from the current code and
+# uploads the resulting images for review. It never publishes anything and never commits.
+# It runs only when .github/goldens-trigger changes, and reads the Gradle --tests filters
+# from that file, so every recording run is a reviewed commit.
+
+on:
+  push:
+    paths:
+      - '.github/goldens-trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android platform
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Record the named tests
+        run: |
+          set -euo pipefail
+          args=()
+          while read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in \#*) continue ;; esac
+            args+=(--tests "$f")
+          done < .github/goldens-trigger
+          printf 'recording: %s\n' "${args[@]}"
+          # Resolving the Paparazzi plugin on a cold cache has failed twice on this runner with
+          # "could not resolve plugin artifact", so the invocation is retried. A genuine test
+          # failure still fails on every attempt and still fails the job.
+          ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon :app:recordPaparazziFossDebug "${args[@]}"; then ok=1; break; fi
+            echo "attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
+          if [ "$ok" -ne 1 ]; then echo "::error::recording failed after 3 attempts"; exit 1; fi
+      - name: Show what changed
+        run: git status --short app/src/test/snapshots
+      - name: Upload recorded snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorded-snapshots
+          if-no-files-found: error
+          path: app/src/test/snapshots/images/*.png

@@ -203,6 +203,7 @@ internal fun MultiCategoryChart(
     selectedDate: LocalDate? = null,
     onDayTap: ((LocalDate) -> Unit)? = null,
     forcedTooltipDate: LocalDate? = null,
+    animateBars: Boolean = DEFAULT_ANIMATE_CATEGORY_BARS,
 ) {
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
@@ -221,11 +222,14 @@ internal fun MultiCategoryChart(
     val thousandsUnit = stringResource(R.string.unit_thousands)
     val millionsUnit = stringResource(R.string.unit_millions)
 
-    var animateIn by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { animateIn = true }
+    // Bars are laid out at their final height unless the entry animation is asked for and has
+    // started. A single frame render never advances that animation, so the settled chart is the
+    // honest picture; fixtures and previews pass animateBars = false to get it.
+    var animationStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { animationStarted = true }
     val loadProgresses = List(dataSize) { index ->
         animateFloatAsState(
-            targetValue = if (animateIn) 1f else 0f,
+            targetValue = categoryEntryProgress(animateBars, animationStarted),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
@@ -440,9 +444,12 @@ internal fun MultiCategoryChart(
                 val total = transitionState.renderDayTotals[date] ?: BigDecimal.ZERO
                 if (total > BigDecimal.ZERO) {
                     val x = leftMargin + touchedDayOffset * stepWidth
-                    val barTopY = baseline -
-                        (total.toFloat() / renderMaxVal * drawableHeight)
-                            .coerceAtMost(drawableHeight).coerceAtLeast(1f)
+                    val barTopY = baseline - categorySegmentHeight(
+                        amount = total.toFloat(),
+                        maxVal = renderMaxVal,
+                        drawableHeight = drawableHeight,
+                        progress = 1f,
+                    )
                     drawCategoryTooltip(
                         x = x,
                         barTopY = barTopY,
@@ -498,9 +505,12 @@ private fun DrawScope.drawCategoryBars(
 
         var segmentBottom = baseline
         dayEntries.forEach { entry ->
-            val segmentHeight =
-                (entry.amount.toFloat() / maxVal * drawableHeight * dayProgress)
-                    .coerceAtMost(drawableHeight).coerceAtLeast(1f)
+            val segmentHeight = categorySegmentHeight(
+                amount = entry.amount.toFloat(),
+                maxVal = maxVal,
+                drawableHeight = drawableHeight,
+                progress = dayProgress,
+            )
             val segmentTop = segmentBottom - segmentHeight
             val cornerRadiusPx =
                 maxSegmentCornerRadius.coerceAtMost(minOf(barWidth, segmentHeight) / 2f)
@@ -599,6 +609,7 @@ private fun PreviewMultiCategoryChart() {
                     dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
                     selectedDate = startLocalDate.plusDays(6),
                     forcedTooltipDate = startLocalDate.plusDays(6),
+                    animateBars = false,
                 )
             }
         }
@@ -636,6 +647,7 @@ private fun PreviewMultiCategoryChartSparse() {
                     scrollStep = 1,
                     dataSize = 7,
                     dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
+                    animateBars = false,
                 )
             }
         }
