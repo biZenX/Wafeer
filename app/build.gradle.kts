@@ -350,6 +350,87 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.testmanifest.v183)
 }
 
+// Locale coverage guard.
+//
+// res/values is the source of truth. Every string there that is not marked
+// translatable="false" must also exist in each enforced locale, otherwise the screen falls
+// back to the default (Arabic) text for that key and nobody notices until a user does.
+//
+// Only locales that are already complete are enforced, because the older translations are
+// still partial; add a locale here once it reaches 100% coverage. Override the list with
+// -Pwafeer.enforcedLocales=en,fa,... (an empty value disables the check).
+val enforcedLocales =
+    (providers.gradleProperty("wafeer.enforcedLocales").orNull ?: "en,fa")
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+
+val verifyLocaleStrings by tasks.registering {
+    group = "verification"
+    description =
+        "Fails when a translatable string in res/values is missing from an enforced locale."
+
+    val resRoot = layout.projectDirectory.dir("src/main/res")
+    inputs.files(fileTree(resRoot) { include("values*/strings.xml") })
+        .withPropertyName("stringResources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("enforcedLocales", enforcedLocales)
+
+    doLast {
+        fun keysOf(file: File): Set<String> {
+            val document =
+                javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(file)
+            val nodes = document.getElementsByTagName("*")
+            val keys = sortedSetOf<String>()
+            for (i in 0 until nodes.length) {
+                val element = nodes.item(i) as? org.w3c.dom.Element ?: continue
+                if (element.tagName !in setOf("string", "plurals", "string-array")) continue
+                if (element.getAttribute("translatable") == "false") continue
+                val name = element.getAttribute("name")
+                if (name.isNotEmpty()) keys.add(name)
+            }
+            return keys
+        }
+
+        val defaultFile = resRoot.file("values/strings.xml").asFile
+        if (!defaultFile.isFile) throw GradleException("Missing default strings file: $defaultFile")
+        val defaultKeys = keysOf(defaultFile)
+        val failures = mutableListOf<String>()
+        enforcedLocales.forEach { locale ->
+            val file = resRoot.file("values-$locale/strings.xml").asFile
+            if (!file.isFile) {
+                failures.add("values-$locale: strings.xml not found at $file")
+                return@forEach
+            }
+            val missing = (defaultKeys - keysOf(file)).sorted()
+            if (missing.isNotEmpty()) {
+                val shown = missing.take(40).joinToString(", ")
+                val more = if (missing.size > 40) ", … and ${missing.size - 40} more" else ""
+                failures.add(
+                    "values-$locale is missing ${missing.size} string(s) that values defines: " +
+                        shown + more
+                )
+            }
+        }
+        if (failures.isNotEmpty()) {
+            throw GradleException(
+                "Locale strings are incomplete. Translate the missing keys, mark them " +
+                    "translatable=\"false\", or narrow the enforced locales with " +
+                    "-Pwafeer.enforcedLocales=<comma-separated>.\n" +
+                    failures.joinToString("\n")
+            )
+        }
+        logger.lifecycle(
+            "verifyLocaleStrings: ${enforcedLocales.joinToString()} cover all " +
+                "${defaultKeys.size} translatable keys in res/values."
+        )
+    }
+}
+
+tasks.matching { it.name == "check" }.configureEach { dependsOn(verifyLocaleStrings) }
+
 val prepareReleaseNotes by tasks.registering {
     group = "wafeer"
     description =
