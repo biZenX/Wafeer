@@ -80,11 +80,6 @@ class MidnightPeriodTransitionReceiver : BroadcastReceiver() {
                     midnightPeriodChecker.periodSpent(userSettings.currentPeriodId, settings, periodEnd)
                 )
 
-                notificationHelper.showPeriodEndNotification(
-                    remainingBudget = remaining.toPlainString(),
-                    currency = settings.currencyCode
-                )
-
                 updateMidnightTransitionState(settingsRepository, periodEnd, remaining)
 
                 logcat { "Midnight transition completed successfully" }

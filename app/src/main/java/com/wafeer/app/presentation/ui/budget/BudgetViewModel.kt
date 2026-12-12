@@ -400,15 +400,6 @@ class BudgetViewModel @Inject constructor(
             }
 
             try {
-                notificationHelper.showPeriodEndNotification(
-                    remainingBudget = "150.00",
-                    currency = currency
-                )
-            } catch (e: Exception) {
-                logcat(TAG) { e.asLog() }
-            }
-
-            try {
                 val isDebug = BuildConfig.DEBUG_FEATURES
                 val recurrentTemplate = budgetRepository.getTransactions().first()
                     .firstOrNull { it.isRecurrent && !it.isDeleted && it.recurrentFrequency != null }

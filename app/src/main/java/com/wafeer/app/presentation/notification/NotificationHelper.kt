@@ -37,7 +37,6 @@ class NotificationHelper @Inject constructor(
 
         const val SPEND_SAVED_TIMEOUT_MS = 6000L
 
-        const val NOTIFICATION_ID_PERIOD_END = 1001
         const val NOTIFICATION_ID_RECURRENT = 1002
         const val NOTIFICATION_ID_CREDIT = 1003
         const val NOTIFICATION_ID_APP_UPDATE = 1004
@@ -253,22 +252,6 @@ class NotificationHelper @Inject constructor(
         return true
     }
 
-    fun showRichCustomNotification(
-        notificationId: Int,
-        channelId: String,
-        title: String,
-        message: String,
-        tag: String = if (com.wafeer.app.presentation.util.LocaleHelper.isArabic()) "وفير • الرقيب المالي الذكي" else "Wafeer • Smart Financial Assistant",
-    ): Boolean {
-        return showAnimatedMascotNotification(
-            notificationId = notificationId,
-            channelId = channelId,
-            title = title,
-            message = message,
-            tag = tag,
-        )
-    }
-
     fun showOverspendAlert(
         overspendAmount: String,
         currency: String,
@@ -323,37 +306,6 @@ class NotificationHelper @Inject constructor(
         }
     }
 
-    fun showPeriodEndNotification(remainingBudget: String, currency: String) {
-        val hasPermission = checkNotificationPermission()
-        if (!hasPermission) {
-            logcat { "Cannot show notification - permission not granted" }
-            return
-        }
-
-        val amount = remainingBudget.toDoubleOrNull() ?: 0.0
-        val isAr = com.wafeer.app.presentation.util.LocaleHelper.isArabic()
-        val formattedAmount = formatAmount(remainingBudget, currency)
-
-        if (amount < 0) {
-            // Negative budget deficit: show animated cracking mascot
-            showOverspendAlert(
-                overspendAmount = (-amount).toString(),
-                currency = currency,
-                isPeriodOverspend = true,
-            )
-        } else {
-            val message = buildPeriodEndMessage(remainingBudget, formattedAmount)
-            val title = context.getString(R.string.notification_period_end_title)
-            showRichCustomNotification(
-                notificationId = NOTIFICATION_ID_PERIOD_END,
-                channelId = CHANNEL_PERIOD_END,
-                title = title,
-                message = message,
-                tag = if (isAr) "وفير • تجديد الميزانية" else "Wafeer • Budget Renewal",
-            )
-        }
-    }
-
     @Deprecated("Replaced with showOverspendAlert")
     fun showDaily75PercentAlert(): Boolean {
         cancelDaily75PercentAlert()
@@ -362,20 +314,6 @@ class NotificationHelper @Inject constructor(
 
     fun cancelDaily75PercentAlert() {
         cancelOverspendAlert()
-    }
-
-    private fun buildPeriodEndMessage(remainingBudget: String, formattedAmount: String): String {
-        val amount = remainingBudget.toDoubleOrNull() ?: 0.0
-        return if (amount > 0) {
-            context.getString(R.string.notification_period_end_message_positive, formattedAmount)
-        } else if (amount < 0) {
-            context.getString(
-                R.string.notification_period_end_message_negative,
-                formattedAmount
-            )
-        } else {
-            context.getString(R.string.notification_period_end_message_neutral)
-        }
     }
 
     fun recurrentNotificationId(transactionId: Long): Int = "recurrent_$transactionId".hashCode()

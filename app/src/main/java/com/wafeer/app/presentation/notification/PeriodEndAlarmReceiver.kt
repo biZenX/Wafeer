@@ -50,21 +50,6 @@ class PeriodEndAlarmReceiver : BroadcastReceiver() {
                     return@launch
                 }
 
-                val transactions = budgetRepository.getTransactions().first()
-                val periodTransactions = transactions.filter { transaction ->
-                    val txDate = transaction.date?.toLocalDate()
-                    txDate != null && !txDate.isBefore(settings.startDate) && !txDate.isAfter(
-                        periodEnd
-                    )
-                }
-                val totalSpent = periodTransactions
-                    .filter { !it.isDeleted }
-                    .sumOf { it.amount }
-                val remaining = settings.totalBudget.subtract(totalSpent)
-                notificationHelper.showPeriodEndNotification(
-                    remainingBudget = remaining.toPlainString(),
-                    currency = settings.currencyCode
-                )
             } catch (e: Exception) {
                 logcat { "Error handling period end alarm\n${e.asLog()}" }
             } finally {
