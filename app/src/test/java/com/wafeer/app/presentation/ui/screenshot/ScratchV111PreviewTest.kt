@@ -52,6 +52,13 @@ import java.util.Locale
  * screen that only looks right at one width cannot pass unnoticed.
  */
 
+/** A device of a given size in dp, at the reference device's pixel density. */
+private fun DeviceConfig.withDp(widthDp: Int, heightDp: Int, fontScale: Float = 1.0f): DeviceConfig = copy(
+    screenWidth = (widthDp * xdpi / 160f).toInt(),
+    screenHeight = (heightDp * ydpi / 160f).toInt(),
+    fontScale = fontScale,
+)
+
 private fun arEg() = Locale.forLanguageTag("ar-EG")
 
 private fun longAmountState(): BudgetUiState = BudgetUiState(
@@ -159,55 +166,23 @@ class ScratchTourStepsTest {
 
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 360, screenHeightDp = 740),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
-    @Test
-    fun everyTourStepHasItsWords() {
-        Locale.setDefault(arEg())
-        val order = wafeerTourOrder(hasNoBudget = false)
-        paparazzi.snapshot {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                WafeerTheme {
-                    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF101010))) {
-                        order.forEachIndexed { position, index ->
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                TutorialOverlay(
-                                    bounds = Rect(40f, 700f, 940f, 900f),
-                                    canvasSize = Size(1080f, 2400f),
-                                    index = index,
-                                    currentStep = position,
-                                    totalSteps = order.size,
-                                    isVirtual = false,
-                                    tutorialTarget = { WafeerTourStep(it, hasNoBudget = false) },
-                                    onNext = {},
-                                    onSkipAll = {},
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun setupFirstTourStepHasItsWords() {
-        Locale.setDefault(arEg())
-        val order = wafeerTourOrder(hasNoBudget = true)
+    private fun step(index: Int, hasNoBudget: Boolean, position: Int, total: Int) {
         paparazzi.snapshot {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 WafeerTheme {
                     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF101010))) {
                         TutorialOverlay(
-                            bounds = Rect(40f, 300f, 940f, 500f),
-                            canvasSize = Size(1080f, 2400f),
-                            index = order.first(),
-                            currentStep = 0,
-                            totalSteps = order.size,
+                            bounds = Rect(40f, 900f, 1000f, 1150f),
+                            canvasSize = Size(990f, 2035f),
+                            index = index,
+                            currentStep = position,
+                            totalSteps = total,
                             isVirtual = false,
-                            tutorialTarget = { WafeerTourStep(it, hasNoBudget = true) },
+                            tutorialTarget = { WafeerTourStep(it, hasNoBudget) },
                             onNext = {},
                             onSkipAll = {},
                         )
@@ -216,6 +191,36 @@ class ScratchTourStepsTest {
             }
         }
     }
+
+    @Test
+    fun tourStepNumpad() {
+        Locale.setDefault(arEg())
+        step(0, false, 0, 4)
+    }
+
+    @Test
+    fun tourStepBudgetCapsule() {
+        Locale.setDefault(arEg())
+        step(1, false, 1, 4)
+    }
+
+    @Test
+    fun tourStepSettings() {
+        Locale.setDefault(arEg())
+        step(2, false, 2, 4)
+    }
+
+    @Test
+    fun tourStepAnalytics() {
+        Locale.setDefault(arEg())
+        step(5, false, 3, 4)
+    }
+
+    @Test
+    fun tourStepBudgetSetupWithNoBudget() {
+        Locale.setDefault(arEg())
+        step(1, true, 0, 4)
+    }
 }
 
 /** The language step, which now has to offer مصري. */
@@ -223,7 +228,7 @@ class ScratchLanguageStepTest {
 
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 360, screenHeightDp = 740),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -242,7 +247,7 @@ class ScratchLanguageStepTest {
 class ScratchToolbarSmallArTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 320, screenHeightDp = 640),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(320, 640),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -256,7 +261,7 @@ class ScratchToolbarSmallArTest {
 class ScratchToolbarSmallArLargeTextTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 320, screenHeightDp = 640, fontScale = 1.3f),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(320, 640, fontScale = 1.3f),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -270,7 +275,7 @@ class ScratchToolbarSmallArLargeTextTest {
 class ScratchToolbarPhoneArTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 360, screenHeightDp = 740),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -284,7 +289,7 @@ class ScratchToolbarPhoneArTest {
 class ScratchToolbarPhoneArLargeTextTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 360, screenHeightDp = 740, fontScale = 1.3f),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740, fontScale = 1.3f),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -298,7 +303,7 @@ class ScratchToolbarPhoneArLargeTextTest {
 class ScratchToolbarLargeEnTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 430, screenHeightDp = 900),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(430, 900),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -312,7 +317,7 @@ class ScratchToolbarLargeEnTest {
 class ScratchToolbarTabletEnTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 600, screenHeightDp = 960),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(600, 960),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
@@ -327,7 +332,7 @@ class ScratchToolbarTabletEnTest {
 class ScratchToolbarNoBudgetTest {
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidthDp = 360, screenHeightDp = 740),
+        deviceConfig = DeviceConfig.PIXEL_5.withDp(360, 740),
         renderingMode = SessionParams.RenderingMode.SHRINK,
     )
 
