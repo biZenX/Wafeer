@@ -12,6 +12,9 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.math.BigDecimal
@@ -510,5 +513,33 @@ class MidnightPeriodCheckerTest {
         assertThat(checker.shouldShowTransitionDialog.value).isFalse()
         assertThat(checker.midnightTransitionData.value).isNull()
         coVerify(exactly = 0) { settingsRepository.setPendingRollover(any(), any()) }
+    }
+
+    @Test
+    fun `concurrent surplus resolution applies the pending amount once`() = runTest {
+        val endDate = LocalDate.now().plusDays(5)
+        coEvery { budgetRepository.getBudgetSettingsSync() } returns
+            settingsEndingOn(endDate, RemainingBudgetStrategy.SPLIT_EQUALLY)
+        coEvery { settingsRepository.getSettings() } returns UserSettings.DEFAULT.copy(
+            earlyFinishActive = false,
+            periodEndAlreadyHandled = false,
+        )
+        var pending: BigDecimal = BigDecimal("300.00")
+        coEvery { settingsRepository.getPendingRollover() } coAnswers {
+            // Hand control to the other coroutine, so both would read the same pending amount
+            // if the two settlements were not serialised.
+            yield()
+            pending to null
+        }
+        coEvery { settingsRepository.clearPendingRollover() } coAnswers {
+            pending = BigDecimal.ZERO
+        }
+
+        coroutineScope {
+            launch { checker.resolveUnresolvedSurplus(RemainingBudgetStrategy.SPLIT_EQUALLY) }
+            launch { checker.resolveUnresolvedSurplus(RemainingBudgetStrategy.SPLIT_EQUALLY) }
+        }
+
+        coVerify(exactly = 1) { budgetRepository.saveBudgetSettings(any<BudgetSettings>()) }
     }
 }
