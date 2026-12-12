@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
@@ -139,8 +140,15 @@ fun AboutBottomSheet(
                     },
                 contentAlignment = Alignment.Center
             ) {
+                val isDarkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
                 Image(
-                    painter = painterResource(id = R.drawable.img_developer_avatar),
+                    painter = painterResource(
+                        id = if (isDarkSurface) {
+                            R.drawable.img_developer_portrait_dark
+                        } else {
+                            R.drawable.img_developer_portrait_light
+                        }
+                    ),
                     contentDescription = stringResource(R.string.about_developer),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
