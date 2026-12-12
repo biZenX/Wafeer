@@ -54,10 +54,16 @@ class ThemeManager @Inject constructor() {
                 currentTags.equals(language, ignoreCase = true)
         }
 
-        if (!alreadyMatches) {
+        // Keep the JVM default in step with the app language on every apply, not only when the
+        // app locale changes: NumberFormat and the typeface branch read it, so a launch that
+        // skips this would render Arabic text with the device locale's Latin digits.
+        if (Locale.getDefault().toLanguageTag() != targetTag) {
             runCatching {
                 Locale.setDefault(targetLocale)
             }
+        }
+
+        if (!alreadyMatches) {
             val appLocale = LocaleListCompat.forLanguageTags(language)
             AppCompatDelegate.setApplicationLocales(appLocale)
         }

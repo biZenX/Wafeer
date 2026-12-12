@@ -92,7 +92,7 @@ import com.wafeer.app.presentation.util.Utils.strongHapticFeedback
 import com.wafeer.app.presentation.util.censor
 import com.wafeer.app.presentation.util.combineColors
 import com.wafeer.app.presentation.util.withTone
-import com.wafeer.app.presentation.util.font.format.symbolOnlyCurrencyFormat
+import com.wafeer.app.presentation.util.font.format.formatAmount
 import com.wafeer.app.presentation.util.haptic.HapticUtil
 import com.wafeer.app.presentation.util.harmonizeWithColor
 import com.wafeer.app.presentation.util.toPaletteWithTheme
@@ -143,7 +143,6 @@ fun BudgetPill(
     pinSurplusFace: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val currencyFormat = remember(currencyCode) { symbolOnlyCurrencyFormat(currencyCode) }
 
     val periodExpired = budgetSettings?.let { LocalDate.now().isAfter(it.getPeriodEndDate()) } ?: false
     val isNoBudget = budgetState == null || (hasUnresolvedSurplus && periodExpired)
@@ -211,13 +210,13 @@ fun BudgetPill(
         } else {
             exact
         }
-        currencyFormat.format(shown)
+        formatAmount(shown, currencyCode)
     }
 
     val amountText = if (isNoBudget) {
         stringResource(R.string.budget_pill_no_budget_action)
     } else {
-        currencyFormat.format(metrics.periodRemaining)
+        formatAmount(metrics.periodRemaining, currencyCode)
     }
     val symbolStyle = MaterialTheme.typography.titleSmallCondensed.toSpanStyle()
     val annotatedAmount = remember(amountText, currencyCode, symbolStyle, isNoBudget) {
@@ -329,7 +328,7 @@ fun BudgetPill(
         label = "centeredAmountScale"
     )
 
-    val surplusAmountText = unresolvedSurplusAmount?.let { currencyFormat.format(it) }
+    val surplusAmountText = unresolvedSurplusAmount?.let { formatAmount(it, currencyCode) }
     var showingSurplusMessage by remember { mutableStateOf(false) }
     LaunchedEffect(showSurplusFace) {
         if (!showSurplusFace) {
