@@ -1,7 +1,6 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
-# Second batch: the category charts, after the bars were fixed.
-# Re-fired with a retry around the Gradle call after two cold-cache plugin resolution failures.
-com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_hourly
-com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_hourly_sameHourMultipleCategories
-com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_categoriesView_empty
-com.wafeer.app.presentation.ui.screenshot.MultiCategoryChartScreenshotTest
+# README hero export: three full-screen renders at PIXEL_5 (1080x2340), existing fixtures,
+# exported only. Nothing from this run is committed as a golden.
+com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneEditingExpense
+com.wafeer.app.presentation.ui.screenshot.AnalyticsScreenshotTest.analyticsActivePeriod
+com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest.editorEditingCalculationExpression
