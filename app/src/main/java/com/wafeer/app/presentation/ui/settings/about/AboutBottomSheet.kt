@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -37,12 +38,10 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +54,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -127,9 +132,6 @@ fun AboutBottomSheet(
                 modifier = Modifier
                     .scale(avatarScale)
                     .size(160.dp)
-                    .graphicsLayer { rotationZ = rotationDegrees }
-                    .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(MaterialTheme.colorScheme.primaryContainer)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -139,13 +141,24 @@ fun AboutBottomSheet(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_developer_avatar),
-                    contentDescription = stringResource(R.string.about_developer),
-                    contentScale = ContentScale.Crop,
+                // Scalloped blob traced from his recording: r = R0 + A*cos(12*theta) with
+                // R0 = 167.1 and A = 8.1 at his clip's scale, turning 30 degrees per 10 seconds.
+                Box(
                     modifier = Modifier
                         .size(160.dp)
-                        .graphicsLayer { rotationZ = -rotationDegrees }
+                        .graphicsLayer { rotationZ = rotationDegrees / 12f }
+                        .clip(ScallopedBlobShape(lobes = 12, amplitude = 8.1f / 167.1f))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                )
+                // Full art, not a crop: the portrait sits at about the blob's width and spills
+                // below it, which is the look in his recording.
+                Image(
+                    painter = painterResource(id = R.drawable.img_developer_portrait),
+                    contentDescription = stringResource(R.string.about_developer),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .width(158.dp)
+                        .offset(y = 6.dp),
                 )
             }
 
@@ -315,5 +328,35 @@ fun AboutBottomSheet(
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
+    }
+}
+
+/**
+ * Scalloped blob: a circle whose radius follows r = R0 * (1 + amplitude * cos(lobes * theta)).
+ * The amplitude is expressed as a fraction of R0, so it scales with the composable's size.
+ */
+private class ScallopedBlobShape(
+    private val lobes: Int = 12,
+    private val amplitude: Float = 8.1f / 167.1f,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val r0 = minOf(size.width, size.height) / 2f
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val path = Path()
+        val steps = lobes * 24
+        for (i in 0..steps) {
+            val theta = (i.toFloat() / steps) * 2f * PI.toFloat()
+            val r = r0 * (1f + amplitude * cos(lobes * theta))
+            val x = cx + r * cos(theta)
+            val y = cy + r * sin(theta)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        return Outline.Generic(path)
     }
 }
