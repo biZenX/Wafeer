@@ -9,7 +9,6 @@ import com.wafeer.app.domain.model.RemainingBudgetStrategy
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.domain.model.UserSettings
 import io.mockk.coEvery
-import io.mockk.any
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -541,6 +540,6 @@ class MidnightPeriodCheckerTest {
             launch { checker.resolveUnresolvedSurplus(RemainingBudgetStrategy.SPLIT_EQUALLY) }
         }
 
-        coVerify(exactly = 1) { budgetRepository.saveBudgetSettings(any()) }
+        coVerify(exactly = 1) { budgetRepository.saveBudgetSettings(any<BudgetSettings>()) }
     }
 }
