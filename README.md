@@ -82,7 +82,7 @@ Everything runs **100% locally on your device** with zero accounts, no cloud dep
   Check your remaining daily limit and record quick expenses directly from your home screen via Jetpack Glance.
 
 - **100% Offline & Private**  
-  All data is stored locally in an encrypted SQLite database. Zero network requests, zero analytics, and zero external trackers.
+  Your data is stored in a local SQLite database on your device. Nothing is sent to any server.
 
 ---
 
