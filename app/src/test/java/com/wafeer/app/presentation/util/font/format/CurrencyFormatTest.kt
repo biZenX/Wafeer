@@ -25,7 +25,7 @@ class CurrencyFormatTest {
     @Test
     fun `USD gets a leading dollar sign and grouped thousands`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("1234567"), "USD"))
-            .isEqualTo("$1,234,567")
+            .isEqualTo("$1,234,567.00")
     }
 
     @Test
@@ -55,19 +55,19 @@ class CurrencyFormatTest {
     @Test
     fun `currency code lookup is case-insensitive`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("5"), "usd"))
-            .isEqualTo("$5")
+            .isEqualTo("$5.00")
     }
 
     @Test
     fun `an unknown currency code falls back to prefixing the raw code`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "XyZ"))
-            .isEqualTo("XyZ100")
+            .isEqualTo("XyZ100.00")
     }
 
     @Test
     fun `the simple formatter concatenates the symbol before a negative number`() {
         assertThat(formatCurrencySymbolOnly(BigDecimal("-50"), "USD"))
-            .isEqualTo("$-50")
+            .isEqualTo("$-50.00")
     }
 
     @Test
@@ -98,15 +98,29 @@ class CurrencyFormatTest {
     fun `EGP formats with pound symbol in English locale and Arabic symbol in Arabic locale`() {
         // English locale (US)
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP"))
-            .isEqualTo("£100")
+            .isEqualTo("£100.00")
         assertThat(symbolOnlyCurrencyFormat("EGP").format(BigDecimal("100")))
             .isEqualTo("£100")
 
         // Arabic locale
         val arabicLocale = Locale.forLanguageTag("ar")
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP", locale = arabicLocale))
-            .isEqualTo("١٠٠ ج.م")
+            .isEqualTo("١٠٠٫٠٠ ج.م")
         assertThat(symbolOnlyCurrencyFormat("EGP", locale = arabicLocale).format(BigDecimal("100")))
             .isEqualTo("١٠٠ ج.م")
+    }
+
+    @Test
+    fun `money always shows the currency decimal count so a list reads evenly`() {
+        // 42.8 and 120 must not sit next to each other in different shapes.
+        assertThat(formatCurrencySymbolOnly(BigDecimal("42.8"), "USD")).isEqualTo("$42.80")
+        assertThat(formatCurrencySymbolOnly(BigDecimal("120"), "USD")).isEqualTo("$120.00")
+    }
+
+    @Test
+    fun `percent points follow the reader digits`() {
+        assertThat(formatPercentPoints(28, locale = Locale.US)).isEqualTo("28%")
+        assertThat(formatPercentPoints(28, locale = Locale.forLanguageTag("ar")))
+            .isEqualTo("\u0662\u0668\u066A")
     }
 }
