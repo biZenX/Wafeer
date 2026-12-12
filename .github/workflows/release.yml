@@ -69,9 +69,23 @@ jobs:
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
-          ./gradlew :app:assembleFossRelease --no-daemon --stacktrace
-          ./gradlew :wear:assembleRelease --no-daemon --stacktrace
-          ./gradlew :app:assembleWearRelease --no-daemon --stacktrace
+          # Resolving the Paparazzi plugin marker on a cold cache has failed intermittently on
+          # this runner with "could not resolve plugin artifact", twice today, once here and
+          # once in the recording workflow. A release must not die on that, so each invocation
+          # is retried. A real build failure still fails on every attempt.
+          run_gradle() {
+            local task="$1"
+            for attempt in 1 2 3; do
+              if ./gradlew "$task" --no-daemon --stacktrace; then return 0; fi
+              echo "attempt $attempt for $task failed, retrying in 30s"
+              sleep 30
+            done
+            echo "::error::$task failed after 3 attempts"
+            return 1
+          }
+          run_gradle :app:assembleFossRelease
+          run_gradle :wear:assembleRelease
+          run_gradle :app:assembleWearRelease
 
       - name: Verify APK signatures
         run: |
