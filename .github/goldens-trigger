@@ -1,5 +1,3 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
-# Re-record the CalendarHeatmap baseline only. The committed image dates from the upstream
-# v2.3.0 snapshot cleanup, before the component was rewritten at the fork's initial release,
-# so it has never matched this implementation.
-com.wafeer.app.presentation.ui.screenshot.CalendarHeatmapScreenshotTest.calendarHeatmap
+# Scratch: Arabic marketing renders at device resolution. Nothing committed as a golden.
+com.wafeer.app.presentation.ui.screenshot.ScratchHeroArabicTest
