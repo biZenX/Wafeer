@@ -7,9 +7,9 @@ on:
 
 jobs:
   size:
-    name: Measure the shipping release APKs
+    name: Build the signed release APKs and measure them
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,12 +18,34 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
-      - name: Build release APKs (unsigned, for measurement only)
-        run: ./gradlew :app:assembleFossRelease --stacktrace
+      - name: Configure release signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.WAFEER_RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.WAFEER_RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.WAFEER_RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.WAFEER_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/wafeer-release.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -alias "$RELEASE_KEY_ALIAS" -storepass "$RELEASE_STORE_PASSWORD" > /dev/null
+          {
+            echo "RELEASE_STORE_FILE=$KEYSTORE_PATH"
+            echo "RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Build release APKs
+        run: ./gradlew :app:assembleFossRelease --no-daemon --stacktrace
       - name: Report sizes
         run: |
-          echo "### Release APK sizes" >> $GITHUB_STEP_SUMMARY
-          find app/build/outputs/apk -name '*.apk' -exec ls -l {} \; | awk '{printf "%.1f MB  %s\n", $5/1048576, $9}' | tee -a $GITHUB_STEP_SUMMARY
+          {
+            echo "### Signed release APK sizes"
+            find app/build/outputs/apk -name '*.apk' -exec ls -l {} \; | awk '{printf "%.2f MB  %s\n", $5/1048576, $9}'
+            echo
+            echo "### sha256"
+            find app/build/outputs/apk -name '*.apk' -exec sha256sum {} \;
+          } | tee -a $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: release-apks
