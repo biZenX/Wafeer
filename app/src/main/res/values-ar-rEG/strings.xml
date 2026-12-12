@@ -850,4 +850,16 @@
     <string name="settings_reset_tips_toast">تمت إعادة تفعيل كل النصائح بنجاح</string>
     <!-- Credits -->
     <string name="about_developer_name">عبدالرحمن</string>
+
+    <!-- Egyptian voice: the same keys exist in values-ar in MSA, these are how Wafeer talks in Egypt. -->
+    <string name="history_search_clear">امسح البحث</string>
+    <string name="history_search_no_results">مفيش مصاريف بـ"%1$s"</string>
+    <string name="history_search_placeholder">اسم، ملاحظة، تاريخ أو مبلغ</string>
+    <string name="planned_expenses_title">مصاريف مخطط لها</string>
+    <string name="pockets_title">جيوب التوفير</string>
+    <string name="pockets_add_money">ضيف مبلغ</string>
+    <string name="pockets_take_out">اسحب مبلغ</string>
+    <string name="pockets_set_aside">حطها على جنب</string>
+    <string name="pockets_delete_desc">الجيب فاضي، مش هتخسر فلوس.</string>
+    <string name="pockets_empty">حط فلوس على جنب لهدف معين. بتخرج من ميزانيتك لحد ما تسحبها.</string>
 </resources>
