@@ -81,32 +81,40 @@ android {
             keystorePropsFile.inputStream().use { stream -> load(stream) }
         }
     }
-    val defaultReleaseKeystore = rootProject.file("config/signing/release.jks")
-    val defaultReleaseStoreFile = if (defaultReleaseKeystore.exists()) defaultReleaseKeystore.absolutePath else null
-    val defaultReleasePass = if (defaultReleaseKeystore.exists()) "WafeerRelease2026Key!" else null
 
     val rawReleaseStoreFile = System.getenv("RELEASE_STORE_FILE")?.takeIf { it.isNotBlank() }
         ?: keystoreProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
-        ?: defaultReleaseStoreFile
     val releaseStoreFile = rawReleaseStoreFile?.let { path ->
         val f = File(path)
         if (f.isAbsolute) f.absolutePath else rootProject.file(path).absolutePath
     }
     val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
         ?: keystoreProps.getProperty("storePassword")?.takeIf { it.isNotBlank() }
-        ?: defaultReleasePass
     val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() }
         ?: keystoreProps.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
-        ?: "wafeer"
     val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
         ?: keystoreProps.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
-        ?: defaultReleasePass
     val hasReleaseSigningConfig = listOf(
         releaseStoreFile,
         releaseStorePassword,
         releaseKeyAlias,
         releaseKeyPassword,
     ).all { v -> !v.isNullOrBlank() } && releaseStoreFile?.let { File(it).exists() } == true
+
+    // A release build must never fall back to debug signing or to a key nobody configured.
+    val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+        doLast {
+            check(hasReleaseSigningConfig) {
+                "Release signing is not configured. Provide RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, " +
+                    "RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD, or a keystore.properties file."
+            }
+        }
+    }
+    tasks.configureEach {
+        if ((name.startsWith("assemble") || name.startsWith("bundle")) && name.endsWith("Release")) {
+            dependsOn(verifyReleaseSigning)
+        }
+    }
 
     defaultConfig {
         applicationId = "com.wafeer.app"
@@ -156,8 +164,6 @@ android {
 
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
-            } else {
-                signingConfig = signingConfigs.getByName("debug")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
