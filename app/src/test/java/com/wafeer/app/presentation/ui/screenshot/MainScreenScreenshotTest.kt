@@ -32,8 +32,6 @@ class MainScreenScreenshotTest {
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5,
         renderingMode = SessionParams.RenderingMode.NORMAL,
-        // Temporary: export at the device's own 1080x2340 instead of Paparazzi's 1000px thumbnail.
-        useDeviceResolution = true,
         maxPercentDifference = 10.0,
     )
 
