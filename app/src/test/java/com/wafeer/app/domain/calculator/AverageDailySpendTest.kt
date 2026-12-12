@@ -50,4 +50,45 @@ class AverageDailySpendTest {
     fun no_spends_has_no_average() {
         assertThat(averageDailySpend(emptyList(), days = 5)).isNull()
     }
+
+    @Test
+    fun early_closed_period_counts_days_until_the_actual_finish() {
+        val actual = LocalDate.of(2026, 12, 10)
+        assertThat(
+            averageSpendDays(start, end, actualFinish = actual, today = LocalDate.of(2026, 12, 12))
+        ).isEqualTo(10)
+    }
+
+    @Test
+    fun early_closed_period_uses_the_earlier_of_planned_and_actual_finish() {
+        // An actual finish later than the plan must not stretch the divisor past the period.
+        assertThat(
+            averageSpendDays(start, end, actualFinish = LocalDate.of(2027, 1, 15), today = LocalDate.of(2027, 2, 1))
+        ).isEqualTo(30)
+    }
+
+    @Test
+    fun missing_actual_finish_keeps_the_planned_window() {
+        assertThat(
+            averageSpendDays(start, end, actualFinish = null, today = LocalDate.of(2026, 12, 5))
+        ).isEqualTo(5)
+    }
+
+    @Test
+    fun early_close_lowers_the_divisor_versus_the_planned_end() {
+        // The bug this guards: dividing an early-closed period by the planned end date
+        // spreads the spending over days that never happened.
+        val actual = LocalDate.of(2026, 12, 10)
+        val today = LocalDate.of(2026, 12, 12)
+        val plannedDays = averageSpendDays(start, end, today = today)
+        val actualDays = averageSpendDays(start, end, actualFinish = actual, today = today)
+        assertThat(plannedDays).isEqualTo(12)
+        assertThat(actualDays).isEqualTo(10)
+        assertThat(
+            averageDailySpend(listOf(BigDecimal("120.00")), actualDays)
+        ).isEqualTo(BigDecimal("12.00"))
+        assertThat(
+            averageDailySpend(listOf(BigDecimal("120.00")), plannedDays)
+        ).isEqualTo(BigDecimal("10.00"))
+    }
 }

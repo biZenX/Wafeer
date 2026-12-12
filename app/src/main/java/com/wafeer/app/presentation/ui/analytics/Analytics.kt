@@ -1130,6 +1130,7 @@ private fun AnalyticsCompactLayout(
                 spends = state.spends,
                 startDate = state.startPeriodDate,
                 finishDate = state.finishPeriodDate,
+                actualFinishDate = state.finishPeriodActualDate,
                 currency = state.currencyCode,
                 modifier = Modifier
                     .weight(1f)
@@ -1327,6 +1328,7 @@ private fun AnalyticsTabletLayout(
                     spends = state.spends,
                     startDate = state.startPeriodDate,
                     finishDate = state.finishPeriodDate,
+                    actualFinishDate = state.finishPeriodActualDate,
                     currency = state.currencyCode,
                     modifier = Modifier.weight(1f),
                 )
