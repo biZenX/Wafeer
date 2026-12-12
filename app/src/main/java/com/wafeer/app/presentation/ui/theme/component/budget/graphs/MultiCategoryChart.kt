@@ -230,7 +230,7 @@ internal fun MultiCategoryChart(
     LaunchedEffect(Unit) { animateIn = true }
     val loadProgresses = List(dataSize) { index ->
         animateFloatAsState(
-            targetValue = if (animateIn || inInspectionMode) 1f else 0f,
+            targetValue = categoryEntryProgress(animateIn, inInspectionMode),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
@@ -445,9 +445,12 @@ internal fun MultiCategoryChart(
                 val total = transitionState.renderDayTotals[date] ?: BigDecimal.ZERO
                 if (total > BigDecimal.ZERO) {
                     val x = leftMargin + touchedDayOffset * stepWidth
-                    val barTopY = baseline -
-                        (total.toFloat() / renderMaxVal * drawableHeight)
-                            .coerceAtMost(drawableHeight).coerceAtLeast(1f)
+                    val barTopY = baseline - categorySegmentHeight(
+                        amount = total.toFloat(),
+                        maxVal = renderMaxVal,
+                        drawableHeight = drawableHeight,
+                        progress = 1f,
+                    )
                     drawCategoryTooltip(
                         x = x,
                         barTopY = barTopY,
@@ -503,9 +506,12 @@ private fun DrawScope.drawCategoryBars(
 
         var segmentBottom = baseline
         dayEntries.forEach { entry ->
-            val segmentHeight =
-                (entry.amount.toFloat() / maxVal * drawableHeight * dayProgress)
-                    .coerceAtMost(drawableHeight).coerceAtLeast(1f)
+            val segmentHeight = categorySegmentHeight(
+                amount = entry.amount.toFloat(),
+                maxVal = maxVal,
+                drawableHeight = drawableHeight,
+                progress = dayProgress,
+            )
             val segmentTop = segmentBottom - segmentHeight
             val cornerRadiusPx =
                 maxSegmentCornerRadius.coerceAtMost(minOf(barWidth, segmentHeight) / 2f)
