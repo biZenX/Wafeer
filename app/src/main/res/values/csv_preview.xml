@@ -1,0 +1,15 @@
+<resources>
+    <string name="csv_preview_title">Review CSV import</string>
+    <string name="csv_preview_loading">Reading file…</string>
+    <string name="csv_preview_unreadable">Could not read this file. Check that it is a valid CSV and try again.</string>
+    <string name="csv_preview_transactions">Transactions: %1$d</string>
+    <string name="csv_preview_recurring">Recurring transactions: %1$d</string>
+    <string name="csv_preview_archived">Archived periods: %1$d</string>
+    <string name="csv_preview_occurrences">Paid occurrences: %1$d</string>
+    <string name="csv_preview_replace">This backup will replace existing transactions and archived periods and update budget settings.</string>
+    <string name="csv_preview_merge">Rows will be added or updated; matching transaction IDs may be overwritten.</string>
+    <string name="csv_preview_errors">%1$d invalid records. Fix the file before importing; the first errors are shown below.</string>
+    <string name="csv_preview_empty">This file has no importable data.</string>
+    <string name="csv_preview_confirm">Import</string>
+    <string name="csv_preview_cancel">Cancel</string>
+</resources>

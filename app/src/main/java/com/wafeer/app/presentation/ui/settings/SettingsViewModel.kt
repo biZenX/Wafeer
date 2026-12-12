@@ -14,6 +14,7 @@ import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wafeer.app.data.csv.CsvImportPreview
 import com.wafeer.app.data.repository.BudgetRepository
 import com.wafeer.app.data.repository.SettingsRepository
 import com.wafeer.app.domain.model.AppColorScheme
@@ -40,6 +41,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import logcat.logcat
 import javax.inject.Inject
@@ -81,6 +84,12 @@ data class SettingsUiState(
 sealed interface SettingsUiEffect {
     data object NavigateToBugReport : SettingsUiEffect
     data object NavigateBack : SettingsUiEffect
+}
+
+sealed interface CsvPreviewDialog {
+    data object Loading : CsvPreviewDialog
+    data object Unreadable : CsvPreviewDialog
+    data class Ready(val uri: String, val summary: CsvImportPreview) : CsvPreviewDialog
 }
 
 @HiltViewModel
@@ -226,6 +235,10 @@ class SettingsViewModel @Inject constructor(
 
     private val _cacheSize = MutableStateFlow("")
     val cacheSize: StateFlow<String> = _cacheSize.asStateFlow()
+
+    private val _csvPreview = MutableStateFlow<CsvPreviewDialog?>(null)
+    val csvPreview: StateFlow<CsvPreviewDialog?> = _csvPreview.asStateFlow()
+    private var csvPreviewJob: Job? = null
 
     private var csvTransferManager: CsvTransferManager? = null
     private var importLauncher: ActivityResultLauncher<Array<String>>? = null
@@ -503,15 +516,34 @@ class SettingsViewModel @Inject constructor(
 
     fun onImportResult(uri: Uri?) {
         uri ?: return
-        viewModelScope.launch {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
+        csvPreviewJob?.cancel()
+        _csvPreview.value = CsvPreviewDialog.Loading
+        csvPreviewJob = viewModelScope.launch {
+            try {
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val manager = csvTransferManager ?: error("CSV import is not available")
+                val summary = manager.previewImport(uri.toString())
+                _csvPreview.value = CsvPreviewDialog.Ready(uri.toString(), summary)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _csvPreview.value = CsvPreviewDialog.Unreadable
             }
-            csvTransferManager?.enqueueImport(uri.toString())
         }
+    }
+
+    fun dismissCsvPreview() {
+        csvPreviewJob?.cancel()
+        _csvPreview.value = null
+    }
+
+    fun confirmCsvImport() {
+        val preview = _csvPreview.value as? CsvPreviewDialog.Ready ?: return
+        if (!preview.summary.canImport) return
+        _csvPreview.value = null
+        csvTransferManager?.enqueueImport(preview.uri)
     }
 
     fun onResetTutorial() {
