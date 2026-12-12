@@ -72,6 +72,7 @@ import com.wafeer.app.presentation.util.haptic.HapticUtil.performVirtualKeyHapti
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
+import com.wafeer.app.presentation.util.font.format.localizedDatePattern
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -120,7 +121,7 @@ internal fun SubscriptionsWeeklyCalendar(
         mutableIntStateOf(currentWeek.coerceAtLeast(0))
     }
     weekIndex = weekIndex.coerceIn(0, renderedWeeks.lastIndex)
-    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("MMMM dd", locale) }
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern(localizedDatePattern("MMMMd", locale), locale) }
 
     Card(
         modifier = modifier,

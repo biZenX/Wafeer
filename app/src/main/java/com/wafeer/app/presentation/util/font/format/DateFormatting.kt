@@ -243,3 +243,10 @@ fun LocalDateTime.formatLocalized(pattern: String, locale: Locale = Locale.getDe
 
 fun localizedFormatter(pattern: String, locale: Locale = Locale.getDefault()): (LocalDate) -> String =
     { it.formatLocalized(pattern, locale) }
+
+/**
+ * The platform's best date pattern for a locale and a skeleton such as "MMMd", so the field
+ * order follows the language instead of a hardcoded pattern.
+ */
+fun localizedDatePattern(skeleton: String, locale: Locale = Locale.getDefault()): String =
+    DateFormat.getBestDateTimePattern(locale, skeleton)

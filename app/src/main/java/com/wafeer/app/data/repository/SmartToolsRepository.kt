@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import com.wafeer.app.presentation.util.font.format.formatAmount
+import com.wafeer.app.presentation.util.font.format.formatNumber
 import java.math.BigDecimal
 import java.math.RoundingMode
 import javax.inject.Inject
@@ -495,25 +497,25 @@ class SmartToolsRepository @Inject constructor(
         val (verdict, recommendation) = when {
             price > remainingBudget -> {
                 val rec = if (isAr) {
-                    "السعر أكبر من ميزانيتك المتبقية (${remainingBudget.toPlainString()} $currencyCode). لو اشتريتها هتكسر الميزانية أو تضطر تستلف!"
+                    "السعر أكبر من ميزانيتك المتبقية (${formatAmount(remainingBudget, currencyCode)}). لو اشتريتها هتكسر الميزانية أو تضطر تستلف!"
                 } else {
-                    "The price exceeds your remaining budget ($currencyCode ${remainingBudget.toPlainString()}). Buying this will put you over budget!"
+                    "The price exceeds your remaining budget (${formatAmount(remainingBudget, currencyCode)}). Buying this will put you over budget!"
                 }
                 Pair(AffordabilityVerdictLevel.DANGEROUS, rec)
             }
             newDailyAfter < (daily * BigDecimal("0.5")) -> {
                 val rec = if (isAr) {
-                    "هتاكل منك مصروف ${String.format(java.util.Locale.US, "%.1f", daysCost)} يوم! مصروفك اليومي هينزل من ${daily.toInt()} إلى ${newDailyAfter.coerceAtLeast(BigDecimal.ZERO).toInt()} $currencyCode. محتاج تشد الحزام باقي الأيام."
+                    "هتاكل منك مصروف ${formatNumber(daysCost, 1)} يوم! مصروفك اليومي هينزل من ${formatAmount(daily, currencyCode)} إلى ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. محتاج تشد الحزام باقي الأيام."
                 } else {
-                    "This equals ${String.format(java.util.Locale.US, "%.1f", daysCost)} days of allowance! Your daily budget will drop from ${daily.toInt()} to ${newDailyAfter.coerceAtLeast(BigDecimal.ZERO).toInt()} $currencyCode. You'll need to tighten your belt."
+                    "This equals ${formatNumber(daysCost, 1)} days of allowance! Your daily budget will drop from ${formatAmount(daily, currencyCode)} to ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. You'll need to tighten your belt."
                 }
                 Pair(AffordabilityVerdictLevel.CAUTION, rec)
             }
             else -> {
                 val rec = if (isAr) {
-                    "تقدر تشتريها وأنت مطمن! هتكلفك تقريباً ${String.format(java.util.Locale.US, "%.1f", daysCost)} يوم من المصروف، وميزانيتك اليومية هتفضل مستقرة عند ${newDailyAfter.toInt()} $currencyCode."
+                    "تقدر تشتريها وأنت مطمن! هتكلفك تقريباً ${formatNumber(daysCost, 1)} يوم من المصروف، وميزانيتك اليومية هتفضل مستقرة عند ${formatAmount(newDailyAfter, currencyCode)}."
                 } else {
-                    "Safe to buy! It costs about ${String.format(java.util.Locale.US, "%.1f", daysCost)} days of allowance, and your daily budget will remain stable at ${newDailyAfter.toInt()} $currencyCode."
+                    "Safe to buy! It costs about ${formatNumber(daysCost, 1)} days of allowance, and your daily budget will remain stable at ${formatAmount(newDailyAfter, currencyCode)}."
                 }
                 Pair(AffordabilityVerdictLevel.SAFE, rec)
             }
