@@ -7,7 +7,7 @@ private const val MAX_EXTRA_MODELS = 2
 
 private val MODEL_BY_LANGUAGE = mapOf(
     "en" to ENGLISH_MODEL,
-    "ar" to "fas",
+    "ar" to "ara",
     "fa" to "fas",
     "es" to "spa",
     "de" to "deu",
