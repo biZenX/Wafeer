@@ -13,6 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wafeer.app.presentation.ui.settings.csv.CsvTransferEntryPoint
+import com.wafeer.app.presentation.ui.settings.csv.CsvImportPreviewDialog
 import dagger.hilt.android.EntryPointAccessors
 
 @Composable
@@ -31,6 +32,7 @@ fun SettingsScreen(
     val downloadState by viewModel.updateDownloadState.collectAsStateWithLifecycle()
     val isCheckingUpdate by viewModel.isCheckingUpdate.collectAsStateWithLifecycle()
     val updateCheckMessage by viewModel.updateCheckMessage.collectAsStateWithLifecycle()
+    val csvPreview by viewModel.csvPreview.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -113,6 +115,8 @@ fun SettingsScreen(
             onDismiss = viewModel::dismissUpdateDialog,
         )
     }
+
+    CsvImportPreviewDialog(csvPreview, viewModel::confirmCsvImport, viewModel::dismissCsvPreview)
 
     Settings(
         isCensored = uiState.isCensored,
