@@ -252,6 +252,15 @@ fun Editor(
         configuration.screenWidthDp.toFloat() / configuration.screenHeightDp.toFloat() > 0.8f
     val topBarHeight = if (isSquareScreen) 54.dp else 66.dp
 
+    // The toolbar has to hold the budget capsule and up to four actions on the same row. The
+    // actions keep a steady, moderate gap and give the capsule the rest of the width, so a
+    // narrow phone never squeezes the amount out of view.
+    val topBarIconButtonSize = if (configuration.screenWidthDp >= 340) 40.dp else 36.dp
+    val topBarIconSize = if (configuration.screenWidthDp >= 340) 26.dp else 22.dp
+    // A steady, moderate gap: the buttons sit 2dp apart, which reads as roughly 16dp between
+    // the glyphs - not glued together, and nothing like the wide spread they had at 48dp each.
+    val topBarIconGap = 2.dp
+
     val editorFocusController = remember { FocusController() }
 
     if (uiState.showRecurrentDialog) {
@@ -351,16 +360,16 @@ fun Editor(
                                     onOpenReceiptScanner()
                                     view.weakHapticFeedback()
                                 },
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(topBarIconButtonSize),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DocumentScanner,
                                     contentDescription = stringResource(R.string.receipt_scan_button),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(topBarIconSize),
                                 )
                             }
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(topBarIconGap))
                         }
 
                         val walletDescription = stringResource(R.string.wallet_mode_tooltip)
@@ -604,20 +613,23 @@ fun Editor(
                         }
                     }
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
+                    ) {
                         if (onOpenReceiptScanner != null) {
                             IconButton(
                                 onClick = {
                                     onOpenReceiptScanner()
                                     view.weakHapticFeedback()
                                 },
-                                modifier = Modifier.size(48.dp),
+                                modifier = Modifier.size(topBarIconButtonSize),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DocumentScanner,
                                     contentDescription = stringResource(R.string.receipt_scan_button),
                                     tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(26.dp),
+                                    modifier = Modifier.size(topBarIconSize),
                                 )
                             }
                         }
@@ -627,13 +639,13 @@ fun Editor(
                                 onOpenSmartTools()
                                 view.weakHapticFeedback()
                             },
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(topBarIconButtonSize),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Savings,
                                 contentDescription = stringResource(R.string.smart_tools_title),
                                 tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(26.dp),
+                                modifier = Modifier.size(topBarIconSize),
                             )
                         }
 
@@ -645,14 +657,14 @@ fun Editor(
                                     onOpenAnalytics()
                                 },
                                 modifier = Modifier
-                                    .size(48.dp)
+                                    .size(topBarIconButtonSize)
                                     .then(analyticsHintAnchorModifier)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.BarChart,
                                     contentDescription = stringResource(R.string.analytics_title),
                                     tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = Modifier.size(topBarIconSize),
                                 )
                             }
                         }
@@ -665,7 +677,7 @@ fun Editor(
                                     view.weakHapticFeedback()
                                 },
                                 modifier = Modifier
-                                    .size(48.dp)
+                                    .size(topBarIconButtonSize)
                                     .let { m ->
                                         if (tutorialBoxState != null) m.markForTutorial(
                                             tutorialBoxState,
@@ -680,7 +692,7 @@ fun Editor(
                                         imageVector = Icons.Rounded.Settings,
                                         contentDescription = stringResource(R.string.settings_title),
                                         tint = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(28.dp),
+                                        modifier = Modifier.size(topBarIconSize),
                                     )
                                 }
                             }
@@ -1678,67 +1690,7 @@ private fun IdleContent(
                     }
                 }
             } else {
-                val isZeroDataFirstLaunch = uiState.transactions.none { !it.isDeleted } &&
-                        (budgetState == null || (budgetState.totalSpentInPeriod == BigDecimal.ZERO && budgetState.totalSpentToday == BigDecimal.ZERO))
-
-                if (isZeroDataFirstLaunch) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 12.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 22.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .background(
-                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                            shape = CircleShape
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AccountBalanceWallet,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(R.string.editor_empty_state_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = stringResource(R.string.editor_empty_state_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                    lineHeight = 18.sp
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
+                Spacer(modifier = Modifier.weight(1f))
             }
 
             Column(

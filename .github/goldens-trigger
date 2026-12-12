@@ -1,0 +1,5 @@
+# scratch previews for the v1.1.1 follow-ups, run 1
+com.wafeer.app.presentation.ui.screenshot.ScratchV111PreviewTest
+com.wafeer.app.presentation.ui.screenshot.ScratchToolbarNarrowPreviewTest
+com.wafeer.app.presentation.ui.screenshot.ScratchToolbarPhonePreviewTest
+com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest

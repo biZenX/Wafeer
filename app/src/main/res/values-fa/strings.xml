@@ -346,8 +346,6 @@
     <string name="edit_budget">ویرایش بودجه</string>
     <string name="edit_expense_title">ویرایش هزینه</string>
     <string name="edit_recurrent_expense_title">ویرایش هزینه دوره‌ای</string>
-    <string name="editor_empty_state_desc">اولین هزینه خود را از صفحه کلید پایین ثبت کنید. وفیر صد درصد آفلاین کار می‌کند و داده‌های شما فقط روی دستگاه خودتان می‌ماند.</string>
-    <string name="editor_empty_state_title">شروعی آرام و تازه</string>
     <string name="end_date">تاریخ پایان</string>
     <string name="expand">باز کردن</string>
     <string name="expand_numpad">نمایش صفحه اعداد</string>

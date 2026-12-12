@@ -1,0 +1,7 @@
+- feat: Arabic-Indic digits everywhere, in the big amount and in the top bar
+- feat: the old avatar badge is back on the About screen
+- fix: the period-end notification no longer carries the pot artwork, and reads in plain Egyptian
+- feat: every app string in Egyptian Arabic when the app is set to Arabic (Egypt)
+- feat: a clear gap between the currency mark and the number in the budget capsule
+- feat: the notification icon is the full pot drawing
+- improve: build moved to the current Android toolchain

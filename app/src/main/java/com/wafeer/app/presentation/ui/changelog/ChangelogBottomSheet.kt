@@ -59,7 +59,8 @@ internal fun ChangelogBottomSheet(
             contentPadding = PaddingValues(bottom = 32.dp),
             header = {
                 item {
-                    InformationContent(versionName = release.versionName)
+                    // The installed build's own version, never a name derived from the entry.
+                    InformationContent(versionName = com.wafeer.app.BuildConfig.VERSION_NAME)
                 }
             }
         )

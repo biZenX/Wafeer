@@ -619,14 +619,17 @@ val generateChangelogKotlin by tasks.registering {
 fun changelogVersionCodeFromFileName(fileName: String): Int =
     fileName.substringBeforeLast('.').toIntOrNull() ?: 0
 
+// The versionCode is not a version name and must never be read as one: 30102 is v1.1.0, and
+// the old arithmetic here turned it into "3.1.2". Every shipped code is listed by hand, and
+// anything unknown falls back to the version the build actually carries.
 fun changelogVersionCodeToName(code: Int): String {
     if (code == appVersionCode) return appVersionName
-    if (code == 30101) return "1.0.1"
-    if (code == 30100) return "1.0.0"
-    val major = code / 10000
-    val minor = (code % 10000) / 100
-    val patch = code % 100
-    return "$major.$minor.$patch"
+    return when (code) {
+        30100 -> "1.0.0"
+        30101 -> "1.0.1"
+        30102 -> "1.1.0"
+        else -> appVersionName
+    }
 }
 
 fun parseChangelogTxtItems(text: String): List<Map<String, Any?>> {
@@ -719,8 +722,11 @@ fun humanizeChangelogTitle(text: String): String {
 
 fun changelogResolveReleaseDate(versionName: String): String {
     val tag = "v$versionName"
-    val gitDate = gitOutput("log", "-1", "--format=%cs", tag)
-    return gitDate ?: changelogTodayIsoDate()
+    // Only trust a tag that belongs to this history. A leftover tag from an unrelated era
+    // (v1.1.1 still points at an old commit) must not become the release date of today's entry.
+    val belongsToThisHistory = gitOutput("merge-base", "$tag^{commit}", "HEAD") != null
+    if (!belongsToThisHistory) return changelogTodayIsoDate()
+    return gitOutput("log", "-1", "--format=%cs", tag) ?: changelogTodayIsoDate()
 }
 
 private fun changelogTodayIsoDate(): String {

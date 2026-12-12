@@ -466,7 +466,7 @@ private data class LanguageOption(
 )
 
 @Composable
-private fun LanguageStep(
+internal fun LanguageStep(
     onLanguagePreviewSelected: (String) -> Unit = {},
     onLanguageConfirmed: (String) -> Unit,
 ) {
@@ -482,6 +482,7 @@ private fun LanguageStep(
     val initialLang = remember {
         val tags = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
         when {
+            tags.startsWith("ar-EG", ignoreCase = true) -> "ar-EG"
             tags.startsWith("ar", ignoreCase = true) -> "ar"
             tags.startsWith("en", ignoreCase = true) -> "en"
             else -> "en"
@@ -506,6 +507,13 @@ private fun LanguageStep(
             icon = androidx.compose.material.icons.Icons.Rounded.Language,
             title = "العربية",
             description = "واجهة متكاملة باللغة العربية القياسية",
+            isArabicText = true,
+        ),
+        LanguageOption(
+            code = "ar-EG",
+            icon = androidx.compose.material.icons.Icons.Rounded.Language,
+            title = "مصري",
+            description = "واجهة بالعامية المصرية، بأرقام عربية",
             isArabicText = true,
         ),
         LanguageOption(

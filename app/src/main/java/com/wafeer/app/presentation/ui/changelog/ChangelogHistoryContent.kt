@@ -144,11 +144,18 @@ private fun ChangelogReleaseMeta(release: VersionRelease) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The card for the build that is actually installed reads its version from the build
+        // itself, so the header can never disagree with the app it describes.
+        val shownVersionName = if (release.versionCode == com.wafeer.app.BuildConfig.VERSION_CODE) {
+            com.wafeer.app.BuildConfig.VERSION_NAME
+        } else {
+            release.versionName
+        }
         Text(
             text = if (com.wafeer.app.presentation.util.LocaleHelper.isArabic()) {
-                "وفير v${release.versionName}"
+                "وفير v$shownVersionName"
             } else {
-                "Wafeer v${release.versionName}"
+                "Wafeer v$shownVersionName"
             },
             style = MaterialTheme.typography.titleMediumEmphasized.copy(
                 fontWeight = FontWeight.Bold,

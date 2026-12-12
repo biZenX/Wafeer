@@ -1178,9 +1178,6 @@
     <string name="smart_commitments_gameya_part">Gam\'eya: %1$s %2$s</string>
 
     <!-- Editor Empty State -->
-    <string name="editor_empty_state_title">A calm, fresh start</string>
-    <string name="editor_empty_state_desc">Log your first expense from the keypad below. Wafeer works 100% offline and your data stays strictly local.</string>
-
     <!-- About & Credits -->
     <string name="about_app_title">Wafeer</string>
     <string name="about_app_version">Version: v%1$s</string>

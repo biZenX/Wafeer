@@ -1108,8 +1108,6 @@
     <string name="smart_commitments_sub_gameya">الجمعيات (%1$d)</string>
     <string name="smart_commitments_installments_part">أقساط: %1$s %2$s</string>
     <string name="smart_commitments_gameya_part">جمعيات: %1$s %2$s</string>
-    <string name="editor_empty_state_title">بداية جديدة وهادیة</string>
-    <string name="editor_empty_state_desc">سجّل أول مصروف من لوحة الأرقام تحت. وفير بيشتغل من غير إنترنت وكل أرقامك على جهازك.</string>
     <string name="about_app_title">تطبيق وفير</string>
     <string name="about_app_version">الإصدار: v%1$s</string>
     <string name="about_developer">المطور: عبدالرحمن</string>
