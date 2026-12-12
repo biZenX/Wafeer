@@ -196,36 +196,13 @@ class NotificationHelper @Inject constructor(
 
         val isAr = com.wafeer.app.presentation.util.LocaleHelper.isArabic()
 
-        // Inflate RemoteViews for animated cracking mascot
-        val collapsedViews = RemoteViews(context.packageName, R.layout.notification_mascot_overspend_collapsed).apply {
-            setTextViewText(R.id.notification_title, title)
-            setTextViewText(R.id.notification_message, message)
-        }
-
-        val expandedViews = RemoteViews(context.packageName, R.layout.notification_mascot_overspend_expanded).apply {
-            setTextViewText(R.id.notification_title, title)
-            setTextViewText(R.id.notification_message, message)
-            if (!detailText.isNullOrBlank()) {
-                setTextViewText(R.id.notification_detail, detailText)
-                setViewVisibility(R.id.notification_detail, android.view.View.VISIBLE)
-            } else {
-                setViewVisibility(R.id.notification_detail, android.view.View.GONE)
-            }
-        }
-
-        val mascotBitmap = runCatching {
-            android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.ic_mascot_crack)
-        }.getOrNull()
-
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF48FEBD.toInt())
             .setContentTitle(title)
             .setContentText(message)
             .setSubText(tag)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(collapsedViews)
-            .setCustomBigContentView(expandedViews)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setVibrate(longArrayOf(0, 300, 200, 300))
@@ -243,13 +220,9 @@ class NotificationHelper @Inject constructor(
                 mainPendingIntent
             )
 
-        if (mascotBitmap != null) {
-            notificationBuilder.setLargeIcon(mascotBitmap)
-        }
-
         val notification = notificationBuilder.build()
         managerCompat.notify(notificationId, notification)
-        logcat { "Animated mascot overspend notification ($notificationId) dispatched via $channelId" }
+        logcat { "Budget notification ($notificationId) dispatched via $channelId" }
         return true
     }
 
