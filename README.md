@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/biZenX/Wafeer/releases/latest"><img src="https://img.shields.io/badge/Release-v2.3.1-4CAF50?style=flat-square&logo=github" alt="Latest Release"></a>
+  <a href="https://github.com/biZenX/Wafeer/releases/latest"><img src="https://img.shields.io/badge/Release-Latest-4CAF50?style=flat-square&logo=github" alt="Latest Release"></a>
   <img src="https://img.shields.io/badge/Platform-Android_%7C_Wear_OS-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform">
   <img src="https://img.shields.io/badge/Architecture-Material_3_Expressive-7F52FF?style=flat-square" alt="Material 3 Expressive">
   <img src="https://img.shields.io/badge/Offline-100%25_Local-blue?style=flat-square" alt="Offline">
@@ -55,6 +55,12 @@ Everything runs **100% locally on your device** with zero accounts, no cloud dep
 
 - **Fluid Calculator Numpad**  
   Log expenses in seconds with a familiar calculator numpad. Perform math calculations directly on the fly before saving — no complex multi-step forms.
+
+- **Jalali (Persian) Calendar & Persian Language**  
+  Persian users can read and pick dates in the Jalali calendar, with a full Persian translation. Stored dates stay Gregorian, so switching language never moves your data.
+
+- **Safe CSV Import**  
+  Review a CSV before it touches your data: see how many transactions, recurring payments and archived periods it holds, and get a clear warning when the file will replace what you already have.
 
 - **Dynamic Budget Periods & Surplus Rollover**  
   Flexible budget cycles (Daily, Weekly, Bi-weekly, or Monthly). If you spend less today, your daily limit dynamically expands for tomorrow without manual adjustments.
