@@ -122,7 +122,7 @@ class CurrencyFormatTest {
 
     @Test
     fun `percent points follow the reader digits`() {
-        assertThat(formatPercentPoints(28, locale = Locale.US)).isEqualTo(iso("28") + "%")
+        assertThat(formatPercentPoints(28, locale = Locale.US)).isEqualTo(iso("28%"))
         // CLDR data differs between JDK versions on the invisible marks around the sign,
         // so assert the digits and the sign rather than the whole string.
         val arabic = formatPercentPoints(28, locale = Locale.forLanguageTag("ar"))
