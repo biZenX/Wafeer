@@ -1,16 +1,14 @@
 name: Record screenshot goldens (manual, scoped)
 
-# Maintenance tool: re-records a named subset of Paparazzi goldens from the current code and
-# uploads the resulting images. It never runs on push and never publishes anything. The
-# uploaded snapshots are reviewed before anyone commits them.
+# Maintenance tool. Re-records a named subset of Paparazzi goldens from the current code and
+# uploads the resulting images for review. It never publishes anything and never commits.
+# It runs only when .github/goldens-trigger changes, and reads the Gradle --tests filters
+# from that file, so every recording run is a reviewed commit.
 
 on:
-  workflow_dispatch:
-    inputs:
-      tests:
-        description: 'Space separated Gradle --tests filters'
-        required: true
-        default: 'com.wafeer.app.presentation.ui.screenshot.RolloverDialogScreenshotTest'
+  push:
+    paths:
+      - '.github/goldens-trigger'
 
 permissions:
   contents: read
@@ -33,12 +31,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Record the named tests
-        env:
-          FILTERS: ${{ inputs.tests }}
         run: |
           set -euo pipefail
           args=()
-          for f in $FILTERS; do args+=(--tests "$f"); done
+          while read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in \#*) continue ;; esac
+            args+=(--tests "$f")
+          done < .github/goldens-trigger
+          printf 'recording: %s\n' "${args[*]}"
           ./gradlew --no-daemon :app:recordPaparazziFossDebug "${args[@]}"
       - name: Show what changed
         run: git status --short app/src/test/snapshots

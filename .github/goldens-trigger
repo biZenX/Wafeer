@@ -1,0 +1,4 @@
+# Gradle --tests filters for the scoped recording workflow, one per line.
+com.wafeer.app.presentation.ui.screenshot.RolloverDialogScreenshotTest
+com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_daysView_hourly
+com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_daysView_hourly_atPeriodStart
