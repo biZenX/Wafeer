@@ -1287,4 +1287,5 @@
     <string name="pockets_period_added">You set aside %1$s into your pockets.</string>
     <string name="pockets_period_withdrawn">You took %1$s out of your pockets.</string>
     <string name="pockets_period_added_and_withdrawn">You set aside %1$s and took out %2$s.</string>
+    <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
 </resources>
