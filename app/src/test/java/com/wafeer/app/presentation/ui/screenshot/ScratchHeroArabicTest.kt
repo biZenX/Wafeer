@@ -50,9 +50,16 @@ class ScratchHeroArabicTest {
         useDeviceResolution = true,
     )
 
+    companion object {
+        init {
+            // Paparazzi resolves its resources when the rule is created, so the locale has to
+            // be set before that: the gradle test config pins the property to "en" for the suite.
+            System.setProperty("app.cash.paparazzi.defaultLocale", "ar")
+        }
+    }
+
     @Before
     fun arabic() {
-        System.setProperty("app.cash.paparazzi.defaultLocale", "ar")
         Locale.setDefault(Locale.forLanguageTag("ar-EG"))
     }
 
