@@ -1,4 +1,6 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
+# Run 1 failed before compiling: the Paparazzi plugin marker could not be resolved on a cold
+# cache. Retrying with the same filters and no code change.
 com.wafeer.app.presentation.ui.screenshot.RolloverDialogScreenshotTest
 com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_daysView_hourly
 com.wafeer.app.presentation.ui.screenshot.BudgetGraphScreenshotTest.budgetGraph_daysView_hourly_atPeriodStart
