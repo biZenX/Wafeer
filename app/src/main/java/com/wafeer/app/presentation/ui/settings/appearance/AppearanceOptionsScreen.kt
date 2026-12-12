@@ -567,6 +567,7 @@ private fun LanguageSection(
         "ar" to stringResource(R.string.settings_language_ar),
         "ar-EG" to stringResource(R.string.settings_language_ar_eg),
         "en" to stringResource(R.string.settings_language_en),
+        "fa" to stringResource(R.string.settings_language_fa),
         "de" to stringResource(R.string.settings_language_de),
         "el" to stringResource(R.string.settings_language_el),
         "es" to stringResource(R.string.settings_language_es),

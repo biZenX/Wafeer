@@ -132,7 +132,8 @@ fun RecurrentExpenseDialog(
             }
         }) {
             DatePicker(state = datePickerState)
-            
+            com.wafeer.app.presentation.ui.theme.component.date.PersianDateCaption(datePickerState.selectedDateMillis)
+
         }
     }
 

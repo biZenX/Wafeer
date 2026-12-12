@@ -71,7 +71,7 @@ jobs:
           if-no-files-found: error
 
   swipe-instrumentation:
-    name: Swipe and CSV preview instrumentation tests
+    name: Swipe, CSV and Persian date instrumentation tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -100,7 +100,7 @@ jobs:
           disable-animations: true
           script: >-
             ./gradlew --no-daemon --stacktrace :app:connectedFossDebugAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.presentation.ui.theme.component.SwipeActionsReleaseTest,com.wafeer.app.presentation.ui.settings.csv.CsvImportPreviewDialogTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.presentation.ui.theme.component.SwipeActionsReleaseTest,com.wafeer.app.presentation.ui.settings.csv.CsvImportPreviewDialogTest,com.wafeer.app.presentation.util.font.format.PersianDateFormattingTest
       - name: Upload instrumentation reports
         if: always()
         uses: actions/upload-artifact@v4
