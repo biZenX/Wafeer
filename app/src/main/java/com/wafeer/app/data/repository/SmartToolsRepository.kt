@@ -505,17 +505,17 @@ class SmartToolsRepository @Inject constructor(
             }
             newDailyAfter < (daily * BigDecimal("0.5")) -> {
                 val rec = if (isAr) {
-                    "هتاكل منك مصروف ${formatNumber(BigDecimal.valueOf(daysCost), 1)} يوم! مصروفك اليومي هينزل من ${formatAmount(daily, currencyCode)} إلى ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. محتاج تشد الحزام باقي الأيام."
+                    "هتاكل منك مصروف ${formatNumber(daysCost, 1)} يوم! مصروفك اليومي هينزل من ${formatAmount(daily, currencyCode)} إلى ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. محتاج تشد الحزام باقي الأيام."
                 } else {
-                    "This equals ${formatNumber(BigDecimal.valueOf(daysCost), 1)} days of allowance! Your daily budget will drop from ${formatAmount(daily, currencyCode)} to ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. You'll need to tighten your belt."
+                    "This equals ${formatNumber(daysCost, 1)} days of allowance! Your daily budget will drop from ${formatAmount(daily, currencyCode)} to ${formatAmount(newDailyAfter.coerceAtLeast(BigDecimal.ZERO), currencyCode)}. You'll need to tighten your belt."
                 }
                 Pair(AffordabilityVerdictLevel.CAUTION, rec)
             }
             else -> {
                 val rec = if (isAr) {
-                    "تقدر تشتريها وأنت مطمن! هتكلفك تقريباً ${formatNumber(BigDecimal.valueOf(daysCost), 1)} يوم من المصروف، وميزانيتك اليومية هتفضل مستقرة عند ${formatAmount(newDailyAfter, currencyCode)}."
+                    "تقدر تشتريها وأنت مطمن! هتكلفك تقريباً ${formatNumber(daysCost, 1)} يوم من المصروف، وميزانيتك اليومية هتفضل مستقرة عند ${formatAmount(newDailyAfter, currencyCode)}."
                 } else {
-                    "Safe to buy! It costs about ${formatNumber(BigDecimal.valueOf(daysCost), 1)} days of allowance, and your daily budget will remain stable at ${formatAmount(newDailyAfter, currencyCode)}."
+                    "Safe to buy! It costs about ${formatNumber(daysCost, 1)} days of allowance, and your daily budget will remain stable at ${formatAmount(newDailyAfter, currencyCode)}."
                 }
                 Pair(AffordabilityVerdictLevel.SAFE, rec)
             }
