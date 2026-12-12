@@ -36,6 +36,7 @@ jobs:
         run: |
           set +e
           ./gradlew --no-daemon --continue --stacktrace \
+            :app:verifyLocaleStrings \
             :app:assembleFossDebug \
             :app:assembleFossDebugAndroidTest \
             :wear:assembleDebug \
