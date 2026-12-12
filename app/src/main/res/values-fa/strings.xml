@@ -1195,4 +1195,5 @@
     <string name="widget_wallet_title">وفیر: کیف پول سریع</string>
     <string name="without_date">بدون تاریخ</string>
     <string name="yesterday">دیروز</string>
+    <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
 </resources>
