@@ -67,6 +67,10 @@ class MultiCategoryChartScreenshotTest {
                         scrollStep = 30,
                         dataSize = 30,
                         dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
+                        // Settled bars. A screenshot renders one frame, and the entry animation
+                        // starts at zero, so with animation on every bar would be captured at
+                        // its 1px floor and the image would show an empty plot.
+                        animateBars = false,
                     )
                 }
             }
@@ -95,6 +99,8 @@ class MultiCategoryChartScreenshotTest {
                         dataSize = 30,
                         dateFormatter = DateTimeFormatter.ofPattern("dd MMM"),
                         forcedTooltipDate = start.plusDays(19),
+                        // Settled bars, for the same reason as the fixture above.
+                        animateBars = false,
                     )
                 }
             }

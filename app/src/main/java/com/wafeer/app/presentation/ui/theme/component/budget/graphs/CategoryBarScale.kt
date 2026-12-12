@@ -19,11 +19,11 @@ internal fun categorySegmentHeight(
 /**
  * Share of its final height that a bar draws at on the frame being rendered.
  *
- * The entry animation starts at zero so the bars grow in on a device. A single-frame render
- * never reaches the end of that animation, so taken at face value it captures every bar at
- * zero and the chart comes out empty. [inInspectionMode] is true for exactly those renders
- * (Paparazzi, the Compose preview and any other layout-only pass), and they get the settled
- * chart instead. On a device the flag is false and the animation is untouched.
+ * The bars are drawn fully unless an entry animation is asked for and has not started yet.
+ * Anything that renders a single frame without running effects or advancing a frame clock -
+ * a screenshot, a preview, a layout pass - therefore gets the settled chart instead of every
+ * bar at the 1px floor. On a device [shouldAnimate] is true and [animationStarted] flips on the
+ * first frame, so the bars grow in exactly as before.
  */
-internal fun categoryEntryProgress(animateIn: Boolean, inInspectionMode: Boolean): Float =
-    if (animateIn || inInspectionMode) 1f else 0f
+internal fun categoryEntryProgress(shouldAnimate: Boolean, animationStarted: Boolean): Float =
+    if (!shouldAnimate || animationStarted) 1f else 0f

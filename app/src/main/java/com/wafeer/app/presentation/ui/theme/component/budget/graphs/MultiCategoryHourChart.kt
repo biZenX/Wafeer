@@ -102,6 +102,7 @@ internal fun MultiCategoryHourChart(
     modifier: Modifier = Modifier,
     currencyCode: String,
     isToday: Boolean = false,
+    animateBars: Boolean = true,
 ) {
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -115,15 +116,14 @@ internal fun MultiCategoryHourChart(
         color = Color.White,
     )
 
-    // A snapshot renders a single frame, so an entry animation starting at zero is captured
-    // before it runs and every bar lands on its 1px floor. In inspection mode the bars lay out
-    // at their final height; on device the animation is untouched.
-    val inInspectionMode = LocalInspectionMode.current
-    var animateIn by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { animateIn = true }
+    // Bars are laid out at their final height unless the entry animation is asked for and has
+    // started. A preview is inspected rather than animated, so it gets the settled chart.
+    val shouldAnimate = animateBars && !LocalInspectionMode.current
+    var animationStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { animationStarted = true }
     val loadProgresses = List(24) { index ->
         animateFloatAsState(
-            targetValue = categoryEntryProgress(animateIn, inInspectionMode),
+            targetValue = categoryEntryProgress(shouldAnimate, animationStarted),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
