@@ -157,7 +157,19 @@
       });
     }
 
+    /* IBM Plex Sans Arabic ships static weights only, so the Arabic strip snaps to the
+       nearest served weight; the Latin strip uses Google Sans Flex's real weight axis. */
+    var PLEX_WEIGHTS = [100, 200, 300, 400, 500, 600, 700];
+    function snapPlex(w) {
+      var best = PLEX_WEIGHTS[0], bestD = Infinity;
+      for (var k = 0; k < PLEX_WEIGHTS.length; k++) {
+        var d = Math.abs(PLEX_WEIGHTS[k] - w);
+        if (d < bestD) { bestD = d; best = PLEX_WEIGHTS[k]; }
+      }
+      return best;
+    }
     function place(staticMode) {
+      var arabic = document.documentElement.lang === 'ar';
       var now = performance.now();
       var t = (now - t0) / 1000;
       cols.forEach(function (c) {
@@ -173,8 +185,15 @@
           }
           el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
           var p = 1 - y / c.cycle;                       /* 1 at the top of the strip, 0 at the bottom */
-          var w = Math.round((W_MIN + (W_MAX - W_MIN) * Math.pow(p, 0.85)) / 2) * 2;
-          if (el.__w !== w) { el.style.fontVariationSettings = '"wght" ' + w; el.__w = w; }
+          var lo = arabic ? 100 : W_MIN, hi = arabic ? 700 : W_MAX;
+          var w = lo + (hi - lo) * Math.pow(p, 0.85);
+          if (arabic) {
+            var snapped = snapPlex(w);
+            if (el.__w !== snapped) { el.style.fontWeight = String(snapped); el.style.fontVariationSettings = 'normal'; el.__w = snapped; }
+          } else {
+            var rounded = Math.round(w / 2) * 2;
+            if (el.__w !== rounded) { el.style.fontVariationSettings = '"wght" ' + rounded; el.style.fontWeight = '400'; el.__w = rounded; }
+          }
         });
       });
     }
@@ -219,6 +238,6 @@
         else { start(); }
       });
     }
-    window.__wafeerStrip = { measure: function () { measure(); if (reduceMotion.matches) place(true); } };
+    window.__wafeerStrip = { measure: function () { cols.forEach(function (c) { c.items.forEach(function (el) { el.__w = null; }); }); measure(); place(reduceMotion.matches); } };
   }
 })();
