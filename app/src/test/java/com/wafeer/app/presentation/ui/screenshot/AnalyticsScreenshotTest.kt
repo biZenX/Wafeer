@@ -34,6 +34,8 @@ class AnalyticsScreenshotTest {
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5,
         renderingMode = SessionParams.RenderingMode.SHRINK,
+        // Temporary: export at the device's own resolution instead of Paparazzi's 1000px thumbnail.
+        useDeviceResolution = true,
         maxPercentDifference = 10.0,
     )
 

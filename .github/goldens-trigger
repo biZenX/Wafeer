@@ -1,6 +1,7 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
-# README hero export: three full-screen renders at PIXEL_5 (1080x2340), existing fixtures,
-# exported only. Nothing from this run is committed as a golden.
+# README hero export at device resolution (1080x2340). Temporary: the three rules carry
+# useDeviceResolution = true for this run only, and nothing here is committed as a golden.
 com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneEditingExpense
 com.wafeer.app.presentation.ui.screenshot.AnalyticsScreenshotTest.analyticsActivePeriod
-com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest.editorEditingCalculationExpression
+com.wafeer.app.presentation.ui.screenshot.HistoryScreenshotTest.historyCurrentAndPastExpenses
+com.wafeer.app.presentation.ui.screenshot.HistoryScreenshotTest.historyRecurringPaymentsSections
