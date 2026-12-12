@@ -1,11 +1,10 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
 # Pages site renders: seven full-frame 1080x2340 exports at PIXEL_5. Exported only, nothing
 # from this run is committed as a golden.
-com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneIdle
+com.wafeer.app.presentation.ui.screenshot.MainScreenScreenshotTest.mainScreenPhoneEditingExpense
 com.wafeer.app.presentation.ui.screenshot.PagesRendersScreenshotTest.pagesTotalBudgetSheetHealthy
 com.wafeer.app.presentation.ui.screenshot.PagesRendersScreenshotTest.pagesAnalyticsTrend
 com.wafeer.app.presentation.ui.screenshot.PagesRendersScreenshotTest.pagesAnalyticsCategories
-com.wafeer.app.presentation.ui.screenshot.NumpadScreenshotTest.numpadCalculationMode
+com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest.editorEditingCalculationExpression
 com.wafeer.app.presentation.ui.screenshot.HistoryScreenshotTest.historyCurrentAndPastExpenses
 com.wafeer.app.presentation.ui.screenshot.SubscriptionsScreenshotTest.subscriptionsDueSoonAndUpcoming
-# re-run: the first attempt failed on the mangled signing config, fixed upstream

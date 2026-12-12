@@ -199,7 +199,7 @@ private fun analyticsState(categoriesMode: Boolean): AnalyticsState {
         isLoading = false,
         startPeriodDate = atStartOfDay(start),
         finishPeriodDate = atStartOfDay(end),
-        graphGranularity = GraphGranularity.DAYS,
+        graphGranularity = GraphGranularity.TOTAL,
         extraAffordableDaysFromRemaining = 0,
     )
 }
