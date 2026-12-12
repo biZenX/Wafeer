@@ -1,5 +1,2 @@
-# Gradle --tests filters for the scoped recording workflow, one per line.
-# Re-record the CalendarHeatmap baseline only. The committed image dates from the upstream
-# v2.3.0 snapshot cleanup, before the component was rewritten at the fork's initial release,
-# so it has never matched this implementation.
+# Re-record the CalendarHeatmap baseline for the un-pinned test.
 com.wafeer.app.presentation.ui.screenshot.CalendarHeatmapScreenshotTest.calendarHeatmap
