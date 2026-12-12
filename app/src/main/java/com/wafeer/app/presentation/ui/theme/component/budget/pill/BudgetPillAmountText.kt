@@ -115,6 +115,9 @@ internal fun SegmentedAmountText(
         }
 
         val glyphGap = (-1).dp
+        // A deliberate gap between the currency mark and the number. The glyph run sits
+        // tight on purpose, so the symbol needs its own breathing room on either side.
+        val symbolGap = 4.dp
 
         Row(
             modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier.wrapContentWidth())
@@ -136,7 +139,7 @@ internal fun SegmentedAmountText(
                     style = symbolTextStyle,
                     color = color,
                     maxLines = 1,
-                    modifier = Modifier.alignByBaseline().padding(end = 1.dp),
+                    modifier = Modifier.alignByBaseline().padding(end = symbolGap),
                 )
             }
 
@@ -181,7 +184,7 @@ internal fun SegmentedAmountText(
                     style = symbolTextStyle,
                     color = color,
                     maxLines = 1,
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = Modifier.alignByBaseline().padding(start = symbolGap),
                 )
             }
         }
