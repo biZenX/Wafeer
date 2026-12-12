@@ -1,2 +1,13 @@
-# Re-record the CalendarHeatmap baseline for the un-pinned test.
-com.wafeer.app.presentation.ui.screenshot.CalendarHeatmapScreenshotTest.calendarHeatmap
+# Gradle --tests filters for the scoped recording workflow, one per line.
+# Scratch: Arabic marketing renders at device resolution. Nothing committed as a golden.
+com.wafeer.app.presentation.ui.screenshot.ScratchHeroArabicTest
+
+# rtl pass
+
+# resource locale pass
+
+# digits probe
+
+# digits probe v2
+
+# isolate verification
