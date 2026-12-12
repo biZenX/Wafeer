@@ -4,3 +4,4 @@
 - fix: upgrading from an older install no longer fails on the database upgrade
 - fix: release builds are signed only with a verified key, never a debug or throwaway one
 - Note: the calendar heatmap can cut off the last week of a month when it is given a short fixed height. No screen in the app does that today.
+- Note: this build is signed with a new key, so Android cannot install it over an older version. Uninstall the old app first, which erases its local data, so export a backup from Settings before you remove it.
