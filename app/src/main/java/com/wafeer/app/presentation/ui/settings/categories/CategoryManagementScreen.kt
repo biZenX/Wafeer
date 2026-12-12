@@ -244,7 +244,7 @@ fun ParentCategoryItemCard(
                                 text = " · " + stringResource(
                                     R.string.category_limit_summary,
                                     formatNumber(item.budgetCap, 2),
-                                    formatPercentPoints(item.alertThresholdPercent),
+                                    formatPercentPoints(item.alertThresholdPercent ?: 0),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,

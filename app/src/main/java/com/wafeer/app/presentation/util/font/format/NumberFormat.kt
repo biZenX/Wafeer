@@ -143,7 +143,7 @@ fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = Local
     )
 
 /** A plain number in the reader's digits with a fixed decimal count. */
-fun formatNumber(value: BigDecimal, fractionDigits: Int = 2, locale: Locale = Locale.getDefault()): String =
+fun formatNumber(value: Number, fractionDigits: Int = 2, locale: Locale = Locale.getDefault()): String =
     NumberFormat.getNumberInstance(locale).apply {
         maximumFractionDigits = fractionDigits
         minimumFractionDigits = fractionDigits
