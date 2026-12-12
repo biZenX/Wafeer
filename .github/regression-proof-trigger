@@ -1,0 +1,2 @@
+# Runs the category bar regression proof when this file changes.
+# Second run, against the final code with the animateBars flag only.

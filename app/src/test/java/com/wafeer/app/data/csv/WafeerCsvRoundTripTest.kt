@@ -59,6 +59,25 @@ class WafeerCsvRoundTripTest {
     )
 
     @Test
+    fun `negative adjustment survives csv export and import`() {
+        val original = tx(amount = "-40.00").copy(isAdjustment = true)
+        val payload = roundTrip(transactions = listOf(original))
+
+        assertThat(payload.errors).isEmpty()
+        val row = payload.rows.single()
+        assertThat(row.amount).isEqualTo(BigDecimal("-40.00"))
+        assertThat(row.isAdjustment).isTrue()
+        assertThat(row.toDomainTransaction().isAdjustment).isTrue()
+    }
+
+    @Test
+    fun `negative regular transaction is rejected`() {
+        val payload = roundTrip(transactions = listOf(tx(amount = "-40.00")))
+        assertThat(payload.rows).isEmpty()
+        assertThat(payload.errors).hasSize(1)
+    }
+
+    @Test
     fun `the header names the category and extra note columns, not comment`() {
         val out = ByteArrayOutputStream()
         exporter.export(listOf(tx()), emptyList(), null, out)

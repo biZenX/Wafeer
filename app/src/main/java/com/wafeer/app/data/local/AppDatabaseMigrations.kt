@@ -253,6 +253,36 @@ object AppDatabaseMigrations {
         }
     }
 
+    // These four versions were reachable in earlier builds but had no migration path, so a
+    // user upgrading from them hit "a migration was required but not found" at first launch.
+    // Each statement is derived from the exported Room schema for the target version.
+    val MIGRATION_16_17: Migration = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE transactions ADD COLUMN isAdjustment INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE queued_transactions ADD COLUMN isAdjustment INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    val MIGRATION_17_18: Migration = object : Migration(17, 18) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE transactions ADD COLUMN note TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE queued_transactions ADD COLUMN note TEXT NOT NULL DEFAULT ''")
+        }
+    }
+
+    val MIGRATION_18_19: Migration = object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE budget_settings ADD COLUMN rollOverAppliedDate INTEGER DEFAULT NULL")
+        }
+    }
+
+    val MIGRATION_23_24: Migration = object : Migration(23, 24) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE category ADD COLUMN limitAmount TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE category ADD COLUMN limitUnit TEXT DEFAULT NULL")
+        }
+    }
+
     val MIGRATION_24_25: Migration = object : Migration(24, 25) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE transactions ADD COLUMN pocketId INTEGER DEFAULT NULL")

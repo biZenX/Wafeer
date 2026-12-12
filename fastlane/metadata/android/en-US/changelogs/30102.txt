@@ -1,0 +1,6 @@
+- feat: Jalali (Persian) calendar with a full Persian translation, dates stay Gregorian underneath
+- feat: review a CSV import before it runs, with a clear warning when it will replace your data
+- fix: exported CSV files now line up with their header, so a backup restores exactly as it was saved
+- fix: upgrading from an older install no longer fails on the database upgrade
+- fix: release builds are signed only with a verified key, never a debug or throwaway one
+- Note: the calendar heatmap can cut off the last week of a month when it is given a short fixed height. No screen in the app does that today.

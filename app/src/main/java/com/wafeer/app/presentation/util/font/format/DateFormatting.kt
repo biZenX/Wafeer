@@ -1,11 +1,14 @@
 package com.wafeer.app.presentation.util.font.format
 
+import android.icu.text.SimpleDateFormat as IcuSimpleDateFormat
+import android.icu.util.ULocale
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wafeer.app.R
+import com.wafeer.app.domain.time.CalendarSystem
 import logcat.logcat
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -83,28 +86,7 @@ fun getWeek(): Array<DayOfWeek> {
 
 fun getWeek(locale: Locale): Array<DayOfWeek> {
     val firstDayOfWeek = WeekFields.of(locale).firstDayOfWeek
-
-    return if (firstDayOfWeek == DayOfWeek.MONDAY) {
-        arrayOf(
-            DayOfWeek.MONDAY,
-            DayOfWeek.TUESDAY,
-            DayOfWeek.WEDNESDAY,
-            DayOfWeek.THURSDAY,
-            DayOfWeek.FRIDAY,
-            DayOfWeek.SATURDAY,
-            DayOfWeek.SUNDAY
-        )
-    } else {
-        arrayOf(
-            DayOfWeek.SUNDAY,
-            DayOfWeek.MONDAY,
-            DayOfWeek.TUESDAY,
-            DayOfWeek.WEDNESDAY,
-            DayOfWeek.THURSDAY,
-            DayOfWeek.FRIDAY,
-            DayOfWeek.SATURDAY
-        )
-    }
+    return Array(7) { firstDayOfWeek.plus(it.toLong()) }
 }
 
 @Composable
@@ -115,16 +97,10 @@ fun prettyDate(
 ): String {
     val locale = LocalConfiguration.current.locales[0]
 
-    val dateWithMonthAndYearFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", locale)
-    val currentFullDate = dateWithMonthAndYearFormatter.format(LocalDate.now())
-    val convertedFullDate = dateWithMonthAndYearFormatter.format(date.toLocalDateTime())
-
-    var final = ""
-
-    final += if (simplifyIfToday && convertedFullDate == currentFullDate) {
+    val final = if (simplifyIfToday && date.toLocalDate() == LocalDate.now()) {
         stringResource(R.string.today)
     } else {
-        DateTimeFormatter.ofPattern(pattern, locale).format(date.toLocalDateTime())
+        date.toLocalDateTime().formatLocalized(pattern, locale)
     }
 
     return final.trim()
@@ -142,12 +118,7 @@ fun prettyDate(
 ): String {
     val locale = LocalConfiguration.current.locales[0]
 
-    val yearOnlyFormatter = DateTimeFormatter.ofPattern("yyyy", locale)
-    val dateWithMonthFormatter = if (shortMonth) {
-        DateTimeFormatter.ofPattern("dd MMM", locale)
-    } else {
-        DateTimeFormatter.ofPattern("dd MMMM", locale)
-    }
+    val dateWithMonthPattern = if (shortMonth) "dd MMM" else "dd MMMM"
     val timeFormatter = if (DateFormat.is24HourFormat(LocalContext.current)) {
         DateTimeFormatter.ofPattern("HH:mm", locale)
     } else {
@@ -158,13 +129,15 @@ fun prettyDate(
     val currentLocalDate = LocalDate.now()
     val isToday = date?.toLocalDate() == currentLocalDate
 
-    val currentYear = yearOnlyFormatter.format(currentLocalDate)
-    val convertedYear = yearOnlyFormatter.format(date?.toLocalDate())
+    val currentYear = currentLocalDate.formatLocalized("yyyy", locale)
+    val convertedYear = date?.toLocalDate()?.formatLocalized("yyyy", locale)
 
-    val datePart = if (human && isToday) {
+    val datePart = if (date == null) {
+        ""
+    } else if (human && isToday) {
         stringResource(R.string.today)
     } else if (!forceHideDate && (!isToday || !showTime || forceShowDate)) {
-        var dp = dateWithMonthFormatter.format(date?.toLocalDate())
+        var dp = date?.toLocalDate()?.formatLocalized(dateWithMonthPattern, locale).orEmpty()
         if (convertedYear != currentYear || forceShowYear) {
             dp += " $convertedYear"
         }
@@ -246,15 +219,24 @@ fun calculateDaysToCutoff(cutoffDay: Int, fromDate: LocalDate = LocalDate.now())
 
 
 fun LocalDate.formatLocalized(pattern: String, locale: Locale = Locale.getDefault()): String =
-    try {
-        format(DateTimeFormatter.ofPattern(pattern, locale))
-    } catch (_: Exception) {
-        toString()
+    if (CalendarSystem.of(locale) == CalendarSystem.PERSIAN) {
+        atStartOfDay().formatLocalized(pattern, locale)
+    } else {
+        try {
+            format(DateTimeFormatter.ofPattern(pattern, locale))
+        } catch (_: Exception) {
+            toString()
+        }
     }
 
 fun LocalDateTime.formatLocalized(pattern: String, locale: Locale = Locale.getDefault()): String =
     try {
-        format(DateTimeFormatter.ofPattern(pattern, locale))
+        if (CalendarSystem.of(locale) == CalendarSystem.PERSIAN) {
+            val persianLocale = ULocale.forLocale(locale).setKeywordValue("calendar", "persian")
+            IcuSimpleDateFormat(pattern, persianLocale).format(toDate())
+        } else {
+            format(DateTimeFormatter.ofPattern(pattern, locale))
+        }
     } catch (_: Exception) {
         toString()
     }

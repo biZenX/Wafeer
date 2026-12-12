@@ -433,6 +433,7 @@ fun BudgetGraph(
     onSelectedDateChanged: (LocalDate) -> Unit = {},
     selectedDate: LocalDate? = null,
     initialViewMode: BudgetGraphViewMode = BudgetGraphViewMode.CUMULATIVE,
+    animateBars: Boolean = DEFAULT_ANIMATE_CATEGORY_BARS,
 ) {
     val view = LocalView.current
     val locale = LocalConfiguration.current.locales[0]
@@ -677,6 +678,7 @@ fun BudgetGraph(
                                 currencyCode = state.currencyCode,
                                 modifier = Modifier.fillMaxSize(),
                                 isToday = hourlyDate == LocalDate.now(),
+                                animateBars = animateBars,
                             )
                         } else {
                             MultiCategoryChart(
@@ -691,6 +693,7 @@ fun BudgetGraph(
                                 dateFormatter = dateLabelFormatter,
                                 selectedDate = selectedDate,
                                 onDayTap = onDayTap,
+                                animateBars = animateBars,
                             )
                         }
                     }

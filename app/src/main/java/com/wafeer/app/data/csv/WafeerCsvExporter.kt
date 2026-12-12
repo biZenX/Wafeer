@@ -64,6 +64,7 @@ class WafeerCsvExporter {
                         meta.currentPeriodId.toString(),
                         s.creditCardCutoffDay?.toString().orEmpty(),
                         s.splitMode.name,
+                        "",
                     )
                 }
 
@@ -95,6 +96,7 @@ class WafeerCsvExporter {
                         "",
                         "",
                         "",
+                        "",
                     )
                 }
 
@@ -118,6 +120,7 @@ class WafeerCsvExporter {
                         archive.startDate.format(dateFormatter),
                         archive.endDate.format(dateFormatter),
                         archive.currencyCode,
+                        "",
                         "",
                         "",
                         "",
@@ -160,6 +163,9 @@ class WafeerCsvExporter {
                         "",
                         "",
                         "",
+                        "", // credit_card_cutoff_day
+                        "", // split_mode
+                        if (tx.isAdjustment) "1" else "0",
                     )
                 }
                 printer.flush()
