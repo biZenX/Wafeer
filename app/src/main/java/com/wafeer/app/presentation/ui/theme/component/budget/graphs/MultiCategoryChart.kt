@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -221,11 +222,15 @@ internal fun MultiCategoryChart(
     val thousandsUnit = stringResource(R.string.unit_thousands)
     val millionsUnit = stringResource(R.string.unit_millions)
 
+    // A snapshot renders a single frame, so an entry animation starting at zero is captured
+    // before it runs and every bar lands on its 1px floor. In inspection mode the bars lay out
+    // at their final height; on device the animation is untouched.
+    val inInspectionMode = LocalInspectionMode.current
     var animateIn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { animateIn = true }
     val loadProgresses = List(dataSize) { index ->
         animateFloatAsState(
-            targetValue = if (animateIn) 1f else 0f,
+            targetValue = if (animateIn || inInspectionMode) 1f else 0f,
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )

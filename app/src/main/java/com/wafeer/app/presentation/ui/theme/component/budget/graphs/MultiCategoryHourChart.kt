@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -114,11 +115,15 @@ internal fun MultiCategoryHourChart(
         color = Color.White,
     )
 
+    // A snapshot renders a single frame, so an entry animation starting at zero is captured
+    // before it runs and every bar lands on its 1px floor. In inspection mode the bars lay out
+    // at their final height; on device the animation is untouched.
+    val inInspectionMode = LocalInspectionMode.current
     var animateIn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { animateIn = true }
     val loadProgresses = List(24) { index ->
         animateFloatAsState(
-            targetValue = if (animateIn) 1f else 0f,
+            targetValue = if (animateIn || inInspectionMode) 1f else 0f,
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
