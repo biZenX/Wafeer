@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wafeer.app.R
+import com.wafeer.app.presentation.util.font.format.formatNumber
+import com.wafeer.app.presentation.util.font.format.formatPercentPoints
 import com.wafeer.app.domain.model.Category
 import com.wafeer.app.presentation.ui.settings.categories.icons.CategoryIconsCatalog
 import com.wafeer.app.presentation.ui.settings.categories.icons.IconPickerBottomSheet
@@ -239,7 +241,11 @@ fun ParentCategoryItemCard(
                         )
                         if (item.budgetCap != null && item.budgetCap > BigDecimal.ZERO) {
                             Text(
-                                text = " · سقف: ${item.budgetCap} (${item.alertThresholdPercent}%)",
+                                text = " · " + stringResource(
+                                    R.string.category_limit_summary,
+                                    formatNumber(item.budgetCap, 2),
+                                    formatPercentPoints(item.alertThresholdPercent),
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold

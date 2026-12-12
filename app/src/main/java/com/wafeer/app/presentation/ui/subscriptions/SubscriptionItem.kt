@@ -50,6 +50,7 @@ import com.wafeer.app.presentation.util.haptic.HapticUtil.performUIHaptic
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
+import com.wafeer.app.presentation.util.font.format.localizedDatePattern
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
@@ -75,7 +76,7 @@ internal fun SubscriptionItem(
     val locale = LocalConfiguration.current.locales[0]
     val name =
         transaction.comment.ifBlank { stringResource(R.string.recurrent_ticket_unnamed_subscription) }
-    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("MMM d", locale) }
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern(localizedDatePattern("MMMd", locale), locale) }
 
     val daysUntil = ChronoUnit.DAYS.between(LocalDate.now(), item.nextChargeDate)
     val subtitle = when {

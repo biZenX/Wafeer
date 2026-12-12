@@ -29,7 +29,7 @@ fun formatCurrencySymbolOnly(
     value: BigDecimal,
     currencyCode: String,
     maximumFractionDigits: Int = -1, // -1 means use currency's default
-    minimumFractionDigits: Int = 0,
+    minimumFractionDigits: Int = -1, // -1 means match the currency's decimal count
     locale: Locale = Locale.getDefault(),
 ): String {
     val supported = SupportedCurrency.findByCode(currencyCode)
@@ -38,12 +38,13 @@ fun formatCurrencySymbolOnly(
     } else {
         maximumFractionDigits
     }
+    val resolvedMinDigits = if (minimumFractionDigits < 0) resolvedMaxDigits else minimumFractionDigits
     val symbol = supported?.localizedSymbol(locale)
     val symbolPos = supported?.localizedPosition(locale) ?: SymbolPosition.START
     if (symbol != null) {
         val numberFormatter = NumberFormat.getNumberInstance(locale).apply {
             this.maximumFractionDigits = resolvedMaxDigits
-            this.minimumFractionDigits = minimumFractionDigits
+            this.minimumFractionDigits = resolvedMinDigits
         }
         val separator = if (symbol.any { it.isLetter() }) " " else ""
         val formatted = numberFormatter.format(value)
@@ -57,13 +58,13 @@ fun formatCurrencySymbolOnly(
         val formatter = NumberFormat.getCurrencyInstance(locale).apply {
             currency = Currency.getInstance(currencyCode)
             this.maximumFractionDigits = resolvedMaxDigits
-            this.minimumFractionDigits = minimumFractionDigits
+            this.minimumFractionDigits = resolvedMinDigits
         }
         formatter.format(value)
     } catch (e: Exception) {
         val numberFormatter = NumberFormat.getNumberInstance(locale).apply {
             this.maximumFractionDigits = resolvedMaxDigits
-            this.minimumFractionDigits = minimumFractionDigits
+            this.minimumFractionDigits = resolvedMinDigits
         }
         "$currencyCode${numberFormatter.format(value)}"
     }
@@ -112,7 +113,7 @@ fun numberFormat(
     trimDecimalPlaces: Boolean = false,
     forceShowAfterDot: Boolean = false,
     maximumFractionDigits: Int = if (forceShowAfterDot) 5 else 2,
-    minimumFractionDigits: Int = if (forceShowAfterDot) 1 else 0,
+    minimumFractionDigits: Int = if (forceShowAfterDot) 1 else -1,
 ): String {
     return formatCurrencySymbolOnly(
         value = value,
@@ -127,3 +128,33 @@ fun BigDecimal.isZero(): Boolean = this.signum() == 0
 fun String.join(third: Boolean = false): String {
     return this
 }
+
+/**
+ * The app's canonical money format: the currency symbol plus the currency's own decimal
+ * count, in the reader's digits (Arabic-Indic for Arabic, Latin for English).
+ */
+fun formatAmount(value: BigDecimal, currencyCode: String, locale: Locale = Locale.getDefault()): String =
+    formatCurrencySymbolOnly(
+        value = value,
+        currencyCode = currencyCode,
+        maximumFractionDigits = -1,
+        minimumFractionDigits = -1,
+        locale = locale,
+    )
+
+/** A plain number in the reader's digits with a fixed decimal count. */
+fun formatNumber(value: BigDecimal, fractionDigits: Int = 2, locale: Locale = Locale.getDefault()): String =
+    NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = fractionDigits
+        minimumFractionDigits = fractionDigits
+    }.format(value)
+
+/** Locale-aware percent from whole percentage points: 28 becomes 28% or the Arabic form. */
+fun formatPercentPoints(
+    points: Number,
+    maximumFractionDigits: Int = 0,
+    locale: Locale = Locale.getDefault(),
+): String = NumberFormat.getPercentInstance(locale).apply {
+    this.maximumFractionDigits = maximumFractionDigits
+    this.minimumFractionDigits = 0
+}.format(points.toDouble() / 100.0)
