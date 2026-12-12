@@ -1,3 +1,5 @@
 # Gradle --tests filters for the scoped recording workflow, one per line.
 # Scratch: Arabic marketing renders at device resolution. Nothing committed as a golden.
 com.wafeer.app.presentation.ui.screenshot.ScratchHeroArabicTest
+
+# rtl pass
