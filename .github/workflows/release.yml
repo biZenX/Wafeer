@@ -94,7 +94,9 @@ jobs:
           for apk in "${APKS[@]}"; do
             echo "== $apk"
             "$APKSIGNER" verify --print-certs "$apk" | tee certs.txt
-            if ! grep -q "Signer #1 certificate SHA-256 digest:" certs.txt; then
+            # apksigner prints "V2 Signer: certificate SHA-256 digest:" for a v2-only APK and
+            # "Signer #1 certificate SHA-256 digest:" for a v1/v2 APK, so match either form.
+            if ! grep -qi "certificate SHA-256 digest:" certs.txt; then
               echo "::error::$apk has no signer certificate."
               exit 1
             fi
