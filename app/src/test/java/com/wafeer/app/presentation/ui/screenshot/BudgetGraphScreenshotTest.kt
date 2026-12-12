@@ -53,6 +53,15 @@ class BudgetGraphScreenshotTest {
         )
     }
 
+    /**
+     * Header versus chart, because the two numbers are different on purpose.
+     *
+     * The header states the whole period's total: 150.00 + 85.50 + 120.00 + 300.00 = 655.50 over
+     * 1-30 August. The chart under it is the hourly profile of the single selected day, 11 August,
+     * whose only spend is 120.00 at 10:00. So the header reads 655.50 and the bars add up to 120.00.
+     * That is the design, not a mismatch: the period total for the period, the hourly breakdown for
+     * the day the user picked.
+     */
     @Test
     fun budgetGraph_daysView_hourly() {
         Locale.setDefault(Locale.US)
@@ -79,6 +88,12 @@ class BudgetGraphScreenshotTest {
         }
     }
 
+    /**
+     * The same fixture as above with the selection moved to the first day of the period, 1 August,
+     * which holds one spend of 150.00 at 10:00. The header is still the 655.50 period total while
+     * the chart shows that one day, so this image and the previous one differ in the bars and not
+     * in the header.
+     */
     @Test
     fun budgetGraph_daysView_hourly_atPeriodStart() {
         Locale.setDefault(Locale.US)

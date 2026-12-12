@@ -123,7 +123,7 @@ internal fun MultiCategoryHourChart(
     LaunchedEffect(Unit) { animateIn = true }
     val loadProgresses = List(24) { index ->
         animateFloatAsState(
-            targetValue = if (animateIn || inInspectionMode) 1f else 0f,
+            targetValue = categoryEntryProgress(animateIn, inInspectionMode),
             animationSpec = tween(durationMillis = 450, delayMillis = index * 30),
             label = "barFillUp"
         )
@@ -319,8 +319,12 @@ private fun DrawScope.drawCategoryHourBars(
         val hourProgress = loadProgresses.getOrNull(hour)?.value ?: 1f
         
         hourEntries.forEach { entry ->
-            val segmentHeight =
-                (entry.amount.toFloat() / maxVal * drawableHeight * hourProgress).coerceAtLeast(1f)
+            val segmentHeight = categorySegmentHeight(
+                amount = entry.amount.toFloat(),
+                maxVal = maxVal,
+                drawableHeight = drawableHeight,
+                progress = hourProgress,
+            )
             val segmentTop = segmentBottom - segmentHeight
             val cornerRadiusPx =
                 maxSegmentCornerRadius.coerceAtMost(minOf(barWidth, segmentHeight) / 2f)
