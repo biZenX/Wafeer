@@ -77,12 +77,14 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.wear.compose.material.ExperimentalWearMaterialApi
@@ -1138,33 +1140,14 @@ private fun TabletLayout(
     )
 
     Row(modifier = Modifier.fillMaxSize()) {
-        // History pane (50%)
-        Box(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(colorEditor)
-                    .navigationBarsPadding(),
-        ) {
-            HistoryScreen(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(colorButton)
-                        .then(quickLogSwipeModifier),
-                onQueueDeleteWithUndo = { tx, msg, _ -> queueDeleteWithUndo(tx, msg) },
-                onCancelPendingDelete = { cancelPendingDelete() },
-                onShowInfoSnackbar = { msg -> showInfoSnackbar(msg) },
-            )
-        }
-
-        VerticalDivider(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-        )
-
+        // The editor and numpad pane is deliberately pinned to the trailing edge in both
+        // languages: the numpad is the hand side of the screen. In Arabic that means the
+        // history pane takes the leading edge, so the child order is explicit rather than
+        // left to the layout direction.
+        val panes = tabletPaneOrder(LocalLayoutDirection.current)
+        panes.forEachIndexed { index, pane ->
+            when (pane) {
+                TabletPane.EDITOR -> {
         // Editor and Numpad pane (50%)
         Column(
             modifier =
@@ -1243,6 +1226,40 @@ private fun TabletLayout(
             selectedViewPeriod = budgetPeriodState.selectedViewPeriod,
             startHeightPx = 0f,
         )
+                }
+                TabletPane.HISTORY -> {
+        // History pane (50%)
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(colorEditor)
+                    .navigationBarsPadding(),
+        ) {
+            HistoryScreen(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(colorButton)
+                        .then(quickLogSwipeModifier),
+                onQueueDeleteWithUndo = { tx, msg, _ -> queueDeleteWithUndo(tx, msg) },
+                onCancelPendingDelete = { cancelPendingDelete() },
+                onShowInfoSnackbar = { msg -> showInfoSnackbar(msg) },
+            )
+        }
+
+                }
+            }
+            if (index != panes.lastIndex) {
+        VerticalDivider(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+        )
+
+            }
+        }
     }
 }
 
@@ -1733,3 +1750,17 @@ private val EditorBottomInset = 8.dp
 private val ImeExtraGap = 8.dp
 private val ImeSettleDelay = 80.milliseconds
 private val ImeHideDelay = 140.milliseconds
+
+/** The two panes of the tablet layout, in the order they are drawn from the leading edge. */
+internal enum class TabletPane { HISTORY, EDITOR }
+
+/**
+ * The editor and numpad pane stays on the trailing edge in both languages, so in Arabic the
+ * history pane moves to the leading edge instead of the numpad moving to the left.
+ */
+internal fun tabletPaneOrder(layoutDirection: LayoutDirection): List<TabletPane> =
+    if (layoutDirection == LayoutDirection.Rtl) {
+        listOf(TabletPane.EDITOR, TabletPane.HISTORY)
+    } else {
+        listOf(TabletPane.HISTORY, TabletPane.EDITOR)
+    }
