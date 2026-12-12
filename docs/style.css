@@ -215,7 +215,11 @@ html[lang="ar"] .tag{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;let
 
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(20px,4vw,40px)}
-.avatar{width:112px;height:112px;border-radius:var(--shape-full);object-fit:cover;border:1px solid var(--outline-variant)}
+.creator{display:block;position:relative;width:clamp(116px,20vw,152px);aspect-ratio:346.72/368.45}
+.creator__blob{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;height:auto;fill:var(--primary-container)}
+.creator__portrait{position:absolute;left:.755%;top:7.165%;width:99.126%;height:auto}
+@media (prefers-reduced-motion:no-preference){.creator__blob{animation:scallop 10s linear infinite}}
+@keyframes scallop{from{transform:rotate(0deg)}to{transform:rotate(30deg)}}
 .about .btn{margin-top:20px}
 
 /* ---------- footer ---------- */
