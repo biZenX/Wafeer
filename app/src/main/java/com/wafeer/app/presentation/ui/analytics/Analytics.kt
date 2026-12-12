@@ -93,6 +93,7 @@ import com.wafeer.app.domain.model.BudgetSettings
 import com.wafeer.app.domain.model.BudgetState
 import com.wafeer.app.domain.model.Category
 import com.wafeer.app.domain.model.SavingsPreferences
+import com.wafeer.app.domain.calculator.SavingsPocketStatus
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.domain.model.UserSettings
 import com.wafeer.app.presentation.LocalWindowInsets
@@ -171,6 +172,8 @@ data class AnalyticsState(
     val showRolloverStyleInBudgetDisplay: Boolean = false,
     val isLoading: Boolean = true,
     val savingsPreferences: SavingsPreferences = SavingsPreferences.DEFAULT,
+    val savingsPockets: List<SavingsPocketStatus> = emptyList(),
+    val canMovePocketMoney: Boolean = false,
     val creditOwed: BigDecimal = BigDecimal.ZERO,
     val debtAdjustedBalance: BigDecimal = BigDecimal.ZERO,
     val creditTransactions: List<Transaction> = emptyList(),
@@ -198,6 +201,10 @@ data class AnalyticsActions(
     val onUpdateTransaction: (Transaction) -> Unit = {},
     val onDeleteTransaction: (Transaction) -> Unit = {},
     val onDeleteArchivedPeriod: (Long) -> Unit = {},
+    val onCreatePocket: (String, BigDecimal?) -> Unit = { _, _ -> },
+    val onPocketDeposit: (Long, BigDecimal) -> Unit = { _, _ -> },
+    val onPocketWithdraw: (Long, BigDecimal) -> Unit = { _, _ -> },
+    val onPocketDelete: (Long) -> Unit = {},
 )
 
 data class Size(val width: Dp, val height: Dp)
@@ -553,7 +560,17 @@ fun Analytics(
                         }
                         if (shown.wholeBudget > BigDecimal.ZERO) {
                             Spacer(modifier = Modifier.height(16.dp))
-                            SavingsRecommendationCard(
+                            SavingsPocketsCard(
+                            pockets = state.savingsPockets,
+                            currencyCode = state.currencyCode,
+                            canMoveMoney = state.canMovePocketMoney,
+                            onCreatePocket = actions.onCreatePocket,
+                            onDeposit = actions.onPocketDeposit,
+                            onWithdraw = actions.onPocketWithdraw,
+                            onDelete = actions.onPocketDelete,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        SavingsRecommendationCard(
                                 budget = shown.wholeBudget,
                                 recurringInPeriod = shown.recurringInPeriod,
                                 oneTimeSpends = shown.oneTimeSpends,

@@ -10,6 +10,8 @@ import com.wafeer.app.domain.model.BudgetState
 import com.wafeer.app.domain.model.Category
 import com.wafeer.app.domain.model.PaidRecurrentOccurrence
 import com.wafeer.app.domain.model.RecurrentOccurrenceStatus
+import com.wafeer.app.domain.calculator.pocketStatuses
+import com.wafeer.app.domain.model.SavingsPocket
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.domain.model.UserSettings
 import com.wafeer.app.domain.usecase.ClearEarlyFinishStateUseCase
@@ -32,6 +34,7 @@ import logcat.logcat
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
 import javax.inject.Inject
@@ -83,6 +86,7 @@ class AnalyticsViewModel @Inject constructor(
         _selectedPeriodId,
         budgetRepository.getAllCategories().distinctUntilChanged(),
         budgetRepository.getPaidRecurrentOccurrences().distinctUntilChanged(),
+        budgetRepository.getSavingsPockets().distinctUntilChanged(),
     ) { args: Array<Any?> ->
         try {
             val settings = args[0] as BudgetSettings?
@@ -96,6 +100,7 @@ class AnalyticsViewModel @Inject constructor(
             val selectedPeriodId = args[8] as Long?
             val allCategories = args[9] as List<Category>
             val paidOccurrences = args[10] as Set<PaidRecurrentOccurrence>
+            val pockets = args[11] as List<SavingsPocket>
 
             val currentPeriodId = periodBoundary.second
             val liveArchives = archives.map { it.withLiveSpentAmount(transactions, paidOccurrences) }
@@ -128,6 +133,11 @@ class AnalyticsViewModel @Inject constructor(
                 )
             }
 
+            val displayStateWithPockets = displayState.copy(
+                savingsPockets = pocketStatuses(pockets, transactions),
+                canMovePocketMoney = !displayState.isHistoricalView,
+            )
+
             AnalyticsUiState(
                 isLoading = false,
                 budgetSettings = settings,
@@ -140,7 +150,7 @@ class AnalyticsViewModel @Inject constructor(
                 rolloverAmount = rollover.first,
                 rolloverCarryForward = rollover.second,
                 graphGranularity = granularity,
-                displayState = displayState
+                displayState = displayStateWithPockets
             )
         } catch (e: CancellationException) {
             throw e
@@ -645,6 +655,47 @@ class AnalyticsViewModel @Inject constructor(
 
     fun consumeEffect() {
         _effects.value = null
+    }
+
+    fun onCreatePocket(name: String, target: BigDecimal?) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            budgetRepository.saveSavingsPocket(SavingsPocket(name = name.trim(), target = target))
+        }
+    }
+
+    fun onPocketDeposit(pocketId: Long, amount: BigDecimal) {
+        if (amount <= BigDecimal.ZERO) return
+        viewModelScope.launch {
+            budgetRepository.addPocketDeposit(
+                Transaction(
+                    amount = amount.abs(),
+                    comment = "",
+                    date = LocalDateTime.now(),
+                    periodId = uiState.value.currentPeriodId,
+                    pocketId = pocketId,
+                )
+            )
+        }
+    }
+
+    fun onPocketWithdraw(pocketId: Long, amount: BigDecimal) {
+        if (amount <= BigDecimal.ZERO) return
+        viewModelScope.launch {
+            budgetRepository.addPocketWithdrawal(
+                Transaction(
+                    amount = amount.abs().negate(),
+                    comment = "",
+                    date = LocalDateTime.now(),
+                    periodId = uiState.value.currentPeriodId,
+                    pocketId = pocketId,
+                )
+            )
+        }
+    }
+
+    fun onPocketDelete(pocketId: Long) {
+        viewModelScope.launch { budgetRepository.deleteSavingsPocket(pocketId) }
     }
 }
 
