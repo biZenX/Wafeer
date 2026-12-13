@@ -356,7 +356,6 @@ private fun UnfoldColumn(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                 ) { onAction(action) },
-                            contentAlignment = Alignment.Center,
                         )
 
                         Box(
