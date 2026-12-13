@@ -51,10 +51,11 @@ class HomeScreenCaptureTest {
             settings.setLanguage(language)
         }
 
-        val started = instrumentation.uiAutomation
+        val launch = instrumentation.uiAutomation
             .executeShellCommand("am start -n ${context.packageName}/.presentation.MainActivity")
-            .use { it.readBytes().decodeToString() }
-        assertTrue("could not start the launcher activity: $started", !started.contains("Error"))
+        val launched = java.io.FileInputStream(launch.fileDescriptor).use { it.readBytes().decodeToString() }
+        launch.close()
+        assertTrue("could not start the launcher activity: $launched", !launched.contains("Error"))
 
         val shot = waitForHomeScreen(instrumentation.uiAutomation)
         assertNotNull("the device screen was empty", shot)
