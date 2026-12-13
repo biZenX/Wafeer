@@ -39,8 +39,7 @@ jobs:
             adb shell settings put global transition_animation_scale 1
             adb shell settings put global window_animation_scale 1
             ./gradlew --no-daemon :app:assembleFossDebug
-            APK=$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)
-            adb install -r "$APK"
+            adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
             mkdir -p shots
             adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 32 /sdcard/unfold.mp4 &
             sleep 2
