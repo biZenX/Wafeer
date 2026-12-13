@@ -41,10 +41,12 @@ jobs:
             ./gradlew --no-daemon :app:assembleFossDebug
             adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
             mkdir -p shots
-            adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 32 /sdcard/unfold.mp4 &
-            sleep 2
-            adb shell am start -n com.wafeer.app/com.wafeer.app.proposal.UnfoldProposalActivity
-            sleep 33
+            adb shell am start -W -n com.wafeer.app/com.wafeer.app.proposal.UnfoldProposalActivity
+            sleep 3
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -3 || true
+            adb logcat -d -t 400 > shots/logcat.txt || true
+            adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 34 /sdcard/unfold.mp4 &
+            sleep 35
             adb pull /sdcard/unfold.mp4 shots/unfold.mp4
             ls -l shots
       - uses: actions/upload-artifact@v7

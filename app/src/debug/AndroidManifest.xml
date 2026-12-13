@@ -3,7 +3,6 @@
     <application>
         <activity
             android:name=".proposal.UnfoldProposalActivity"
-            android:exported="true"
-            android:theme="@style/Theme.Wafeer" />
+            android:exported="true" />
     </application>
 </manifest>
