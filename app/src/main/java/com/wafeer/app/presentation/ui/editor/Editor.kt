@@ -18,6 +18,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -657,6 +658,17 @@ fun Editor(
                     }
                 } else {
                     Row(
+                        modifier = Modifier
+                            .height(topBarIconButtonSize + 12.dp)
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .let { m ->
+                                if (tutorialBoxState != null) m.markForTutorial(
+                                    tutorialBoxState,
+                                    index = 2
+                                ) else m
+                            }
+                            .padding(horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
                     ) {
@@ -737,34 +749,6 @@ fun Editor(
                             }
                         }
 
-                        if (showSettingsButton) {
-                            val isCensored = LocalCensorMode.current
-                            IconButton(
-                                onClick = {
-                                    onOpenSettings()
-                                    view.weakHapticFeedback()
-                                },
-                                modifier = Modifier
-                                    .size(topBarIconButtonSize)
-                                    .let { m ->
-                                        if (tutorialBoxState != null) m.markForTutorial(
-                                            tutorialBoxState,
-                                            index = 2
-                                        ) else m
-                                    }
-                            ) {
-                                BadgedBox(
-                                    badge = { if (isCensored) Badge() },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Settings,
-                                        contentDescription = stringResource(R.string.settings_title),
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(topBarIconSize),
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }
