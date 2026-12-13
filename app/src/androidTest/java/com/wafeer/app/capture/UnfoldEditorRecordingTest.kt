@@ -47,28 +47,26 @@ class UnfoldEditorRecordingTest {
         val automation = instrumentation.uiAutomation
         val anchorDescription = context.getString(R.string.receipt_scan_button)
         val anchor = waitForNode(automation, anchorDescription, 20_000)
-        if (anchor == null) {
-            // The accessibility tree does not always expose a Compose icon button's description on
-            // a headless emulator. The anchor sits at a fixed place in the toolbar, so tapping that
-            // place is the same action the user takes.
-            val metrics = context.resources.displayMetrics
-            val x = (metrics.widthPixels * 0.285f).toInt()
-            val y = (metrics.heightPixels * 0.09f).toInt()
-            repeat(3) {
-                automation.executeShellCommand("input tap $x $y").close()
-                Thread.sleep(1_800)
-                automation.executeShellCommand("input tap $x $y").close()
-                Thread.sleep(1_600)
-            }
-            return
+        val metrics = context.resources.displayMetrics
+        // Tapping by coordinate is what actually opens the column: an accessibility click on a
+        // Compose icon button does nothing here. The node's own bounds are used when the tree
+        // exposes it, and the anchor's fixed place in the toolbar otherwise.
+        val tapX: Int
+        val tapY: Int
+        if (anchor != null) {
+            val bounds = android.graphics.Rect()
+            anchor.getBoundsInScreen(bounds)
+            tapX = bounds.centerX()
+            tapY = bounds.centerY()
+        } else {
+            tapX = (metrics.widthPixels * 0.285f).toInt()
+            tapY = (metrics.heightPixels * 0.09f).toInt()
         }
 
-        // Three opens and closes at real speed. The recorder runs longer than this, so there is
-        // dead air at both ends to trim.
         repeat(3) {
-            anchor!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            automation.executeShellCommand("input tap $tapX $tapY").close()
             Thread.sleep(1_800)
-            anchor.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            automation.executeShellCommand("input tap $tapX $tapY").close()
             Thread.sleep(1_600)
         }
     }
