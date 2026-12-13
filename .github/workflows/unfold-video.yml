@@ -63,6 +63,13 @@ jobs:
             sleep 2
             adb shell input tap 240 200; sleep 2; adb exec-out screencap -p > shots/open.png; sleep 2; adb shell input tap 240 200; sleep 2; for cycle in 1 2 3; do adb shell input tap 240 200; sleep 3; adb shell input tap 240 200; sleep 3; done
             adb shell pkill -INT screenrecord || true
+            adb shell cmd uimode night yes
+            sleep 6
+            adb shell am start -W -n com.wafeer.app/.presentation.MainActivity
+            sleep 6
+            adb shell input tap 240 200; sleep 3
+            adb exec-out screencap -p > shots/open-night.png
+            adb shell cmd uimode night no
             sleep 4
             adb pull /sdcard/unfold.mp4 shots/unfold.mp4
             adb logcat -d -t 400 > shots/logcat.txt || true

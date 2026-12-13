@@ -813,6 +813,7 @@ fun Editor(
                     onCreateCategory = onCreateCategory,
                     newCategoryTagEnabled = newCategoryTagEnabled,
                     onDismissTip = onDismissTip,
+                    hideEmptyState = unfoldOpen,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
@@ -1334,6 +1335,7 @@ private fun IdleContent(
     onCreateCategory: suspend (String) -> Boolean = { true },
     newCategoryTagEnabled: Boolean = false,
     onDismissTip: (Int) -> Unit = {},
+    hideEmptyState: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val cursorVisible = remember { mutableStateOf(true) }
@@ -1745,7 +1747,7 @@ private fun IdleContent(
                         )
                     }
                 }
-            } else if (uiState.transactions.isEmpty()) {
+            } else if (uiState.transactions.isEmpty() && !hideEmptyState) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
