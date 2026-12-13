@@ -70,12 +70,18 @@ jobs:
             sleep 9
             adb shell dumpsys window | grep mCurrentFocus > shots/focus-ar.txt || true
             adb exec-out screencap -p > shots/home-ar.png
+            adb shell input swipe 540 1750 540 850 350
+            sleep 2
+            adb exec-out screencap -p > shots/list-ar.png
             adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang en -e name home-en com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
             adb shell am force-stop com.wafeer.app
             adb shell am start -n com.wafeer.app/.presentation.MainActivity
             sleep 9
             adb shell dumpsys window | grep mCurrentFocus > shots/focus-en.txt || true
             adb exec-out screencap -p > shots/home-en.png
+            adb shell input swipe 540 1750 540 850 350
+            sleep 2
+            adb exec-out screencap -p > shots/list-en.png
             ls -l shots
 
       - name: Upload captures
