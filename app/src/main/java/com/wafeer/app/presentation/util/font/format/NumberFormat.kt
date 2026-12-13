@@ -6,20 +6,22 @@ import com.wafeer.app.presentation.util.LocaleHelper
 import com.wafeer.app.domain.model.SymbolPosition
 import java.math.BigDecimal
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 
-fun getFloatDivider(): String {
-    val numberFormat: NumberFormat = NumberFormat.getNumberInstance(LocaleHelper.appLocale())
+/**
+ * The decimal mark for [locale]: the character that separates the whole part from the fraction in
+ * every number this app prints. Read straight from the locale's own number symbols rather than
+ * sliced out of a formatted string, which broke whenever a locale formatted 1.0 without a
+ * fraction, with a leading mark, or with digits that are not one char wide.
+ */
+internal fun floatDividerFor(locale: Locale): String =
+    DecimalFormatSymbols.getInstance(locale).decimalSeparator.toString()
 
-    numberFormat.maximumFractionDigits = 1
-    numberFormat.minimumFractionDigits = 1
-
-    val formattedValue = numberFormat.format(1.0)
-
-    return formattedValue.substring(1, 2)
-}
+/** The decimal mark for the language the app is currently reading in. */
+fun getFloatDivider(): String = floatDividerFor(LocaleHelper.appLocale())
 
 /**
  * Formats a currency value using only the symbol (e.g., "$1,234.56" instead of "USD $1,234.56").

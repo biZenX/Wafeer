@@ -136,6 +136,8 @@ import com.wafeer.app.presentation.ui.theme.component.AutoResizeBasicTextField
 import com.wafeer.app.presentation.ui.theme.component.budget.formula.LocalBudgetFormulaHost
 import com.wafeer.app.presentation.ui.theme.component.budget.pill.BudgetPill
 import com.wafeer.app.presentation.ui.theme.component.budget.pill.BUDGET_PILL_FORMULA_KEY
+import com.wafeer.app.presentation.ui.theme.component.UnfoldActionFab
+import com.wafeer.app.presentation.ui.theme.component.UnfoldFabAction
 import com.wafeer.app.presentation.ui.theme.component.numpad.EditStage
 import com.wafeer.app.presentation.ui.theme.displayLargeCondensed
 import com.wafeer.app.presentation.ui.theme.titleSmallCondensed
@@ -355,21 +357,37 @@ fun Editor(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (onOpenReceiptScanner != null) {
-                            IconButton(
-                                onClick = {
-                                    onOpenReceiptScanner()
-                                    view.weakHapticFeedback()
-                                },
-                                modifier = Modifier.size(topBarIconButtonSize),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DocumentScanner,
-                                    contentDescription = stringResource(R.string.receipt_scan_button),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(topBarIconSize),
-                                )
-                            }
-                            Spacer(Modifier.width(topBarIconGap))
+                            val scanReceipt = onOpenReceiptScanner
+                            UnfoldActionFab(
+                                actions = listOf(
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.DocumentScanner,
+                                        label = stringResource(R.string.receipt_scan_button),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            scanReceipt()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Savings,
+                                        label = stringResource(R.string.smart_tools_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenSmartTools()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.History,
+                                        label = stringResource(R.string.expenses_history),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenHistory()
+                                        },
+                                    ),
+                                ),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                contentDescription = stringResource(R.string.receipt_scan_button),
+                            )
                         }
 
                         val walletDescription = stringResource(R.string.wallet_mode_tooltip)
@@ -618,36 +636,39 @@ fun Editor(
                         horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
                     ) {
                         if (onOpenReceiptScanner != null) {
-                            IconButton(
-                                onClick = {
-                                    onOpenReceiptScanner()
-                                    view.weakHapticFeedback()
-                                },
-                                modifier = Modifier.size(topBarIconButtonSize),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DocumentScanner,
-                                    contentDescription = stringResource(R.string.receipt_scan_button),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(topBarIconSize),
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = {
-                                onOpenSmartTools()
-                                view.weakHapticFeedback()
-                            },
-                            modifier = Modifier.size(topBarIconButtonSize),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Savings,
-                                contentDescription = stringResource(R.string.smart_tools_title),
+                            val scanReceipt = onOpenReceiptScanner
+                            UnfoldActionFab(
+                                actions = listOf(
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.DocumentScanner,
+                                        label = stringResource(R.string.receipt_scan_button),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            scanReceipt()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Savings,
+                                        label = stringResource(R.string.smart_tools_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenSmartTools()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.History,
+                                        label = stringResource(R.string.expenses_history),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenHistory()
+                                        },
+                                    ),
+                                ),
                                 tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(topBarIconSize),
+                                contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }
+
 
                         if (showAnalyticsButton) {
                             IconButton(
