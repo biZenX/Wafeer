@@ -114,47 +114,78 @@ private fun ProposalScreen() {
                     .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest),
             ) {
-                Column(Modifier.align(Alignment.BottomEnd).padding(20.dp), horizontalAlignment = Alignment.End) {
-                    Box(
-                        Modifier
-                            .width(CollapsedSize)
-                            .height(height)
-                            .graphicsLayer { scaleX = 1f + 0.06f * overshoot }
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    ) {
-                        Column(
-                            Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Box(Modifier.size(CollapsedSize), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (open) Icons.Rounded.Close else Icons.Rounded.Menu,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .graphicsLayer { rotationZ = markRotation },
-                                )
-                            }
-                            if (iconAlpha > 0.01f) {
-                                Column(
-                                    Modifier.fillMaxWidth().weight(1f),
-                                    verticalArrangement = Arrangement.SpaceEvenly,
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    FabAction(Icons.Rounded.PersonOutline, iconAlpha)
-                                    FabAction(Icons.Rounded.Search, iconAlpha)
-                                    FabAction(Icons.Rounded.ChatBubbleOutline, iconAlpha)
-                                    FabAction(Icons.Rounded.Settings, iconAlpha)
-                                }
-                            }
-                        }
-                    }
-                }
+                LiquidColumn(
+                    open = open,
+                    durationMs = duration,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                )
             }
             Spacer(Modifier.height(16.dp))
             SavingsRows()
+        }
+    }
+}
+
+@Composable
+private fun LiquidColumn(open: Boolean, durationMs: Int, modifier: Modifier = Modifier) {
+    val actions = listOf(Icons.Rounded.PersonOutline, Icons.Rounded.Search, Icons.Rounded.Settings)
+    // Each circle owns its own progress, slightly behind the one below it, so they peel apart from
+    // the anchor instead of appearing together.
+    val progress = actions.indices.map { index ->
+        animateFloatAsState(
+            targetValue = if (open) 1f else 0f,
+            animationSpec = tween(
+                durationMillis = (durationMs * 0.8f).toInt(),
+                delayMillis = if (open) (index * 55f * durationMs / 460f).toInt() else ((actions.size - 1 - index) * 30f * durationMs / 460f).toInt(),
+                easing = LiquidEasing,
+            ),
+            label = "action$index",
+        ).value
+    }
+    val gap by animateDpAsState(
+        targetValue = if (open) 8.dp else 0.dp,
+        animationSpec = tween(durationMillis = (durationMs * 0.8f).toInt(), easing = LiquidEasing),
+        label = "gap",
+    )
+
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        actions.indices.reversed().forEach { index ->
+            val p = progress[index]
+            if (p > 0.01f) {
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .graphicsLayer {
+                            scaleX = p
+                            scaleY = p * (1f + 0.45f * (1f - p))
+                        }
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = actions[index],
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = p),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Spacer(Modifier.height(gap))
+            }
+        }
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Menu,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }
