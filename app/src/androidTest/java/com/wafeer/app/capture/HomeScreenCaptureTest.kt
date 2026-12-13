@@ -6,22 +6,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.wafeer.app.BuildConfig
 import com.wafeer.app.data.repository.SettingsRepository
 import com.wafeer.app.domain.model.FirstLaunchTutorialStage
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-interface CaptureEntryPoint {
-    fun settings(): SettingsRepository
-}
 
 /**
  * Captures the real home screen of the installed build for the site.

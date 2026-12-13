@@ -21,6 +21,8 @@ jobs:
       - name: Use the shipped v1.1.0 tree
         run: |
           git checkout v1.1.0 -- .
+          mkdir -p app/src/main/java/com/wafeer/app/capture
+          cp capture/CaptureEntryPoint.kt app/src/main/java/com/wafeer/app/capture/
           git status --short | head -5
 
       - name: Set up JDK 21
