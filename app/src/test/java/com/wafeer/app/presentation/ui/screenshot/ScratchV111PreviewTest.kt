@@ -130,6 +130,9 @@ private fun EditorAt(state: BudgetUiState, rtl: Boolean) {
                 onOpenHistory = {},
                 onOpenSettings = {},
                 onCommentClick = {},
+                // The real host always supplies the receipt scanner, so the row has to be
+                // rendered with the OCR action present - without it the preview was one short.
+                onOpenReceiptScanner = {},
                 modifier = Modifier.fillMaxSize(),
             )
         }
