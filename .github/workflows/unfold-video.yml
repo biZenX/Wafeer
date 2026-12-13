@@ -45,7 +45,10 @@ jobs:
             adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 45 /sdcard/unfold.mp4 &
             sleep 1
             adb shell am instrument -w -e class com.wafeer.app.capture.UnfoldEditorRecordingTest com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner || true
-            sleep 2
+            # The recorder writes its index when it stops; pulling while it is still running gives
+            # a file no player can open.
+            adb shell pkill -INT screenrecord || true
+            sleep 4
             adb pull /sdcard/unfold.mp4 shots/unfold.mp4
             adb shell dumpsys window | grep -E 'mCurrentFocus' | head -3 > shots/focus.txt || true
             adb logcat -d -t 400 > shots/logcat.txt || true

@@ -5,12 +5,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wafeer.app.BuildConfig
 import com.wafeer.app.R
-import com.wafeer.app.data.repository.SettingsRepository
 import com.wafeer.app.domain.model.FirstLaunchTutorialStage
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,19 +20,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class UnfoldEditorRecordingTest {
 
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface SettingsEntryPoint {
-        fun settings(): SettingsRepository
-    }
-
     @Test
     fun recordUnfoldInEditor() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
 
         val settings = EntryPointAccessors
-            .fromApplication(context, SettingsEntryPoint::class.java)
+            .fromApplication(context, CaptureSettingsEntryPoint::class.java)
             .settings()
         runBlocking {
             settings.setOnboardingCompleted(true)
