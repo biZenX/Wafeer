@@ -56,7 +56,7 @@ jobs:
             adb exec-out screencap -p > shots/editor.png
             adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 40 /sdcard/unfold.mp4 &
             sleep 2
-            for cycle in 1 2 3; do adb shell input tap 969 150; sleep 2; adb shell input tap 969 150; sleep 2; done
+            for cycle in 1 2 3; do adb shell input tap 240 210; sleep 2; adb shell input tap 240 210; sleep 2; done
             adb shell pkill -INT screenrecord || true
             sleep 4
             adb pull /sdcard/unfold.mp4 shots/unfold.mp4
