@@ -42,6 +42,11 @@ jobs:
             ./gradlew --no-daemon :app:assembleFossDebug :app:assembleFossDebugAndroidTest
             adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
             adb install -r "$(find app/build/outputs/apk/androidTest/foss/debug -name '*.apk' | head -1)"
+            # The app asks for notifications and camera on first run; a permission dialog on top
+            # of the editor would hide the toolbar from the recording.
+            adb shell pm grant com.wafeer.app android.permission.POST_NOTIFICATIONS || true
+            adb shell pm grant com.wafeer.app android.permission.CAMERA || true
+            adb shell appops set com.wafeer.app POST_NOTIFICATION allow || true
             adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 45 /sdcard/unfold.mp4 &
             sleep 1
             adb shell am instrument -w -e class com.wafeer.app.capture.UnfoldEditorRecordingTest com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner || true

@@ -46,7 +46,7 @@ class UnfoldEditorRecordingTest {
 
         val automation = instrumentation.uiAutomation
         val anchorDescription = context.getString(R.string.receipt_scan_button)
-        val anchor = waitForNode(automation, anchorDescription, 25_000)
+        val anchor = waitForNode(automation, anchorDescription, 40_000)
         assertTrue("the unfold anchor was not on screen", anchor != null)
 
         // Three opens and closes at real speed. The recorder runs longer than this, so there is
