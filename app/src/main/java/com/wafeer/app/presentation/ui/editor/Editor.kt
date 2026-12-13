@@ -409,11 +409,11 @@ fun Editor(
                                     ),
                                 ),
                                 mark = Icons.Rounded.Settings,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                glyphTint = MaterialTheme.colorScheme.onPrimary,
-                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                labelContentColor = MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }
@@ -660,17 +660,6 @@ fun Editor(
                     }
                 } else {
                     Row(
-                        modifier = Modifier
-                            .height(topBarIconButtonSize + 12.dp)
-                            .clip(RoundedCornerShape(30.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .let { m ->
-                                if (tutorialBoxState != null) m.markForTutorial(
-                                    tutorialBoxState,
-                                    index = 2
-                                ) else m
-                            }
-                            .padding(horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
                     ) {
@@ -742,13 +731,42 @@ fun Editor(
                                     ),
                                 ),
                                 mark = Icons.Rounded.Settings,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                glyphTint = MaterialTheme.colorScheme.onPrimary,
-                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                labelContentColor = MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
+                        }
+
+                        if (showSettingsButton) {
+                            val isCensored = LocalCensorMode.current
+                            IconButton(
+                                onClick = {
+                                    onOpenSettings()
+                                    view.weakHapticFeedback()
+                                },
+                                modifier = Modifier
+                                    .size(topBarIconButtonSize)
+                                    .let { m ->
+                                        if (tutorialBoxState != null) m.markForTutorial(
+                                            tutorialBoxState,
+                                            index = 2
+                                        ) else m
+                                    }
+                            ) {
+                                BadgedBox(
+                                    badge = { if (isCensored) Badge() },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Settings,
+                                        contentDescription = stringResource(R.string.settings_title),
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(topBarIconSize),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
