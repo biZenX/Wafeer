@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
@@ -228,6 +229,7 @@ fun Editor(
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
+    var unfoldOpen by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -359,6 +361,8 @@ fun Editor(
                         if (onOpenReceiptScanner != null) {
                             val scanReceipt = onOpenReceiptScanner
                             UnfoldActionFab(
+                                expanded = unfoldOpen,
+                                onExpandedChange = { unfoldOpen = it },
                                 actions = listOf(
                                     UnfoldFabAction(
                                         icon = Icons.Rounded.DocumentScanner,
@@ -638,6 +642,8 @@ fun Editor(
                         if (onOpenReceiptScanner != null) {
                             val scanReceipt = onOpenReceiptScanner
                             UnfoldActionFab(
+                                expanded = unfoldOpen,
+                                onExpandedChange = { unfoldOpen = it },
                                 actions = listOf(
                                     UnfoldFabAction(
                                         icon = Icons.Rounded.DocumentScanner,
