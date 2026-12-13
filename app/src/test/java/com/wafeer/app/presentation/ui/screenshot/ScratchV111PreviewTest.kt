@@ -139,6 +139,41 @@ private fun EditorAt(state: BudgetUiState, rtl: Boolean) {
     }
 }
 
+/** The mark over dark, grey and white: any plate, shadow or second colour would show. */
+class ScratchMarkTransparencyTest {
+
+    @get:Rule
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_5,
+        renderingMode = SessionParams.RenderingMode.SHRINK,
+    )
+
+    @Test
+    fun markOverDarkGreyAndWhite() {
+        paparazzi.snapshot {
+            Column {
+                listOf(Color(0xFF1A1A1A), Color(0xFF808080), Color(0xFFFFFFFF)).forEach { surface ->
+                    Row(
+                        modifier = Modifier
+                            .background(surface)
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        listOf(24, 48, 96).forEach { size ->
+                            Image(
+                                painterResource(R.drawable.ic_notification),
+                                contentDescription = null,
+                                modifier = Modifier.size(size.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The icon as the status bar draws it, next to the time, plus the larger sizes for detail. */
 class ScratchStatusBarMarkTest {
 
