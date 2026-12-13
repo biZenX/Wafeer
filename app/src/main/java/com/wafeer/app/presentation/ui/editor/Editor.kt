@@ -398,7 +398,11 @@ fun Editor(
                                         },
                                     ),
                                 ),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }
@@ -687,7 +691,11 @@ fun Editor(
                                         },
                                     ),
                                 ),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }

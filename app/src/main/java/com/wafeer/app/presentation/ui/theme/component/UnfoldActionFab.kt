@@ -4,15 +4,22 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +39,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,9 +55,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * One action inside the unfold column. The column is data: which actions appear, and in what
- * order, is a list the caller builds, so a screen changes its actions without touching the
- * component.
+ * One action inside the unfold column: a circle of its own and a short label beside it.
  */
 @Immutable
 data class UnfoldFabAction(
@@ -70,15 +76,17 @@ data class UnfoldFabTokens(
     val mainGlyphSize: Dp = 24.dp,
     /** Slack on each side of the container, so no circle is ever clipped by the bounds. */
     val containerSlack: Dp = 16.dp,
-    /** The anchor's own press-in. */
-    val anchorSize: Dp = 40.dp,
+    /** Room beside each circle for its own label capsule. */
+    val labelMaxWidth: Dp = 190.dp,
+    val labelHeight: Dp = 40.dp,
+    val labelGap: Dp = 12.dp,
+    val anchorSize: Dp = 54.dp,
     val anchorGlyphSize: Dp = 24.dp,
     val anchorRotationWhenOpen: Float = 90f,
     val springDamping: Float = 0.78f,
     val springStiffnessBase: Float = 180f,
     val springStiffnessStep: Float = 15f,
     val anchorSpringDamping: Float = 0.75f,
-    /** Icons appear once their circle is this far open. */
     val iconThreshold: Float = 0.35f,
     /** Metaball bridge tuning: how thin the neck gets, and how hard it hugs the waist. */
     val bridgeWaistRatio: Float = 0.32f,
@@ -93,20 +101,18 @@ data class UnfoldFabTokens(
 /**
  * The liquid unfold button.
  *
- * One Canvas draws the whole liquid: the anchor's own blob, every action circle, and a metaball
- * bridge between each circle and the one before it. The bridges are real geometry, so the column
- * leaves the anchor as one connected mass with necks that stretch, instead of circles that appear
- * apart from it. Nothing is clipped: the container is wider than the largest circle and taller
- * than the whole column.
+ * The anchor is a circle of its own. Opening puts every action in its own circle below it, each
+ * with a separate label capsule beside it, and a metaball neck joins each circle to the one above
+ * so the column leaves the anchor as one connected mass and the joins thin as the circles part.
  *
- * The glyphs are a second layer above the Canvas, positioned by the same offsets, with no ripple
- * and no rectangular touch highlight.
+ * The necks are real geometry drawn in the same Canvas as the circles; the glyphs and the labels
+ * are a second layer above it, so text is never melted or blurred. The container is wider and
+ * taller than the whole column, so nothing is ever clipped.
  *
  * @param expanded whether the column is open. Hoisted so any screen can drive it.
  * @param onExpandedChange called when the anchor or a dismissal changes that state.
  * @param actions the circles, in the order they appear, nearest the anchor last.
- * @param growsDownward whether the column travels down from the anchor. Flip it when the anchor
- *   sits near the bottom of the screen.
+ * @param growsDownward whether the column travels down from the anchor.
  */
 @Composable
 fun UnfoldActionFab(
@@ -118,6 +124,8 @@ fun UnfoldActionFab(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     glyphTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    labelContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    labelContentColor: Color = MaterialTheme.colorScheme.onSurface,
     mark: ImageVector = Icons.Rounded.Menu,
     contentDescription: String? = null,
     growsDownward: Boolean = true,
@@ -130,22 +138,26 @@ fun UnfoldActionFab(
         if (expanded) {
             composed = true
         } else {
-            // Keep the popup alive long enough for the springs to settle back before it goes.
             kotlinx.coroutines.delay(700)
             composed = false
         }
     }
 
     Box {
-        IconButton(
-            onClick = { onExpandedChange(!expanded) },
+        Box(
             modifier = modifier
                 .size(tokens.anchorSize)
+                .background(containerColor, RoundedCornerShape(50))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { onExpandedChange(!expanded) }
                 .onGloballyPositioned { coordinates ->
                     val bounds = coordinates.boundsInWindow()
                     anchorCenterX = bounds.center.x.roundToInt()
                     anchorCenterY = bounds.center.y.roundToInt()
                 },
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = mark,
@@ -162,6 +174,8 @@ fun UnfoldActionFab(
                 tokens = tokens,
                 containerColor = containerColor,
                 glyphTint = glyphTint,
+                labelContainerColor = labelContainerColor,
+                labelContentColor = labelContentColor,
                 mark = mark,
                 contentDescription = contentDescription,
                 growsDownward = growsDownward,
@@ -184,6 +198,8 @@ private fun UnfoldColumn(
     tokens: UnfoldFabTokens,
     containerColor: Color,
     glyphTint: Color,
+    labelContainerColor: Color,
+    labelContentColor: Color,
     mark: ImageVector,
     contentDescription: String?,
     growsDownward: Boolean,
@@ -203,7 +219,6 @@ private fun UnfoldColumn(
             label = "unfold$index",
         ).value
     }
-
     val rotation by animateFloatAsState(
         targetValue = if (open) tokens.anchorRotationWhenOpen else 0f,
         animationSpec = spring(
@@ -218,7 +233,9 @@ private fun UnfoldColumn(
     val subPx = with(density) { tokens.subSize.toPx() }
     val spacingPx = with(density) { tokens.spacing.toPx() }
     val slackPx = with(density) { tokens.containerSlack.toPx() }
-    val containerWidthPx = mainPx + slackPx * 2
+    val labelMaxPx = with(density) { tokens.labelMaxWidth.toPx() }
+    val labelGapPx = with(density) { tokens.labelGap.toPx() }
+    val containerWidthPx = mainPx + slackPx * 2 + labelMaxPx
     val containerHeightPx = mainPx + spacingPx * count
 
     val windowWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
@@ -238,13 +255,21 @@ private fun UnfoldColumn(
     }
     val popupOffsetX = if (rightToLeft) windowWidthPx - (left + containerWidthPx) else left
 
-    val bridgePath = remember { Path() }
-    val circleCentres = remember(count, mainPx, spacingPx, containerWidthPx, growsDownward) {
+    // The circles keep the anchor's own column: hard against the edge the anchor sits on, so the
+    // labels have room on the reading side.
+    val circleCentreX = if (rightToLeft) {
+        containerWidthPx - mainPx / 2f - slackPx
+    } else {
+        mainPx / 2f + slackPx
+    }
+    val circleCentres = remember(count, circleCentreX, mainPx, spacingPx, growsDownward) {
         List(count) { index ->
             val offset = spacingPx * (index + 1)
-            Offset(containerWidthPx / 2f, mainPx / 2f + if (growsDownward) offset else -offset)
+            Offset(circleCentreX, mainPx / 2f + if (growsDownward) offset else -offset)
         }
     }
+
+    val bridgePath = remember { Path() }
 
     Popup(
         alignment = popupAlignment,
@@ -257,7 +282,7 @@ private fun UnfoldColumn(
                     .size(with(density) { containerWidthPx.toDp() }, with(density) { containerHeightPx.toDp() }),
             ) {
                 Canvas(Modifier.matchParentSize()) {
-                    val anchorBlob = Offset(size.width / 2f, mainPx / 2f)
+                    val anchorBlob = Offset(circleCentreX, mainPx / 2f)
                     drawCircle(containerColor, radius = mainPx / 2f, center = anchorBlob)
 
                     var previous = anchorBlob
@@ -268,7 +293,6 @@ private fun UnfoldColumn(
                         val centre = circleCentres[index]
                         if (radius > 0.5f) {
                             drawCircle(containerColor, radius = radius, center = centre)
-                            bridgePath.reset()
                             drawBridge(
                                 path = bridgePath,
                                 from = previous,
@@ -285,11 +309,11 @@ private fun UnfoldColumn(
                     }
                 }
 
-                // Glyphs, above the liquid and never melted by it.
+                // The mark, on the anchor blob, turning a quarter turn.
                 Box(
                     modifier = Modifier
                         .graphicsLayer {
-                            translationX = containerWidthPx / 2f - mainPx / 2f
+                            translationX = circleCentreX - mainPx / 2f
                             translationY = 0f
                         }
                         .size(tokens.mainSize)
@@ -309,33 +333,58 @@ private fun UnfoldColumn(
                     )
                 }
 
+                // Each action: its own circle, its own label capsule beside it.
                 actions.forEachIndexed { index, action ->
                     val p = progress[index]
                     val centre = circleCentres[index]
                     val alpha = ((p - tokens.iconThreshold) / (1f - tokens.iconThreshold)).coerceIn(0f, 1f)
                     if (alpha > 0f) {
-                        val half = with(density) { tokens.subSize.toPx() } / 2f
-                        Box(
+                        val circleHalf = subPx / 2f
+                        Row(
                             modifier = Modifier
                                 .graphicsLayer {
-                                    translationX = centre.x - half
-                                    translationY = centre.y - half
+                                    translationX = if (rightToLeft) {
+                                        circleCentreX - circleHalf - containerWidthPx
+                                    } else {
+                                        circleCentreX - circleHalf
+                                    }
+                                    translationY = centre.y - circleHalf
                                 }
-                                .size(tokens.subSize)
+                                .height(tokens.subSize)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                 ) { onAction(action) },
-                            contentAlignment = Alignment.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                with(density) { labelGapPx.toDp() },
+                            ),
                         ) {
-                            Icon(
-                                imageVector = action.icon,
-                                contentDescription = action.label,
-                                tint = glyphTint,
-                                modifier = Modifier
-                                    .size(tokens.glyphSize)
-                                    .graphicsLayer { this.alpha = alpha },
-                            )
+                            if (rightToLeft) {
+                                LabelCapsule(action.label, labelContainerColor, labelContentColor, tokens, alpha)
+                                Box(Modifier.size(tokens.subSize), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = action.icon,
+                                        contentDescription = action.label,
+                                        tint = glyphTint,
+                                        modifier = Modifier
+                                            .size(tokens.glyphSize)
+                                            .graphicsLayer { this.alpha = alpha },
+                                    )
+                                }
+                            } else {
+                                Box(Modifier.size(tokens.subSize), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = action.icon,
+                                        contentDescription = action.label,
+                                        tint = glyphTint,
+                                        modifier = Modifier
+                                            .size(tokens.glyphSize)
+                                            .graphicsLayer { this.alpha = alpha },
+                                    )
+                                }
+                                LabelCapsule(action.label, labelContainerColor, labelContentColor, tokens, alpha)
+                            }
                         }
                     }
                 }
@@ -344,15 +393,36 @@ private fun UnfoldColumn(
     )
 }
 
+@Composable
+private fun LabelCapsule(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    tokens: UnfoldFabTokens,
+    alpha: Float,
+) {
+    Box(
+        modifier = Modifier
+            .height(tokens.labelHeight)
+            .widthIn(max = tokens.labelMaxWidth)
+            .background(containerColor, RoundedCornerShape(percent = 50))
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor.copy(alpha = alpha),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /**
- * The standard metaball bridge: the two tangent points on each circle, joined by two cubics whose
- * handles are sized from the distance between the circles, so the join thins as they part.
- */
-/**
- * The neck between two circles: it leaves each circle at the point where a waist of [waistRatio]
- * times the smaller radius would meet it, and both edges are drawn as cubics whose handles sit at
- * that waist. The join therefore thins to a thread instead of staying as wide as the circles, which
- * is what separates a metaball from a capsule.
+ * The neck between two circles: it leaves each circle where a waist of [waistRatio] times the
+ * smaller radius would meet it, and both edges hug that waist, so the join thins to a thread
+ * instead of staying as wide as the circles.
  */
 private fun drawBridge(
     path: Path,
@@ -382,7 +452,6 @@ private fun drawBridge(
     val normal = Offset(cos(angle + (Math.PI / 2).toFloat()), sin(angle + (Math.PI / 2).toFloat()))
     val waistUp = mid + normal * waist
     val waistDown = mid - normal * waist
-
     val hug = tokens.bridgeHandleHug
 
     path.reset()
