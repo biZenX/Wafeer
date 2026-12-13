@@ -59,10 +59,21 @@ jobs:
             ./gradlew --no-daemon :app:assembleFossDebug :app:assembleFossDebugAndroidTest
             adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
             adb install -r "$(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)"
+            adb shell pm grant com.wafeer.app android.permission.POST_NOTIFICATIONS || true
             adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang ar-EG -e name home-ar com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
-            adb exec-out run-as com.wafeer.app cat files/home-ar.png > shots/home-ar.png
+            sleep 3
+            adb shell input keyevent 4 || true
+            sleep 1
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb exec-out screencap -p > shots/home-ar.png
             adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang en -e name home-en com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
-            adb exec-out run-as com.wafeer.app cat files/home-en.png > shots/home-en.png
+            sleep 3
+            adb shell input keyevent 4 || true
+            sleep 1
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb exec-out screencap -p > shots/home-en.png
             ls -l shots
 
       - name: Upload captures
