@@ -42,20 +42,32 @@ jobs:
             ./gradlew --no-daemon :app:assembleFossDebug :app:assembleFossDebugAndroidTest
             adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
             adb install -r "$(find app/build/outputs/apk/androidTest/foss/debug -name '*.apk' | head -1)"
-            # The app asks for notifications and camera on first run; a permission dialog on top
-            # of the editor would hide the toolbar from the recording.
             adb shell pm grant com.wafeer.app android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.wafeer.app android.permission.CAMERA || true
             adb shell appops set com.wafeer.app POST_NOTIFICATION allow || true
-            adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 45 /sdcard/unfold.mp4 &
-            sleep 1
-            adb shell am instrument -w -e class com.wafeer.app.capture.UnfoldEditorRecordingTest com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner || true
-            # The recorder writes its index when it stops; pulling while it is still running gives
-            # a file no player can open.
+            # Seed the settled state, then let the host drive the app: a tap issued from inside the
+            # instrumentation keeps landing on the launcher while the app is still on its first frame.
+            adb shell am instrument -w -e class com.wafeer.app.capture.UnfoldEditorRecordingTest com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
+            adb shell am force-stop com.wafeer.app
+            adb shell am start -W -n com.wafeer.app/.presentation.MainActivity
+            for i in $(seq 1 40); do
+              if adb shell dumpsys window | grep -q "mCurrentFocus.*com.wafeer.app"; then break; fi
+              sleep 1
+            done
+            sleep 5
+            adb shell dumpsys window | grep mCurrentFocus > shots/focus.txt || true
+            adb exec-out screencap -p > shots/editor.png
+            adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 40 /sdcard/unfold.mp4 &
+            sleep 2
+            for cycle in 1 2 3; do
+              adb shell input tap 308 216
+              sleep 2
+              adb shell input tap 308 216
+              sleep 2
+            done
             adb shell pkill -INT screenrecord || true
             sleep 4
             adb pull /sdcard/unfold.mp4 shots/unfold.mp4
-            adb shell dumpsys window | grep -E 'mCurrentFocus' | head -3 > shots/focus.txt || true
             adb logcat -d -t 400 > shots/logcat.txt || true
             ls -l shots
       - uses: actions/upload-artifact@v7
