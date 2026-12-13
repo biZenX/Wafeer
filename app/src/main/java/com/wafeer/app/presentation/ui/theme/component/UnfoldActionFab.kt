@@ -1,22 +1,12 @@
 package com.wafeer.app.presentation.ui.theme.component
 
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.RenderEffect
-import android.graphics.Shader
-import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
@@ -31,10 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
@@ -48,11 +37,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import kotlinx.coroutines.delay
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.roundToInt
-
-private val TransformEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-private val AnchorEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+import kotlin.math.sin
 
 /**
  * One action inside the unfold column. The column is data: which actions appear, and in what
@@ -67,33 +58,31 @@ data class UnfoldFabAction(
 )
 
 /**
- * The unfold's design tokens. Every screen that uses the component gets these proportions and
- * this timing unless it deliberately passes its own set.
+ * The unfold's design tokens. One set of numbers, shared by every screen that uses the component.
  */
 @Immutable
 data class UnfoldFabTokens(
-    val diameter: Dp = 44.dp,
+    val mainSize: Dp = 54.dp,
+    val subSize: Dp = 46.dp,
+    val spacing: Dp = 64.dp,
     val glyphSize: Dp = 22.dp,
-    val gap: Dp = 8.dp,
+    val mainGlyphSize: Dp = 24.dp,
+    /** Slack on each side of the container, so no circle is ever clipped by the bounds. */
+    val containerSlack: Dp = 16.dp,
+    /** The anchor's own press-in. */
     val anchorSize: Dp = 40.dp,
     val anchorGlyphSize: Dp = 24.dp,
-    /** How long the column takes to grow and to come apart, and to merge back. */
-    val transformMs: Int = 650,
-    /** The anchor's own press-in, with its own overshoot. */
-    val anchorMs: Int = 500,
-    val anchorScaleWhenOpen: Float = 0.92f,
-    /** Actions fade in this long after the column starts. */
-    val actionFadeDelayMs: Long = 120,
-    val actionFadeMs: Int = 200,
-    /** Where each circle starts before it grows to full size. */
-    val blobScaleStart: Float = 0.7f,
-    /** Blur radius of the goo filter, in pixels. */
-    val gooBlur: Float = 11f,
-    /** Alpha multiplier and bias that turn the blurred field into a metaball threshold. */
-    val gooAlphaGain: Float = 24f,
-    val gooAlphaBias: Float = -10f,
-    val transformEasing: Easing = TransformEasing,
-    val anchorEasing: Easing = AnchorEasing,
+    val anchorRotationWhenOpen: Float = 90f,
+    val springDamping: Float = 0.78f,
+    val springStiffnessBase: Float = 180f,
+    val springStiffnessStep: Float = 15f,
+    val anchorSpringDamping: Float = 0.75f,
+    /** Icons appear once their circle is this far open. */
+    val iconThreshold: Float = 0.35f,
+    /** Metaball bridge tuning. */
+    val bridgeV: Float = 0.5f,
+    val bridgeHandleLenRate: Float = 2.4f,
+    val bridgeMaxDistanceFactor: Float = 1.45f,
 ) {
     companion object {
         val Default = UnfoldFabTokens()
@@ -103,14 +92,14 @@ data class UnfoldFabTokens(
 /**
  * The liquid unfold button.
  *
- * The shapes and the glyphs are two separate layers. The shapes layer carries a goo filter - a
- * blur followed by an alpha threshold - so the blobs melt into one another: the circles leave the
- * anchor already joined to it, the joins thin into threads while they travel, and they never sit
- * apart as clean-edged objects. The icons layer sits above it untouched, so the glyphs stay sharp.
+ * One Canvas draws the whole liquid: the anchor's own blob, every action circle, and a metaball
+ * bridge between each circle and the one before it. The bridges are real geometry, so the column
+ * leaves the anchor as one connected mass with necks that stretch, instead of circles that appear
+ * apart from it. Nothing is clipped: the container is wider than the largest circle and taller
+ * than the whole column.
  *
- * The filter needs API 31. Below that the component draws the same blobs as one path with the gaps
- * cut open, which keeps the neck and the thread without the melt, so older devices get the same
- * motion rather than a broken one.
+ * The glyphs are a second layer above the Canvas, positioned by the same offsets, with no ripple
+ * and no rectangular touch highlight.
  *
  * @param expanded whether the column is open. Hoisted so any screen can drive it.
  * @param onExpandedChange called when the anchor or a dismissal changes that state.
@@ -127,32 +116,23 @@ fun UnfoldActionFab(
     tokens: UnfoldFabTokens = UnfoldFabTokens.Default,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    glyphTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     mark: ImageVector = Icons.Rounded.Menu,
     contentDescription: String? = null,
     growsDownward: Boolean = true,
-    // 1f is the approved speed. Anything above 1 stretches the same motion for a slow-motion
-    // recording; nothing in the app passes it.
-    durationScale: Float = 1f,
 ) {
     var composed by remember { mutableStateOf(false) }
-    var anchorRight by remember { mutableStateOf(0) }
-    var anchorTop by remember { mutableStateOf(0) }
-    var anchorBottom by remember { mutableStateOf(0) }
-    val anchorScale = remember { Animatable(1f) }
+    var anchorCenterX by remember { mutableStateOf(0) }
+    var anchorCenterY by remember { mutableStateOf(0) }
 
     LaunchedEffect(expanded) {
         if (expanded) {
             composed = true
-        } else if (composed) {
-            delay((tokens.transformMs * durationScale).toLong())
+        } else {
+            // Keep the popup alive long enough for the springs to settle back before it goes.
+            kotlinx.coroutines.delay(700)
             composed = false
         }
-    }
-    LaunchedEffect(expanded) {
-        anchorScale.animateTo(
-            if (expanded) tokens.anchorScaleWhenOpen else 1f,
-            tween((tokens.anchorMs * durationScale).toInt(), easing = tokens.anchorEasing),
-        )
     }
 
     Box {
@@ -160,36 +140,37 @@ fun UnfoldActionFab(
             onClick = { onExpandedChange(!expanded) },
             modifier = modifier
                 .size(tokens.anchorSize)
-                .graphicsLayer {
-                    scaleX = anchorScale.value
-                    scaleY = anchorScale.value
-                }
                 .onGloballyPositioned { coordinates ->
                     val bounds = coordinates.boundsInWindow()
-                    anchorRight = bounds.right.roundToInt()
-                    anchorTop = bounds.top.roundToInt()
-                    anchorBottom = bounds.bottom.roundToInt()
+                    anchorCenterX = bounds.center.x.roundToInt()
+                    anchorCenterY = bounds.center.y.roundToInt()
                 },
         ) {
             Icon(
                 imageVector = mark,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(tokens.anchorGlyphSize),
+                modifier = Modifier
+                    .size(tokens.anchorGlyphSize)
+                    // The mark turns a quarter turn when the column is out; it never becomes a
+                    // cross.
+                    .graphicsLayer {
+                        val rotation = if (expanded) tokens.anchorRotationWhenOpen else 0f
+                        rotationZ = rotation
+                    },
             )
         }
 
-        if (composed && anchorRight > 0) {
+        if (composed && anchorCenterX > 0) {
             UnfoldColumn(
                 actions = actions,
                 open = expanded,
                 tokens = tokens,
                 containerColor = containerColor,
-                durationScale = durationScale,
+                glyphTint = glyphTint,
                 growsDownward = growsDownward,
-                anchorRight = anchorRight,
-                anchorTop = anchorTop,
-                anchorBottom = anchorBottom,
+                anchorCenterX = anchorCenterX,
+                anchorCenterY = anchorCenterY,
                 onDismiss = { onExpandedChange(false) },
                 onAction = { action ->
                     onExpandedChange(false)
@@ -206,119 +187,125 @@ private fun UnfoldColumn(
     open: Boolean,
     tokens: UnfoldFabTokens,
     containerColor: Color,
-    durationScale: Float,
+    glyphTint: Color,
     growsDownward: Boolean,
-    anchorRight: Int,
-    anchorTop: Int,
-    anchorBottom: Int,
+    anchorCenterX: Int,
+    anchorCenterY: Int,
     onDismiss: () -> Unit,
     onAction: (UnfoldFabAction) -> Unit,
 ) {
-    val progress = remember { Animatable(0f) }
-
-    LaunchedEffect(open) {
-        progress.animateTo(
-            if (open) 1f else 0f,
-            tween((tokens.transformMs * durationScale).toInt(), easing = tokens.transformEasing),
-        )
+    val count = actions.size
+    val progress = actions.indices.map { index ->
+        animateFloatAsState(
+            targetValue = if (open) 1f else 0f,
+            animationSpec = spring(
+                dampingRatio = tokens.springDamping,
+                stiffness = tokens.springStiffnessBase - index * tokens.springStiffnessStep,
+            ),
+            label = "unfold$index",
+        ).value
     }
 
     val density = LocalDensity.current
-    val windowWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
-    val edgeMarginPx = with(density) { 8.dp.roundToPx() }
-    val count = actions.size
-    val circleWidthPx = with(density) { tokens.diameter.roundToPx() }
-    val diameterPx = with(density) { tokens.diameter.toPx() }
-    val gapPx = with(density) { tokens.gap.toPx() }
-    val columnHeight = tokens.diameter * count + tokens.gap * (count - 1)
-    val columnHeightPx = with(density) { columnHeight.toPx() }
-    val columnLeft = (anchorRight - circleWidthPx)
-        .coerceIn(edgeMarginPx, (windowWidthPx - circleWidthPx - edgeMarginPx).coerceAtLeast(edgeMarginPx))
+    val mainPx = with(density) { tokens.mainSize.toPx() }
+    val subPx = with(density) { tokens.subSize.toPx() }
+    val spacingPx = with(density) { tokens.spacing.toPx() }
+    val slackPx = with(density) { tokens.containerSlack.toPx() }
+    val containerWidthPx = mainPx + slackPx * 2
+    val containerHeightPx = mainPx + spacingPx * count
 
+    val windowWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val left = (anchorCenterX - containerWidthPx / 2f)
+        .coerceIn(0f, (windowWidthPx - containerWidthPx).coerceAtLeast(0f))
+    val top = if (growsDownward) {
+        anchorCenterY - mainPx / 2f
+    } else {
+        anchorCenterY - (containerHeightPx - mainPx / 2f)
+    }
     val popupAlignment = when {
         growsDownward && rightToLeft -> Alignment.TopEnd
         growsDownward -> Alignment.TopStart
         rightToLeft -> Alignment.BottomEnd
         else -> Alignment.BottomStart
     }
-    val popupOffsetX = if (rightToLeft) {
-        windowWidthPx - (columnLeft + circleWidthPx)
-    } else {
-        columnLeft
-    }
-    val popupOffsetY = if (growsDownward) anchorBottom else anchorTop - columnHeightPx.roundToInt()
+    val popupOffsetX = if (rightToLeft) windowWidthPx - (left + containerWidthPx) else left
 
-    val goo = remember(tokens) { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) buildGoo(tokens) else null }
+    val bridgePath = remember { Path() }
+    val circleCentres = remember(count, mainPx, spacingPx, containerWidthPx, growsDownward) {
+        List(count) { index ->
+            val offset = spacingPx * (index + 1)
+            Offset(containerWidthPx / 2f, mainPx / 2f + if (growsDownward) offset else -offset)
+        }
+    }
 
     Popup(
         alignment = popupAlignment,
-        offset = IntOffset(x = popupOffsetX, y = popupOffsetY),
+        offset = IntOffset(x = popupOffsetX.roundToInt(), y = top.roundToInt()),
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
         content = {
             Box(
                 modifier = Modifier
-                    .width(tokens.diameter)
-                    .height(columnHeight),
+                    .size(with(density) { containerWidthPx.toDp() }, with(density) { containerHeightPx.toDp() }),
             ) {
-                // Shapes layer: only the blobs, and the goo filter on top of them.
-                Canvas(
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer { renderEffect = goo },
-                ) {
-                    val w = size.width
-                    val grown = columnHeightPx * progress.value
-                    val capsuleTop = if (growsDownward) 0f else size.height - grown
-                    if (grown > 0.5f) {
-                        drawRoundRect(
-                            color = containerColor,
-                            topLeft = Offset(0f, capsuleTop),
-                            size = Size(w, grown),
-                            cornerRadius = CornerRadius(w / 2f, w / 2f),
-                        )
-                    }
+                Canvas(Modifier.matchParentSize()) {
+                    val anchorBlob = Offset(size.width / 2f, mainPx / 2f)
+                    drawCircle(containerColor, radius = mainPx / 2f, center = anchorBlob)
+
+                    var previous = anchorBlob
+                    var previousRadius = mainPx / 2f
                     actions.forEachIndexed { index, _ ->
-                        val centreY = if (growsDownward) {
-                            index * (diameterPx + gapPx) + diameterPx / 2f
-                        } else {
-                            size.height - (index * (diameterPx + gapPx) + diameterPx / 2f)
+                        val p = progress[index]
+                        val radius = (subPx / 2f) * p.coerceIn(0f, 1.1f)
+                        val centre = circleCentres[index]
+                        if (radius > 0.5f) {
+                            drawCircle(containerColor, radius = radius, center = centre)
+                            bridgePath.reset()
+                            drawBridge(
+                                path = bridgePath,
+                                from = previous,
+                                fromRadius = previousRadius,
+                                to = centre,
+                                toRadius = radius,
+                                tokens = tokens,
+                                maxDistance = spacingPx * tokens.bridgeMaxDistanceFactor,
+                            )
+                            drawPath(bridgePath, containerColor)
+                            previous = centre
+                            previousRadius = radius
                         }
-                        // The blobs grow as they travel: small and apart at the start, full size
-                        // and joined at the end, which is the neck forming rather than a gap.
-                        val scale = tokens.blobScaleStart + (1f - tokens.blobScaleStart) * progress.value
-                        drawCircle(
-                            color = containerColor,
-                            radius = (diameterPx / 2f) * scale,
-                            center = Offset(w / 2f, centreY),
-                        )
                     }
                 }
 
-                // Icons layer: above the filter, so the glyphs are never blurred or melted.
-                Column {
-                    val ordered = if (growsDownward) actions else actions.reversed()
-                    ordered.forEachIndexed { index, action ->
-                        val fade = ((progress.value * (tokens.transformMs * durationScale) - tokens.actionFadeDelayMs) /
-                            tokens.actionFadeMs).coerceIn(0f, 1f)
+                // Glyphs, above the liquid and never melted by it.
+                actions.forEachIndexed { index, action ->
+                    val p = progress[index]
+                    val centre = circleCentres[index]
+                    val alpha = ((p - tokens.iconThreshold) / (1f - tokens.iconThreshold)).coerceIn(0f, 1f)
+                    if (alpha > 0f) {
+                        val half = with(density) { tokens.subSize.toPx() } / 2f
                         Box(
                             modifier = Modifier
-                                .size(tokens.diameter)
-                                .clickable { onAction(action) },
+                                .graphicsLayer {
+                                    translationX = centre.x - half
+                                    translationY = centre.y - half
+                                }
+                                .size(tokens.subSize)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                ) { onAction(action) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = action.icon,
                                 contentDescription = action.label,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = glyphTint,
                                 modifier = Modifier
                                     .size(tokens.glyphSize)
-                                    .graphicsLayer { alpha = fade },
+                                    .graphicsLayer { this.alpha = alpha },
                             )
-                        }
-                        if (index != count - 1) {
-                            Box(Modifier.height(tokens.gap))
                         }
                     }
                 }
@@ -328,23 +315,53 @@ private fun UnfoldColumn(
 }
 
 /**
- * The goo filter: blur the shapes, then push the blurred alpha through a steep threshold so the
- * soft edges become a single field with thin necks, and clamp the result back to full alpha.
+ * The standard metaball bridge: the two tangent points on each circle, joined by two cubics whose
+ * handles are sized from the distance between the circles, so the join thins as they part.
  */
-@RequiresApi(Build.VERSION_CODES.S)
-private fun buildGoo(tokens: UnfoldFabTokens): RenderEffect {
-    val blur = RenderEffect.createBlurEffect(
-        tokens.gooBlur,
-        tokens.gooBlur,
-        Shader.TileMode.DECAL,
+private fun drawBridge(
+    path: Path,
+    from: Offset,
+    fromRadius: Float,
+    to: Offset,
+    toRadius: Float,
+    tokens: UnfoldFabTokens,
+    maxDistance: Float,
+) {
+    val dx = to.x - from.x
+    val dy = to.y - from.y
+    val distance = kotlin.math.sqrt(dx * dx + dy * dy)
+    if (distance <= 0.001f || distance > maxDistance || distance <= abs(fromRadius - toRadius)) return
+
+    val angle = atan2(dy, dx)
+    val spread = acos(((fromRadius - toRadius) / distance).coerceIn(-1f, 1f))
+
+    val p1 = from + Offset(cos(angle + spread), sin(angle + spread)) * fromRadius
+    val p2 = from + Offset(cos(angle - spread), sin(angle - spread)) * fromRadius
+    val p3 = to + Offset(cos(angle + spread), sin(angle + spread)) * toRadius
+    val p4 = to + Offset(cos(angle - spread), sin(angle - spread)) * toRadius
+
+    val totalRadius = fromRadius + toRadius
+    val handle = min(tokens.bridgeV * tokens.bridgeHandleLenRate, (p1 - p3).getDistance() / totalRadius) *
+        min(1f, distance * 2f / totalRadius)
+
+    path.reset()
+    path.moveTo(p1.x, p1.y)
+    path.cubicTo(
+        p1.x + (p3.x - p1.x) * handle,
+        p1.y + (p3.y - p1.y) * handle,
+        p3.x + (p1.x - p3.x) * handle,
+        p3.y + (p1.y - p3.y) * handle,
+        p3.x,
+        p3.y,
     )
-    val matrix = ColorMatrix(
-        floatArrayOf(
-            1f, 0f, 0f, 0f, 0f,
-            0f, 1f, 0f, 0f, 0f,
-            0f, 0f, 1f, 0f, 0f,
-            0f, 0f, 0f, tokens.gooAlphaGain, tokens.gooAlphaBias * 255f,
-        ),
+    path.lineTo(p4.x, p4.y)
+    path.cubicTo(
+        p4.x + (p2.x - p4.x) * handle,
+        p4.y + (p2.y - p4.y) * handle,
+        p2.x + (p4.x - p2.x) * handle,
+        p2.y + (p4.y - p2.y) * handle,
+        p2.x,
+        p2.y,
     )
-    return RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(matrix), blur)
+    path.close()
 }
