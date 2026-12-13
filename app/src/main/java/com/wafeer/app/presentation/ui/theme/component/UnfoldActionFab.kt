@@ -2,6 +2,7 @@ package com.wafeer.app.presentation.ui.theme.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,11 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -40,35 +44,69 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** One circle inside the unfolded column. */
+private val LiquidEasing = CubicBezierEasing(0.30f, 1.30f, 0.45f, 1.00f)
+
+/**
+ * One action inside the unfold column. The column is data: which actions appear, and in what
+ * order, is a list the caller builds, so a screen changes its actions without touching the
+ * component.
+ */
+@Immutable
 data class UnfoldFabAction(
     val icon: ImageVector,
     val label: String,
     val onClick: () -> Unit,
 )
 
-private val LiquidEasing = CubicBezierEasing(0.30f, 1.30f, 0.45f, 1.00f)
+/**
+ * The unfold's design tokens. Every screen that uses the component gets these proportions and
+ * this timing unless it deliberately passes its own set, so the motion is the same everywhere
+ * instead of a copy per screen.
+ *
+ * The motion is one liquid move, not three pops: the anchor stretches away from itself into a
+ * capsule, the capsule reaches full height, and only then does it separate into the circles, each
+ * one a beat behind the one before it, starting at the far end. Closing merges the circles back
+ * into the capsule and collapses the capsule into the anchor.
+ */
+@Immutable
+data class UnfoldFabTokens(
+    val diameter: Dp = 44.dp,
+    val glyphSize: Dp = 22.dp,
+    val gap: Dp = 8.dp,
+    val anchorSize: Dp = 40.dp,
+    val anchorGlyphSize: Dp = 24.dp,
+    val stretchMs: Int = 230,
+    val separateDelayMs: Long = 190,
+    val separateMs: Int = 270,
+    val closeMergeMs: Int = 170,
+    val closeCollapseDelayMs: Long = 60,
+    val closeCollapseMs: Int = 220,
+    /** How far the capsule swells sideways while it travels. This is what reads as liquid. */
+    val swell: Float = 0.06f,
+    /** How much the circles are compressed before they settle, per circle. */
+    val circlePop: Float = 0.55f,
+    /** Share of the separation each circle waits behind the previous one. */
+    val stagger: Float = 0.16f,
+    val easing: Easing = LiquidEasing,
+) {
+    companion object {
+        val Default = UnfoldFabTokens()
+    }
 
-private val AnchorSize = 40.dp
-private val CircleSize = 44.dp
-private val Gap = 8.dp
-
-// One liquid move, not three pops: the anchor stretches into a capsule first, then that single
-// capsule separates into the circles. Total is the 460 ms the user approved, split so the stretch
-// owns the first half and the separation the second.
-private const val STRETCH_MS = 230
-private const val SEPARATE_DELAY_MS = 190L
-private const val SEPARATE_MS = 270
-private const val CLOSE_MERGE_MS = 170
-private const val CLOSE_COLLAPSE_DELAY_MS = 60L
-private const val CLOSE_COLLAPSE_MS = 220
+    internal val closeTotalMs: Long
+        get() = (closeMergeMs + closeCollapseDelayMs + closeCollapseMs).toLong()
+}
 
 /**
- * The liquid unfold button. The anchor keeps its own mark in both states - no cross, no rotation.
- * Opening: it stretches away from itself into a capsule of the same corner radius, the capsule
- * reaches full height, and only then does it separate into the action circles, each peeling off
- * one after another starting at the far end. Closing: the circles merge back into the capsule and
- * the capsule collapses into the anchor.
+ * The liquid unfold button.
+ *
+ * The anchor keeps its own mark in both states - no cross, no rotation - and the column grows
+ * downward out of it. Everything the animation touches is drawn in the graphics layer, so a frame
+ * costs a draw, not a measure or a layout pass, and nothing is allocated per frame.
+ *
+ * @param expanded whether the column is open. Hoisted so any screen can drive it.
+ * @param onExpandedChange called when the anchor or a dismissal changes that state.
+ * @param actions the circles, in the order they should appear, nearest the anchor last.
  */
 @Composable
 fun UnfoldActionFab(
@@ -76,32 +114,33 @@ fun UnfoldActionFab(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    tokens: UnfoldFabTokens = UnfoldFabTokens.Default,
     tint: Color = MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     mark: ImageVector = Icons.Rounded.Menu,
     contentDescription: String? = null,
     // 1f is the approved speed. Anything above 1 stretches the same motion for a slow-motion
     // recording; nothing in the app passes it.
     durationScale: Float = 1f,
 ) {
-    val open = expanded
     var composed by remember { mutableStateOf(false) }
     var anchorRight by remember { mutableStateOf(0) }
     var anchorBottom by remember { mutableStateOf(0) }
 
-    LaunchedEffect(open) {
-        if (open) {
+    LaunchedEffect(expanded) {
+        if (expanded) {
             composed = true
         } else if (composed) {
-            delay((CLOSE_MERGE_MS + CLOSE_COLLAPSE_DELAY_MS + CLOSE_COLLAPSE_MS).toLong())
+            delay((tokens.closeTotalMs * durationScale).toLong())
             composed = false
         }
     }
 
     Box {
         IconButton(
-            onClick = { onExpandedChange(!open) },
+            onClick = { onExpandedChange(!expanded) },
             modifier = modifier
-                .size(AnchorSize)
+                .size(tokens.anchorSize)
                 .onGloballyPositioned { coordinates ->
                     val bounds = coordinates.boundsInWindow()
                     anchorRight = bounds.right.roundToInt()
@@ -112,14 +151,16 @@ fun UnfoldActionFab(
                 imageVector = mark,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(tokens.anchorGlyphSize),
             )
         }
 
         if (composed && anchorRight > 0) {
-            UnfoldPopup(
+            UnfoldColumn(
                 actions = actions,
-                open = open,
+                open = expanded,
+                tokens = tokens,
+                containerColor = containerColor,
                 durationScale = durationScale,
                 anchorRight = anchorRight,
                 anchorBottom = anchorBottom,
@@ -134,9 +175,11 @@ fun UnfoldActionFab(
 }
 
 @Composable
-private fun UnfoldPopup(
+private fun UnfoldColumn(
     actions: List<UnfoldFabAction>,
     open: Boolean,
+    tokens: UnfoldFabTokens,
+    containerColor: Color,
     durationScale: Float,
     anchorRight: Int,
     anchorBottom: Int,
@@ -145,6 +188,7 @@ private fun UnfoldPopup(
 ) {
     val stretch = remember { Animatable(0f) }
     val separate = remember { Animatable(0f) }
+    val easing = tokens.easing
 
     LaunchedEffect(open) {
         if (open) {
@@ -154,39 +198,32 @@ private fun UnfoldPopup(
                 launch {
                     stretch.animateTo(
                         1f,
-                        tween((STRETCH_MS * durationScale).toInt(), easing = LiquidEasing),
+                        tween((tokens.stretchMs * durationScale).toInt(), easing = easing),
                     )
                 }
-                delay((SEPARATE_DELAY_MS * durationScale).toLong())
+                delay((tokens.separateDelayMs * durationScale).toLong())
                 separate.animateTo(
                     1f,
-                    tween((SEPARATE_MS * durationScale).toInt(), easing = LiquidEasing),
+                    tween((tokens.separateMs * durationScale).toInt(), easing = easing),
                 )
             }
         } else {
             separate.animateTo(
                 0f,
-                tween((CLOSE_MERGE_MS * durationScale).toInt(), easing = LiquidEasing),
+                tween((tokens.closeMergeMs * durationScale).toInt(), easing = easing),
             )
-            delay((CLOSE_COLLAPSE_DELAY_MS * durationScale).toLong())
+            delay((tokens.closeCollapseDelayMs * durationScale).toLong())
             stretch.animateTo(
                 0f,
-                tween((CLOSE_COLLAPSE_MS * durationScale).toInt(), easing = LiquidEasing),
+                tween((tokens.closeCollapseMs * durationScale).toInt(), easing = easing),
             )
         }
     }
 
     val density = LocalDensity.current
-    val circleWidthPx = with(density) { CircleSize.roundToPx() }
-    val circlePx = with(density) { CircleSize.toPx() }
-    val gapPx = with(density) { Gap.toPx() }
-    val fullHeight = actions.size * circlePx + (actions.size - 1) * gapPx
-
-    val capsuleHeight = fullHeight * stretch.value
-    val capsuleAlpha = 1f - separate.value
-    // A slight swell while the capsule is travelling: that wobble is what reads as liquid rather
-    // than as a box growing.
-    val capsuleWidthScale = 1f + 0.06f * (1f - stretch.value) * stretch.value * 4f
+    val count = actions.size
+    val circleWidthPx = with(density) { tokens.diameter.roundToPx() }
+    val columnHeight = tokens.diameter * count + tokens.gap * (count - 1)
 
     Popup(
         alignment = Alignment.TopStart,
@@ -196,39 +233,41 @@ private fun UnfoldPopup(
         content = {
             Box(
                 modifier = Modifier
-                    .width(CircleSize)
-                    .height(CircleSize * actions.size + Gap * (actions.size - 1)),
+                    .width(tokens.diameter)
+                    .height(columnHeight),
             ) {
-                if (capsuleHeight > 0.5f && capsuleAlpha > 0.01f) {
-                    Box(
-                        modifier = Modifier
-                            .width(CircleSize)
-                            .height(with(density) { capsuleHeight.toDp() })
-                            .graphicsLayer {
-                                scaleX = capsuleWidthScale
-                                alpha = capsuleAlpha
-                            }
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    )
-                }
+                // The capsule is a fixed-size box scaled on the y axis, so growing it costs a draw
+                // rather than a layout pass every frame.
+                Box(
+                    modifier = Modifier
+                        .width(tokens.diameter)
+                        .height(columnHeight)
+                        .graphicsLayer {
+                            val s = stretch.value
+                            scaleY = s
+                            scaleX = 1f + tokens.swell * (1f - s) * s * 4f
+                            alpha = 1f - separate.value
+                            transformOrigin = TransformOrigin(0.5f, 0f)
+                        }
+                        .clip(RoundedCornerShape(50))
+                        .background(containerColor),
+                )
 
                 Column {
-                    // Index 0 is the circle furthest from the anchor, so it peels off first and
-                    // the column separates from the far end back towards the button.
                     actions.forEachIndexed { index, action ->
-                        val start = index * 0.16f
+                        val start = index * tokens.stagger
                         val p = ((separate.value - start) / 0.52f).coerceIn(0f, 1f)
                         Box(
                             modifier = Modifier
-                                .size(CircleSize)
+                                .size(tokens.diameter)
                                 .graphicsLayer {
                                     alpha = p
-                                    scaleX = 0.55f + 0.45f * p
-                                    scaleY = 0.55f + 0.45f * p
+                                    val scale = tokens.circlePop + (1f - tokens.circlePop) * p
+                                    scaleX = scale
+                                    scaleY = scale
                                 }
                                 .clip(RoundedCornerShape(50))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .background(containerColor)
                                 .clickable { onAction(action) },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -236,11 +275,11 @@ private fun UnfoldPopup(
                                 imageVector = action.icon,
                                 contentDescription = action.label,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(tokens.glyphSize),
                             )
                         }
-                        if (index != actions.lastIndex) {
-                            Box(Modifier.height(Gap))
+                        if (index != count - 1) {
+                            Box(Modifier.height(tokens.gap))
                         }
                     }
                 }
