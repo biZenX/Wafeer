@@ -80,9 +80,9 @@ data class UnfoldFabTokens(
     val anchorSpringDamping: Float = 0.75f,
     /** Icons appear once their circle is this far open. */
     val iconThreshold: Float = 0.35f,
-    /** Metaball bridge tuning. */
-    val bridgeV: Float = 0.5f,
-    val bridgeHandleLenRate: Float = 2.4f,
+    /** Metaball bridge tuning: how thin the neck gets, and how hard it hugs the waist. */
+    val bridgeWaistRatio: Float = 0.32f,
+    val bridgeHandleHug: Float = 0.9f,
     val bridgeMaxDistanceFactor: Float = 1.45f,
 ) {
     companion object {
@@ -348,6 +348,12 @@ private fun UnfoldColumn(
  * The standard metaball bridge: the two tangent points on each circle, joined by two cubics whose
  * handles are sized from the distance between the circles, so the join thins as they part.
  */
+/**
+ * The neck between two circles: it leaves each circle at the point where a waist of [waistRatio]
+ * times the smaller radius would meet it, and both edges are drawn as cubics whose handles sit at
+ * that waist. The join therefore thins to a thread instead of staying as wide as the circles, which
+ * is what separates a metaball from a capsule.
+ */
 private fun drawBridge(
     path: Path,
     from: Offset,
@@ -363,35 +369,34 @@ private fun drawBridge(
     if (distance <= 0.001f || distance > maxDistance || distance <= abs(fromRadius - toRadius)) return
 
     val angle = atan2(dy, dx)
-    val spread = acos(((fromRadius - toRadius) / distance).coerceIn(-1f, 1f))
+    val waist = min(fromRadius, toRadius) * tokens.bridgeWaistRatio
+    val spreadFrom = acos((waist / fromRadius).coerceIn(-1f, 1f))
+    val spreadTo = acos((waist / toRadius).coerceIn(-1f, 1f))
 
-    val p1 = from + Offset(cos(angle + spread), sin(angle + spread)) * fromRadius
-    val p2 = from + Offset(cos(angle - spread), sin(angle - spread)) * fromRadius
-    val p3 = to + Offset(cos(angle + spread), sin(angle + spread)) * toRadius
-    val p4 = to + Offset(cos(angle - spread), sin(angle - spread)) * toRadius
+    val p1 = from + Offset(cos(angle + spreadFrom), sin(angle + spreadFrom)) * fromRadius
+    val p4 = from + Offset(cos(angle - spreadFrom), sin(angle - spreadFrom)) * fromRadius
+    val p2 = to + Offset(cos(angle + spreadTo), sin(angle + spreadTo)) * toRadius
+    val p3 = to + Offset(cos(angle - spreadTo), sin(angle - spreadTo)) * toRadius
 
-    val totalRadius = fromRadius + toRadius
-    val handle = min(tokens.bridgeV * tokens.bridgeHandleLenRate, (p1 - p3).getDistance() / totalRadius) *
-        min(1f, distance * 2f / totalRadius)
+    val mid = Offset((from.x + to.x) / 2f, (from.y + to.y) / 2f)
+    val normal = Offset(cos(angle + (Math.PI / 2).toFloat()), sin(angle + (Math.PI / 2).toFloat()))
+    val waistUp = mid + normal * waist
+    val waistDown = mid - normal * waist
+
+    val hug = tokens.bridgeHandleHug
 
     path.reset()
     path.moveTo(p1.x, p1.y)
     path.cubicTo(
-        p1.x + (p3.x - p1.x) * handle,
-        p1.y + (p3.y - p1.y) * handle,
-        p3.x + (p1.x - p3.x) * handle,
-        p3.y + (p1.y - p3.y) * handle,
-        p3.x,
-        p3.y,
+        p1.x + (waistUp.x - p1.x) * hug, p1.y + (waistUp.y - p1.y) * hug,
+        p2.x + (waistUp.x - p2.x) * hug, p2.y + (waistUp.y - p2.y) * hug,
+        p2.x, p2.y,
     )
-    path.lineTo(p4.x, p4.y)
+    path.lineTo(p3.x, p3.y)
     path.cubicTo(
-        p4.x + (p2.x - p4.x) * handle,
-        p4.y + (p2.y - p4.y) * handle,
-        p2.x + (p4.x - p2.x) * handle,
-        p2.y + (p4.y - p2.y) * handle,
-        p2.x,
-        p2.y,
+        p3.x + (waistDown.x - p3.x) * hug, p3.y + (waistDown.y - p3.y) * hug,
+        p4.x + (waistDown.x - p4.x) * hug, p4.y + (waistDown.y - p4.y) * hug,
+        p4.x, p4.y,
     )
     path.close()
 }
