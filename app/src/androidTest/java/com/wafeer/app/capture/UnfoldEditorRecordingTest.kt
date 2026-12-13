@@ -1,11 +1,8 @@
 package com.wafeer.app.capture
 
-import android.content.Context
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import com.wafeer.app.BuildConfig
 import com.wafeer.app.R
 import com.wafeer.app.data.repository.SettingsRepository
@@ -57,20 +54,45 @@ class UnfoldEditorRecordingTest {
         launch.close()
         assertTrue("could not start the launcher activity: $launched", !launched.contains("Error"))
 
-        val device = UiDevice.getInstance(instrumentation)
-        device.waitForIdle()
-
+        val automation = instrumentation.uiAutomation
         val anchorDescription = context.getString(R.string.receipt_scan_button)
-        val anchor = device.wait(Until.findObject(By.desc(anchorDescription)), 20_000)
+        val anchor = waitForNode(automation, anchorDescription, 25_000)
         assertTrue("the unfold anchor was not on screen", anchor != null)
 
-        // Three opens and closes at real speed. The recorder runs for longer than this, so there is
+        // Three opens and closes at real speed. The recorder runs longer than this, so there is
         // dead air at both ends to trim.
         repeat(3) {
-            anchor.click()
+            anchor!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             Thread.sleep(1_800)
-            anchor.click()
+            anchor.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             Thread.sleep(1_600)
         }
+    }
+
+    private fun waitForNode(
+        automation: android.app.UiAutomation,
+        description: String,
+        timeoutMs: Long,
+    ): AccessibilityNodeInfo? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val found = findByDescription(automation.rootInActiveWindow, description)
+            if (found != null) return found
+            Thread.sleep(500)
+        }
+        return null
+    }
+
+    private fun findByDescription(
+        node: AccessibilityNodeInfo?,
+        description: String,
+    ): AccessibilityNodeInfo? {
+        if (node == null) return null
+        if (node.contentDescription?.toString() == description) return node
+        for (index in 0 until node.childCount) {
+            val child = node.getChild(index) ?: continue
+            findByDescription(child, description)?.let { return it }
+        }
+        return null
     }
 }
