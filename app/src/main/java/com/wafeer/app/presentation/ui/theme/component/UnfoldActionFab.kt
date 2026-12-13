@@ -302,7 +302,12 @@ private fun UnfoldColumn(
                                 tokens = tokens,
                                 maxDistance = spacingPx * tokens.bridgeMaxDistanceFactor,
                             )
-                            drawPath(bridgePath, containerColor)
+                            // The neck is part of the travel: once the circle has arrived the
+                            // column reads as separate circles, which is what the reference shows.
+                            val neckAlpha = (1f - p).coerceIn(0f, 1f)
+                            if (neckAlpha > 0.02f) {
+                                drawPath(bridgePath, containerColor, alpha = neckAlpha)
+                            }
                             previous = centre
                             previousRadius = radius
                         }
@@ -333,58 +338,55 @@ private fun UnfoldColumn(
                     )
                 }
 
-                // Each action: its own circle, its own label capsule beside it.
+                // Each action: its own circle with its glyph on it, and its own label capsule
+                // beside it, both placed by the same geometry as the shapes.
                 actions.forEachIndexed { index, action ->
                     val p = progress[index]
                     val centre = circleCentres[index]
                     val alpha = ((p - tokens.iconThreshold) / (1f - tokens.iconThreshold)).coerceIn(0f, 1f)
                     if (alpha > 0f) {
-                        val circleHalf = subPx / 2f
-                        Row(
+                        Box(
                             modifier = Modifier
                                 .graphicsLayer {
-                                    translationX = if (rightToLeft) {
-                                        circleCentreX - circleHalf - containerWidthPx
-                                    } else {
-                                        circleCentreX - circleHalf
-                                    }
-                                    translationY = centre.y - circleHalf
+                                    translationX = centre.x - subPx / 2f
+                                    translationY = centre.y - subPx / 2f
                                 }
-                                .height(tokens.subSize)
+                                .size(tokens.subSize)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                 ) { onAction(action) },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(
-                                with(density) { labelGapPx.toDp() },
-                            ),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            if (rightToLeft) {
-                                LabelCapsule(action.label, labelContainerColor, labelContentColor, tokens, alpha)
-                                Box(Modifier.size(tokens.subSize), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = action.label,
-                                        tint = glyphTint,
-                                        modifier = Modifier
-                                            .size(tokens.glyphSize)
-                                            .graphicsLayer { this.alpha = alpha },
-                                    )
+                            Icon(
+                                imageVector = action.icon,
+                                contentDescription = action.label,
+                                tint = glyphTint,
+                                modifier = Modifier
+                                    .size(tokens.glyphSize)
+                                    .graphicsLayer { this.alpha = alpha },
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    val labelWidth = labelMaxPx
+                                    translationX = if (rightToLeft) {
+                                        centre.x - subPx / 2f - labelGapPx - labelWidth
+                                    } else {
+                                        centre.x + subPx / 2f + labelGapPx
+                                    }
+                                    translationY = centre.y - with(density) { tokens.labelHeight.toPx() } / 2f
                                 }
-                            } else {
-                                Box(Modifier.size(tokens.subSize), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = action.label,
-                                        tint = glyphTint,
-                                        modifier = Modifier
-                                            .size(tokens.glyphSize)
-                                            .graphicsLayer { this.alpha = alpha },
-                                    )
-                                }
-                                LabelCapsule(action.label, labelContainerColor, labelContentColor, tokens, alpha)
-                            }
+                                .width(labelMaxPx.toDp())
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                ) { onAction(action) },
+                            contentAlignment = if (rightToLeft) Alignment.CenterEnd else Alignment.CenterStart,
+                        ) {
+                            LabelCapsule(action.label, labelContainerColor, labelContentColor, tokens, alpha)
                         }
                     }
                 }
