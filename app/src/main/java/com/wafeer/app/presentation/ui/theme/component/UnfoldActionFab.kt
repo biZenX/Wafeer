@@ -283,10 +283,9 @@ private fun UnfoldColumn(
                     .size(with(density) { containerWidthPx.toDp() }, with(density) { containerHeightPx.toDp() }),
             ) {
                 Canvas(Modifier.matchParentSize()) {
-                    val anchorBlob = Offset(circleCentreX, mainPx / 2f)
-                    drawCircle(containerColor, radius = mainPx / 2f, center = anchorBlob)
-
-                    var previous = anchorBlob
+                    // The anchor draws its own circle in the toolbar, so the column starts with its
+                    // first action instead of repeating a blob under the pill.
+                    var previous = Offset(circleCentreX, mainPx / 2f)
                     var previousRadius = mainPx / 2f
                     actions.forEachIndexed { index, _ ->
                         val p = progress[index]
@@ -305,7 +304,7 @@ private fun UnfoldColumn(
                             )
                             // The neck is part of the travel: once the circle has arrived the
                             // column reads as separate circles, which is what the reference shows.
-                            val neckAlpha = (1f - p).coerceIn(0f, 1f)
+                            val neckAlpha = if (index == 0) 0f else (1f - p).coerceIn(0f, 1f)
                             if (neckAlpha > 0.02f) {
                                 drawPath(bridgePath, containerColor, alpha = neckAlpha)
                             }
