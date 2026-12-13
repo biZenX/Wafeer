@@ -38,6 +38,10 @@ jobs:
             adb shell settings put global animator_duration_scale 1
             adb shell settings put global transition_animation_scale 1
             adb shell settings put global window_animation_scale 1
+            # The launcher on the emulator throws an ANR dialog that steals the taps and hides the
+            # app, which is why the menu looked like it never opened.
+            adb shell settings put global hide_error_dialogs 1
+            adb shell settings put global anr_show_background 0
             mkdir -p shots
             ./gradlew --no-daemon :app:assembleFossDebug :app:assembleFossDebugAndroidTest
             adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
@@ -53,6 +57,7 @@ jobs:
             for i in $(seq 1 40); do if adb shell dumpsys window | grep -q "mCurrentFocus.*com.wafeer.app"; then break; fi; sleep 1; done
             sleep 5
             adb shell dumpsys window | grep mCurrentFocus > shots/focus.txt || true
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null || true
             adb exec-out screencap -p > shots/editor.png
             adb shell screenrecord --size 1080x2400 --bit-rate 12000000 --time-limit 40 /sdcard/unfold.mp4 &
             sleep 2
