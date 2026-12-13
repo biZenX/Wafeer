@@ -37,8 +37,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -244,9 +246,20 @@ private fun UnfoldColumn(
     val cutters = remember { Path() }
     val shape = remember { Path() }
 
+    // A popup's offset is measured from the alignment's own corner, and in a right-to-left layout
+    // that corner is the right edge, so the same number would put the column on the wrong side of
+    // the screen. Anchor it to whichever corner the layout starts from.
+    val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val popupAlignment = if (rightToLeft) Alignment.TopEnd else Alignment.TopStart
+    val popupOffsetX = if (rightToLeft) {
+        windowWidthPx - (columnLeft + circleWidthPx)
+    } else {
+        columnLeft
+    }
+
     Popup(
-        alignment = Alignment.TopStart,
-        offset = IntOffset(x = columnLeft, y = anchorBottom),
+        alignment = popupAlignment,
+        offset = IntOffset(x = popupOffsetX, y = anchorBottom),
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
         content = {
