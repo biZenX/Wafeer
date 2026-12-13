@@ -65,7 +65,7 @@ jobs:
             adb shell am start -n com.wafeer.app/.presentation.MainActivity
             sleep 8
             adb exec-out screencap -p > shots/home-ar-raw.png
-            adb shell input tap 800 1735 || true
+            adb shell input tap 287 1853 || true
             sleep 3
             adb exec-out screencap -p > shots/home-ar.png
             adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang en -e name home-en com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
@@ -73,7 +73,7 @@ jobs:
             adb shell am start -n com.wafeer.app/.presentation.MainActivity
             sleep 8
             adb exec-out screencap -p > shots/home-en-raw.png
-            adb shell input tap 800 1735 || true
+            adb shell input tap 287 1853 || true
             sleep 3
             adb exec-out screencap -p > shots/home-en.png
             ls -l shots
