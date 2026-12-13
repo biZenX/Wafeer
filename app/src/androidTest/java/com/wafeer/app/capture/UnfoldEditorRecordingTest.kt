@@ -63,21 +63,27 @@ class UnfoldEditorRecordingTest {
         }
     }
 
+    /**
+     * Waits until the app itself owns the active window. A window dump is not enough: it can name
+     * the app while the launcher still has focus, and a tap then lands on the launcher.
+     */
     private fun waitForAppWindow(
         automation: android.app.UiAutomation,
         packageName: String,
         timeoutMs: Long,
     ) {
         val deadline = System.currentTimeMillis() + timeoutMs
+        var relaunched = false
         while (System.currentTimeMillis() < deadline) {
-            val dump = automation.executeShellCommand("dumpsys window | grep mCurrentFocus")
-                .use { stream ->
-                    java.io.FileInputStream(stream.fileDescriptor).readBytes().decodeToString()
-                }
-            if (dump.contains(packageName)) {
+            val root = automation.rootInActiveWindow
+            if (root != null && root.packageName == packageName) {
                 // One more beat so the first frame is drawn and the toolbar is laid out.
-                Thread.sleep(3_000)
+                Thread.sleep(2_500)
                 return
+            }
+            if (!relaunched && System.currentTimeMillis() > deadline - timeoutMs + 12_000) {
+                automation.executeShellCommand("am start -n $packageName/.presentation.MainActivity").close()
+                relaunched = true
             }
             Thread.sleep(1_000)
         }
