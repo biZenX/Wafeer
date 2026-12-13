@@ -32,15 +32,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -235,6 +239,10 @@ private fun UnfoldColumn(
     val spacingPx = with(density) { tokens.spacing.toPx() }
     val slackPx = with(density) { tokens.containerSlack.toPx() }
     val labelMaxPx = with(density) { tokens.labelMaxWidth.toPx() }
+    val glyphPx = with(density) { tokens.glyphSize.toPx() }
+    // The glyphs are drawn in the same canvas as the circles, so a glyph can never end up
+    // somewhere other than the centre of its circle.
+    val glyphPainters = actions.map { rememberVectorPainter(it.icon) }
     val labelGapPx = with(density) { tokens.labelGap.toPx() }
     val containerWidthPx = mainPx + slackPx * 2 + labelMaxPx
     val containerHeightPx = mainPx + spacingPx * count
@@ -312,6 +320,22 @@ private fun UnfoldColumn(
                             previousRadius = radius
                         }
                     }
+
+                    actions.forEachIndexed { index, _ ->
+                        val alpha = glyphAlpha(progress[index], tokens.iconThreshold)
+                        if (alpha > 0f) {
+                            val centre = circleCentres[index]
+                            translate(centre.x - glyphPx / 2f, centre.y - glyphPx / 2f) {
+                                with(glyphPainters[index]) {
+                                    draw(
+                                        size = Size(glyphPx, glyphPx),
+                                        alpha = alpha,
+                                        colorFilter = ColorFilter.tint(glyphTint),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // Each action: its own circle with its glyph on it, and its own label capsule
@@ -333,16 +357,7 @@ private fun UnfoldColumn(
                                     indication = null,
                                 ) { onAction(action) },
                             contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = action.icon,
-                                contentDescription = action.label,
-                                tint = glyphTint,
-                                modifier = Modifier
-                                    .size(tokens.glyphSize)
-                                    .graphicsLayer { this.alpha = alpha },
-                            )
-                        }
+                        )
 
                         Box(
                             modifier = Modifier
@@ -447,3 +462,6 @@ private fun drawBridge(
     )
     path.close()
 }
+
+private fun glyphAlpha(progress: Float, threshold: Float): Float =
+    ((progress - threshold) / (1f - threshold)).coerceIn(0f, 1f)
