@@ -1,4 +1,4 @@
-# scratch previews for the v1.1.1 follow-ups, run 9 (alpha PNG notification mark)
+# scratch previews for the v1.1.1 follow-ups, run 10 (heatmap check)
 com.wafeer.app.presentation.ui.screenshot.ScratchStatusBarMarkTest
 com.wafeer.app.presentation.ui.screenshot.ScratchMarkTransparencyTest
 com.wafeer.app.presentation.ui.screenshot.ScratchTourStepsTest
@@ -12,3 +12,4 @@ com.wafeer.app.presentation.ui.screenshot.ScratchToolbarLargeEnTest
 com.wafeer.app.presentation.ui.screenshot.ScratchToolbarTabletEnTest
 com.wafeer.app.presentation.ui.screenshot.ScratchToolbarNoBudgetTest
 com.wafeer.app.presentation.ui.screenshot.EditorScreenshotTest
+com.wafeer.app.presentation.ui.screenshot.CalendarHeatmapScreenshotTest
