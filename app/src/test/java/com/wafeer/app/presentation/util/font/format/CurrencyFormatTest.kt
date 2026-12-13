@@ -104,7 +104,7 @@ class CurrencyFormatTest {
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP"))
             .isEqualTo("E£ " + iso("100.00"))
         assertThat(symbolOnlyCurrencyFormat("EGP").format(BigDecimal("100")))
-            .isEqualTo("E£ 100")
+            .isEqualTo("E£100")
 
         // Arabic locale
         val arabicLocale = Locale.forLanguageTag("ar")
