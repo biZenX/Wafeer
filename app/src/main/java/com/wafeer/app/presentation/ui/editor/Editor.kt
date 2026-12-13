@@ -410,10 +410,11 @@ fun Editor(
                                 ),
                                 mark = Icons.Rounded.Settings,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                anchorContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                glyphTint = MaterialTheme.colorScheme.onPrimary,
+                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                labelContentColor = MaterialTheme.colorScheme.onSurface,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }
@@ -712,10 +713,11 @@ fun Editor(
                                 ),
                                 mark = Icons.Rounded.Settings,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                glyphTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                labelContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                labelContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                anchorContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                glyphTint = MaterialTheme.colorScheme.onPrimary,
+                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                labelContentColor = MaterialTheme.colorScheme.onSurface,
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }

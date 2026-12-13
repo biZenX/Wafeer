@@ -128,6 +128,8 @@ fun UnfoldActionFab(
     tokens: UnfoldFabTokens = UnfoldFabTokens.Default,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    /** The anchor's own circle, when the toolbar wants it to differ from the menu's circles. */
+    anchorContainerColor: Color = Color.Unspecified,
     glyphTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     labelContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     labelContentColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -152,7 +154,10 @@ fun UnfoldActionFab(
         Box(
             modifier = modifier
                 .size(tokens.anchorSize)
-                .background(containerColor, RoundedCornerShape(50))
+                .background(
+                    if (anchorContainerColor == Color.Unspecified) containerColor else anchorContainerColor,
+                    RoundedCornerShape(50),
+                )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
