@@ -674,6 +674,26 @@ fun Editor(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
                     ) {
+                        if (showAnalyticsButton) {
+                            IconButton(
+                                onClick = {
+                                    onAnalyticsClickForTutorial()
+                                    view.weakHapticFeedback()
+                                    onOpenAnalytics()
+                                },
+                                modifier = Modifier
+                                    .size(topBarIconButtonSize)
+                                    .then(analyticsHintAnchorModifier)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BarChart,
+                                    contentDescription = stringResource(R.string.analytics_title),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(topBarIconSize),
+                                )
+                            }
+                        }
+
                         if (onOpenReceiptScanner != null) {
                             val scanReceipt = onOpenReceiptScanner
                             UnfoldActionFab(
@@ -730,28 +750,6 @@ fun Editor(
                                 contentDescription = stringResource(R.string.receipt_scan_button),
                             )
                         }
-
-
-                        if (showAnalyticsButton) {
-                            IconButton(
-                                onClick = {
-                                    onAnalyticsClickForTutorial()
-                                    view.weakHapticFeedback()
-                                    onOpenAnalytics()
-                                },
-                                modifier = Modifier
-                                    .size(topBarIconButtonSize)
-                                    .then(analyticsHintAnchorModifier)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.BarChart,
-                                    contentDescription = stringResource(R.string.analytics_title),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(topBarIconSize),
-                                )
-                            }
-                        }
-
                     }
                 }
             }
