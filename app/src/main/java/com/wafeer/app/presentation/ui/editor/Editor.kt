@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreditCard
@@ -373,7 +374,7 @@ fun Editor(
                                         },
                                     ),
                                     UnfoldFabAction(
-                                        icon = Icons.Rounded.Savings,
+                                        icon = Icons.Rounded.AutoAwesome,
                                         label = stringResource(R.string.smart_tools_title),
                                         onClick = {
                                             view.weakHapticFeedback()
@@ -386,6 +387,14 @@ fun Editor(
                                         onClick = {
                                             view.weakHapticFeedback()
                                             onOpenHistory()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Savings,
+                                        label = stringResource(R.string.pockets_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenAnalytics()
                                         },
                                     ),
                                 ),
@@ -654,7 +663,7 @@ fun Editor(
                                         },
                                     ),
                                     UnfoldFabAction(
-                                        icon = Icons.Rounded.Savings,
+                                        icon = Icons.Rounded.AutoAwesome,
                                         label = stringResource(R.string.smart_tools_title),
                                         onClick = {
                                             view.weakHapticFeedback()
@@ -667,6 +676,14 @@ fun Editor(
                                         onClick = {
                                             view.weakHapticFeedback()
                                             onOpenHistory()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Savings,
+                                        label = stringResource(R.string.pockets_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenAnalytics()
                                         },
                                     ),
                                 ),

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -98,13 +99,18 @@ private fun DemoScreen() {
                             onClick = {},
                         ),
                         UnfoldFabAction(
-                            icon = Icons.Rounded.Savings,
+                            icon = Icons.Rounded.AutoAwesome,
                             label = "smart tools",
                             onClick = {},
                         ),
                         UnfoldFabAction(
                             icon = Icons.Rounded.History,
                             label = "history",
+                            onClick = {},
+                        ),
+                        UnfoldFabAction(
+                            icon = Icons.Rounded.Savings,
+                            label = "pockets",
                             onClick = {},
                         ),
                     ),
