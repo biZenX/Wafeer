@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -224,8 +225,14 @@ private fun UnfoldColumn(
     }
 
     val density = LocalDensity.current
+    val windowWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
+    val edgeMarginPx = with(density) { 8.dp.roundToPx() }
     val count = actions.size
     val circleWidthPx = with(density) { tokens.diameter.roundToPx() }
+    // The column has to sit fully inside the window, wherever the anchor is, so a toolbar button
+    // near the right edge cannot push half of it off the screen.
+    val columnLeft = (anchorRight - circleWidthPx)
+        .coerceIn(edgeMarginPx, (windowWidthPx - circleWidthPx - edgeMarginPx).coerceAtLeast(edgeMarginPx))
     val diameterPx = with(density) { tokens.diameter.toPx() }
     val gapPx = with(density) { tokens.gap.toPx() }
     val columnHeight = tokens.diameter * count + tokens.gap * (count - 1)
@@ -239,7 +246,7 @@ private fun UnfoldColumn(
 
     Popup(
         alignment = Alignment.TopStart,
-        offset = IntOffset(x = anchorRight - circleWidthPx, y = anchorBottom),
+        offset = IntOffset(x = columnLeft, y = anchorBottom),
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
         content = {
