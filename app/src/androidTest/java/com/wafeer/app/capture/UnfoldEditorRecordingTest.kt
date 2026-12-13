@@ -47,6 +47,10 @@ class UnfoldEditorRecordingTest {
         // The anchor's place in the toolbar. A tap on the node's own bounds has not been reliable
         // here: the accessibility node is the glyph, not the button, so the coordinate that a
         // person's thumb would use is the honest one.
+        // The app takes a while to reach its first frame; tapping before that lands on the
+        // launcher, which is exactly what happened when this was first tried.
+        waitForAppWindow(automation, context.packageName, 45_000)
+
         val metrics = context.resources.displayMetrics
         val tapX = (metrics.widthPixels * 0.285f).toInt()
         val tapY = (metrics.heightPixels * 0.09f).toInt()
@@ -59,4 +63,23 @@ class UnfoldEditorRecordingTest {
         }
     }
 
+    private fun waitForAppWindow(
+        automation: android.app.UiAutomation,
+        packageName: String,
+        timeoutMs: Long,
+    ) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val dump = automation.executeShellCommand("dumpsys window | grep mCurrentFocus")
+                .use { stream ->
+                    java.io.FileInputStream(stream.fileDescriptor).readBytes().decodeToString()
+                }
+            if (dump.contains(packageName)) {
+                // One more beat so the first frame is drawn and the toolbar is laid out.
+                Thread.sleep(3_000)
+                return
+            }
+            Thread.sleep(1_000)
+        }
+    }
 }
