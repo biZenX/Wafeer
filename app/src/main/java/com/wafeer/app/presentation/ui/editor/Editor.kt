@@ -1360,6 +1360,7 @@ private fun IdleContent(
         } else 0
     }
 
+    val hasNoBudget = (uiState.budgetSettings?.totalBudget ?: BigDecimal.ZERO) <= BigDecimal.ZERO
     val isAlertExceeded = remainingToday < BigDecimal.ZERO || (availableToday > BigDecimal.ZERO && remainingToday <= BigDecimal.ZERO && spentToday > BigDecimal.ZERO)
     val isAlertWarning = !isAlertExceeded && availableToday > BigDecimal.ZERO && remainingToday > BigDecimal.ZERO && percentSpent >= alertThreshold && percentSpent > 0
 
@@ -1760,7 +1761,9 @@ private fun IdleContent(
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = stringResource(R.string.day_no_expenses),
+                        text = stringResource(
+                            if (hasNoBudget) R.string.budget_pill_no_budget_action else R.string.day_no_expenses
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
