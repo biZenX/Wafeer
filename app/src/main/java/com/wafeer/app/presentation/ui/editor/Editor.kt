@@ -397,6 +397,14 @@ fun Editor(
                                             onOpenAnalytics()
                                         },
                                     ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Settings,
+                                        label = stringResource(R.string.settings_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenSettings()
+                                        },
+                                    ),
                                 ),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -688,6 +696,14 @@ fun Editor(
                                         onClick = {
                                             view.weakHapticFeedback()
                                             onOpenAnalytics()
+                                        },
+                                    ),
+                                    UnfoldFabAction(
+                                        icon = Icons.Rounded.Settings,
+                                        label = stringResource(R.string.settings_title),
+                                        onClick = {
+                                            view.weakHapticFeedback()
+                                            onOpenSettings()
                                         },
                                     ),
                                 ),
