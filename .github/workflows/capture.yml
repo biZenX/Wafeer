@@ -1,0 +1,71 @@
+name: capture
+
+# Captures the home screen of the shipped build for the site. It checks out the v1.1.0 tree over the
+# working copy, so what is photographed is the release he is running, not the branch under test.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fix/**'
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Use the shipped v1.1.0 tree
+        run: |
+          git checkout v1.1.0 -- .
+          git status --short | head -5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v7
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android platform
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Capture on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -e
+            mkdir -p shots
+            ./gradlew --no-daemon :app:connectedFossDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.capture.HomeScreenCaptureTest -Pandroid.testInstrumentationRunnerArguments.lang=ar-EG -Pandroid.testInstrumentationRunnerArguments.name=home-ar
+            adb exec-out run-as com.wafeer.app cat files/home-ar.png > shots/home-ar.png
+            ./gradlew --no-daemon :app:connectedFossDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.capture.HomeScreenCaptureTest -Pandroid.testInstrumentationRunnerArguments.lang=en -Pandroid.testInstrumentationRunnerArguments.name=home-en
+            adb exec-out run-as com.wafeer.app cat files/home-en.png > shots/home-en.png
+            ls -l shots
+
+      - name: Upload captures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: home-captures
+          if-no-files-found: warn
+          path: |
+            shots/**
+            app/build/reports/androidTests/**
+            app/build/outputs/androidTest-results/**
