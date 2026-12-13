@@ -314,30 +314,6 @@ private fun UnfoldColumn(
                     }
                 }
 
-                // The mark, on the anchor blob, turning a quarter turn.
-                Box(
-                    modifier = Modifier
-                        .graphicsLayer {
-                            translationX = circleCentreX - mainPx / 2f
-                            translationY = 0f
-                        }
-                        .size(tokens.mainSize)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = mark,
-                        contentDescription = contentDescription,
-                        tint = glyphTint,
-                        modifier = Modifier
-                            .size(tokens.mainGlyphSize)
-                            .graphicsLayer { rotationZ = rotation },
-                    )
-                }
-
                 // Each action: its own circle with its glyph on it, and its own label capsule
                 // beside it, both placed by the same geometry as the shapes.
                 actions.forEachIndexed { index, action ->
