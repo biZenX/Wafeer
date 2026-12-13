@@ -1,5 +1,6 @@
 package com.wafeer.app.presentation.ui.theme.component
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -150,14 +151,7 @@ fun UnfoldActionFab(
                 imageVector = mark,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier
-                    .size(tokens.anchorGlyphSize)
-                    // The mark turns a quarter turn when the column is out; it never becomes a
-                    // cross.
-                    .graphicsLayer {
-                        val rotation = if (expanded) tokens.anchorRotationWhenOpen else 0f
-                        rotationZ = rotation
-                    },
+                modifier = Modifier.size(tokens.anchorGlyphSize),
             )
         }
 
@@ -205,6 +199,15 @@ private fun UnfoldColumn(
             label = "unfold$index",
         ).value
     }
+
+    val rotation by animateFloatAsState(
+        targetValue = if (open) tokens.anchorRotationWhenOpen else 0f,
+        animationSpec = spring(
+            dampingRatio = tokens.anchorSpringDamping,
+            stiffness = Spring.StiffnessLow,
+        ),
+        label = "unfoldAnchorRotation",
+    )
 
     val density = LocalDensity.current
     val mainPx = with(density) { tokens.mainSize.toPx() }
@@ -279,6 +282,29 @@ private fun UnfoldColumn(
                 }
 
                 // Glyphs, above the liquid and never melted by it.
+                Box(
+                    modifier = Modifier
+                        .graphicsLayer {
+                            translationX = containerWidthPx / 2f - mainPx / 2f
+                            translationY = 0f
+                        }
+                        .size(tokens.mainSize)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { onDismiss() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = mark,
+                        contentDescription = contentDescription,
+                        tint = glyphTint,
+                        modifier = Modifier
+                            .size(tokens.mainGlyphSize)
+                            .graphicsLayer { rotationZ = rotation },
+                    )
+                }
+
                 actions.forEachIndexed { index, action ->
                     val p = progress[index]
                     val centre = circleCentres[index]
