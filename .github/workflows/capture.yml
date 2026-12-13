@@ -56,9 +56,12 @@ jobs:
           script: |
             set -e
             mkdir -p shots
-            ./gradlew --no-daemon :app:connectedFossDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.capture.HomeScreenCaptureTest -Pandroid.testInstrumentationRunnerArguments.lang=ar-EG -Pandroid.testInstrumentationRunnerArguments.name=home-ar
+            ./gradlew --no-daemon :app:assembleFossDebug :app:assembleFossDebugAndroidTest
+            adb install -r "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)"
+            adb install -r "$(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)"
+            adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang ar-EG -e name home-ar com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
             adb exec-out run-as com.wafeer.app cat files/home-ar.png > shots/home-ar.png
-            ./gradlew --no-daemon :app:connectedFossDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wafeer.app.capture.HomeScreenCaptureTest -Pandroid.testInstrumentationRunnerArguments.lang=en -Pandroid.testInstrumentationRunnerArguments.name=home-en
+            adb shell am instrument -w -e class com.wafeer.app.capture.HomeScreenCaptureTest -e lang en -e name home-en com.wafeer.app.test/androidx.test.runner.AndroidJUnitRunner
             adb exec-out run-as com.wafeer.app cat files/home-en.png > shots/home-en.png
             ls -l shots
 
