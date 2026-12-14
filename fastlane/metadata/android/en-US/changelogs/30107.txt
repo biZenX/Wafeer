@@ -1,0 +1,5 @@
+- feat: Arabic-Indic digits in the amount and in the top bar
+- feat: every string in Egyptian Arabic when the app is set to Arabic (Egypt)
+- feat: the Egyptian pound reads E£ in English instead of a pound sign that was easy to mistake for sterling
+- feat: the decimal mark now comes from the phone's own language settings
+- fix: the savings row in Settings carries no icon, and the piggy stays on the pockets list
