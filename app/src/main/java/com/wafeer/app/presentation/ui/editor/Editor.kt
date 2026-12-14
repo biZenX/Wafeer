@@ -18,7 +18,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +41,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreditCard
@@ -51,9 +49,7 @@ import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Savings
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.LocalOffer
@@ -140,8 +136,6 @@ import com.wafeer.app.presentation.ui.theme.component.AutoResizeBasicTextField
 import com.wafeer.app.presentation.ui.theme.component.budget.formula.LocalBudgetFormulaHost
 import com.wafeer.app.presentation.ui.theme.component.budget.pill.BudgetPill
 import com.wafeer.app.presentation.ui.theme.component.budget.pill.BUDGET_PILL_FORMULA_KEY
-import com.wafeer.app.presentation.ui.theme.component.UnfoldActionFab
-import com.wafeer.app.presentation.ui.theme.component.UnfoldFabAction
 import com.wafeer.app.presentation.ui.theme.component.numpad.EditStage
 import com.wafeer.app.presentation.ui.theme.displayLargeCondensed
 import com.wafeer.app.presentation.ui.theme.titleSmallCondensed
@@ -232,7 +226,6 @@ fun Editor(
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    var unfoldOpen by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -362,60 +355,21 @@ fun Editor(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (onOpenReceiptScanner != null) {
-                            val scanReceipt = onOpenReceiptScanner
-                            UnfoldActionFab(
-                                expanded = unfoldOpen,
-                                onExpandedChange = { unfoldOpen = it },
-                                actions = listOf(
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.DocumentScanner,
-                                        label = stringResource(R.string.receipt_scan_button),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            scanReceipt()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.AutoAwesome,
-                                        label = stringResource(R.string.smart_tools_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenSmartTools()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.History,
-                                        label = stringResource(R.string.expenses_history),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenHistory()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.Savings,
-                                        label = stringResource(R.string.pockets_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenAnalytics()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.Settings,
-                                        label = stringResource(R.string.settings_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenSettings()
-                                        },
-                                    ),
-                                ),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                anchorContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                glyphTint = MaterialTheme.colorScheme.onPrimary,
-                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                labelContentColor = MaterialTheme.colorScheme.onSurface,
-                                contentDescription = stringResource(R.string.receipt_scan_button),
-                            )
+                            IconButton(
+                                onClick = {
+                                    onOpenReceiptScanner()
+                                    view.weakHapticFeedback()
+                                },
+                                modifier = Modifier.size(topBarIconButtonSize),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DocumentScanner,
+                                    contentDescription = stringResource(R.string.receipt_scan_button),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(topBarIconSize),
+                                )
+                            }
+                            Spacer(Modifier.width(topBarIconGap))
                         }
 
                         val walletDescription = stringResource(R.string.wallet_mode_tooltip)
@@ -664,59 +618,34 @@ fun Editor(
                         horizontalArrangement = Arrangement.spacedBy(topBarIconGap),
                     ) {
                         if (onOpenReceiptScanner != null) {
-                            val scanReceipt = onOpenReceiptScanner
-                            UnfoldActionFab(
-                                expanded = unfoldOpen,
-                                onExpandedChange = { unfoldOpen = it },
-                                actions = listOf(
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.DocumentScanner,
-                                        label = stringResource(R.string.receipt_scan_button),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            scanReceipt()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.AutoAwesome,
-                                        label = stringResource(R.string.smart_tools_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenSmartTools()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.History,
-                                        label = stringResource(R.string.expenses_history),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenHistory()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.Savings,
-                                        label = stringResource(R.string.pockets_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenAnalytics()
-                                        },
-                                    ),
-                                    UnfoldFabAction(
-                                        icon = Icons.Rounded.Settings,
-                                        label = stringResource(R.string.settings_title),
-                                        onClick = {
-                                            view.weakHapticFeedback()
-                                            onOpenSettings()
-                                        },
-                                    ),
-                                ),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                anchorContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                glyphTint = MaterialTheme.colorScheme.onPrimary,
-                                labelContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                labelContentColor = MaterialTheme.colorScheme.onSurface,
-                                contentDescription = stringResource(R.string.receipt_scan_button),
+                            IconButton(
+                                onClick = {
+                                    onOpenReceiptScanner()
+                                    view.weakHapticFeedback()
+                                },
+                                modifier = Modifier.size(topBarIconButtonSize),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DocumentScanner,
+                                    contentDescription = stringResource(R.string.receipt_scan_button),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(topBarIconSize),
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = {
+                                onOpenSmartTools()
+                                view.weakHapticFeedback()
+                            },
+                            modifier = Modifier.size(topBarIconButtonSize),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Savings,
+                                contentDescription = stringResource(R.string.smart_tools_title),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(topBarIconSize),
                             )
                         }
 
@@ -829,7 +758,6 @@ fun Editor(
                     onCreateCategory = onCreateCategory,
                     newCategoryTagEnabled = newCategoryTagEnabled,
                     onDismissTip = onDismissTip,
-                    hideEmptyState = unfoldOpen,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
@@ -1351,7 +1279,6 @@ private fun IdleContent(
     onCreateCategory: suspend (String) -> Boolean = { true },
     newCategoryTagEnabled: Boolean = false,
     onDismissTip: (Int) -> Unit = {},
-    hideEmptyState: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val cursorVisible = remember { mutableStateOf(true) }
@@ -1378,7 +1305,6 @@ private fun IdleContent(
         } else 0
     }
 
-    val hasNoBudget = (uiState.budgetSettings?.totalBudget ?: BigDecimal.ZERO) <= BigDecimal.ZERO
     val isAlertExceeded = remainingToday < BigDecimal.ZERO || (availableToday > BigDecimal.ZERO && remainingToday <= BigDecimal.ZERO && spentToday > BigDecimal.ZERO)
     val isAlertWarning = !isAlertExceeded && availableToday > BigDecimal.ZERO && remainingToday > BigDecimal.ZERO && percentSpent >= alertThreshold && percentSpent > 0
 
@@ -1762,30 +1688,6 @@ private fun IdleContent(
                             lineHeight = 18.sp,
                         )
                     }
-                }
-            } else if (uiState.transactions.isEmpty() && !hideEmptyState) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ReceiptLong,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-                        modifier = Modifier.size(44.dp),
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Text(
-                        text = stringResource(
-                            if (hasNoBudget) R.string.budget_pill_no_budget_action else R.string.day_no_expenses
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        textAlign = TextAlign.Center,
-                    )
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
