@@ -57,7 +57,9 @@ class SupportedCurrency(
 
     fun localizedSymbol(locale: Locale = Locale.getDefault()): String {
         if (code.equals("EGP", ignoreCase = true)) {
-            return if (locale.language == "ar") "ج.م" else "£"
+            // A bare pound sign reads as British pounds everywhere outside Egypt. In English the
+            // Egyptian pound keeps its E, and in Arabic it keeps its own mark.
+            return if (locale.language == "ar") "ج.م" else "E£"
         }
         return canonicalSymbol
     }

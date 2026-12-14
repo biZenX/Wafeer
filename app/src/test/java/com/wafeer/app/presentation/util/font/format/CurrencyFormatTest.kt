@@ -98,12 +98,13 @@ class CurrencyFormatTest {
     }
 
     @Test
-    fun `EGP formats with pound symbol in English locale and Arabic symbol in Arabic locale`() {
-        // English locale (US)
+    fun `EGP keeps its E in English and its own mark in Arabic`() {
+        // English locale (US). A bare pound sign reads as British pounds, so the Egyptian pound
+        // keeps the E that tells the two apart.
         assertThat(formatCurrencySymbolOnly(BigDecimal("100"), "EGP"))
-            .isEqualTo("£" + iso("100.00"))
+            .isEqualTo("E£ " + iso("100.00"))
         assertThat(symbolOnlyCurrencyFormat("EGP").format(BigDecimal("100")))
-            .isEqualTo("£100")
+            .isEqualTo("E£100")
 
         // Arabic locale
         val arabicLocale = Locale.forLanguageTag("ar")
