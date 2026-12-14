@@ -546,8 +546,6 @@ fun Settings(
                         position = PaddedListItemPosition.First,
                         modifier = Modifier.testTag("SettingsSavingsPreferencesItem"),
                         defaultContent = {
-                            SettingsLeadingIcon(icon = Icons.Rounded.Savings)
-                            Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.settings_savings_preferences_title),
