@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import logcat.logcat
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 class TransactionActionsController(
     private val handler: TransactionHandler,
@@ -50,6 +51,7 @@ class TransactionActionsController(
         note: String = "",
         budgetSettings: BudgetSettings?,
         resolveActivePeriodId: suspend () -> Long,
+        dateTime: LocalDateTime? = null,
     ): List<TransactionAction> {
         val result = handler.apply(
             input = input,
@@ -61,6 +63,7 @@ class TransactionActionsController(
             note = note,
             budgetSettings = budgetSettings,
             resolveActivePeriodId = resolveActivePeriodId,
+            dateTime = dateTime,
         )
         return when (result) {
             is ApplyTransactionResult.InvalidInput -> emptyList()
@@ -179,6 +182,7 @@ interface TransactionHandler {
         note: String = "",
         budgetSettings: BudgetSettings?,
         resolveActivePeriodId: suspend () -> Long,
+        dateTime: LocalDateTime? = null,
     ): ApplyTransactionResult
 
     suspend fun applyRecurrent(

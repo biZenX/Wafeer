@@ -1254,4 +1254,88 @@
     <string name="pockets_period_withdrawn">You took %1$s out of your pockets.</string>
     <string name="pockets_period_added_and_withdrawn">You set aside %1$s and took out %2$s.</string>
     <string name="category_limit_summary">Limit: %1$s (%2$s)</string>
+
+    <!-- Layout Editor & Entry Date/Time -->
+    <string name="settings_entry_date_time_title">Date and time on new entries</string>
+    <string name="settings_entry_date_time_subtitle">Show date and time buttons while typing, to log an expense on an earlier day or time</string>
+    <string name="pill_action_date_time">Date and time</string>
+    <string name="settings_pill_layout_title">Top bar actions</string>
+    <string name="settings_layout_edit_button">Edit layout and actions</string>
+    <string name="settings_layout_page_categories">Categories</string>
+    <string-array name="settings_layout_preview_categories">
+        <item>Groceries</item>
+        <item>Coffee</item>
+        <item>Transport</item>
+        <item>Rent</item>
+        <item>Gym</item>
+        <item>Gifts</item>
+    </string-array>
+    <string name="settings_pill_layout_preset_payments_grouped">Payments together</string>
+    <string name="settings_pill_layout_preset_separate">All separate</string>
+    <string name="settings_pill_layout_preset_payments_first">Payments first</string>
+    <string name="settings_pill_layout_preset_one_group">All in one group</string>
+    <string name="settings_pill_action_shown">Shown while you type an amount</string>
+    <string name="settings_pill_action_wallet">Wallet deposit</string>
+    <string name="settings_pill_action_credit">Credit card payment</string>
+    <string name="settings_pill_action_recurring">Recurring payment</string>
+
+    <!-- Spend Budget Card -->
+    <string name="spend_budget_card_available_label">Available</string>
+    <string name="spend_budget_card_toggle_action">Switch between spent and available</string>
+
+    <!-- Notification Rules -->
+    <string name="notification_auto_save_note">Automatically saved via notification</string>
+    <string name="notification_rules_title">Notification rules</string>
+    <string name="notification_rules_back">Back</string>
+    <string name="notification_rules_create">Create rule</string>
+    <string name="notification_rules_empty">No rules yet. Create one to save or remind spending from your notifications.</string>
+    <string name="notification_rules_save">Save rule</string>
+    <string name="notification_rules_cancel">Cancel</string>
+    <string name="notification_rules_done">Done</string>
+    <string name="notification_rules_delete">Delete rule</string>
+    <string name="notification_rules_edit">Edit rule</string>
+    <string name="notification_rules_refresh">Check current notifications</string>
+    <string name="notification_rules_refresh_disconnected">Turn on scanning to read current notifications</string>
+    <string name="notification_rules_refresh_none">No current notification matches a rule</string>
+    <string name="notification_rules_sentence_mark_as">mark this as</string>
+    <string name="notification_rules_kind_title">Mark as</string>
+    <string name="notification_rules_kind_expense">expense</string>
+    <string name="notification_rules_kind_income">income</string>
+    <string name="notification_rules_banner_expense">Expense</string>
+    <string name="notification_rules_banner_income">Income</string>
+    <string name="notification_rules_banner_placeholder">Your sample notification will appear here</string>
+    <string name="notification_rules_test_filter">Test the filter</string>
+    <string name="notification_rules_all_from">All notifications from %1$s</string>
+    <string name="notification_rules_categories">Notification categories</string>
+    <string name="notification_rules_expenses">Expenses</string>
+    <string name="notification_rules_incomes">Incomes</string>
+    <string name="notification_rules_section_empty">No rules of this type yet</string>
+    <string name="notification_rules_never_seen">No recent notifications</string>
+    <string name="notification_rules_summary_filter">"%1$s"</string>
+    <string name="notification_rules_summary_ending">with ending %1$s</string>
+    <string name="notification_rules_summary_remind">reminder to deduct it</string>
+    <string name="notification_rules_summary_auto">saving transaction automatically</string>
+    <string name="notification_rules_too_broad">This rule matches every notification from every app. Add an app, text or card ending to narrow it.</string>
+    <string name="notification_rules_sample_label">Paste a sample notification to test</string>
+    <string name="notification_rules_test_no_match">Does not match this rule</string>
+    <string name="notification_rules_test_match_no_amount_expense">Expense detected, but no amount was found</string>
+    <string name="notification_rules_test_match_no_amount_income">Income detected, but no amount was found</string>
+    <string name="notification_rules_test_match_expense">Expense detected. Would save %1$s</string>
+    <string name="notification_rules_test_match_income">Income, adding %1$s to the ongoing budget</string>
+    <string name="notification_rules_more">More options</string>
+    <string name="notification_rules_enabled">Enabled</string>
+    <string name="notification_rules_sentence_when">When I get a notification from</string>
+    <string name="notification_rules_sentence_that_contains">that contains</string>
+    <string name="notification_rules_sentence_then">then</string>
+    <string name="notification_rules_any_app">any app</string>
+    <string name="notification_rules_anything">anything</string>
+    <string name="notification_rules_contains_card">%1$s, card *%2$s</string>
+    <string name="notification_rules_pick_app_title">Choose app</string>
+    <string name="notification_rules_contains_label">Text contains</string>
+    <string name="notification_rules_contains_support">Words from the notification, e.g. TDC Oro</string>
+    <string name="notification_rules_card_label">Card ending</string>
+    <string name="notification_rules_card_support">Last 4 digits, e.g. 2561</string>
+    <string name="notification_rules_action_title">What should happen?</string>
+    <string name="notification_rules_action_remind">remind me to deduct it</string>
+    <string name="notification_rules_action_auto">save the transaction automatically</string>
 </resources>

@@ -1,0 +1,6 @@
+- feat: custom notification rules with auto-save, live filter testing, and active notification scanning
+- feat: new layout editor in Appearance to customize top bar actions and category controls
+- feat: date and time picker for new transactions while entering an amount
+- feat: tap-to-toggle between Spent and Available on the budget card
+- feat: open the recurring expense dialog immediately on tap and reset on dismiss
+- fix: cap editor input at two decimals while keeping typed trailing zeros

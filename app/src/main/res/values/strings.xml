@@ -1285,4 +1285,88 @@
     <string name="pockets_period_withdrawn">قمت بسحب %1$s من جيوبك الادخارية.</string>
     <string name="pockets_period_added_and_withdrawn">قمت بادخار %1$s وسحب %2$s من جيوبك الادخارية.</string>
     <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
+
+    <!-- Layout Editor & Entry Date/Time -->
+    <string name="settings_entry_date_time_title">التاريخ والوقت للمعاملات الجديدة</string>
+    <string name="settings_entry_date_time_subtitle">إظهار زري التاريخ والوقت أثناء الكتابة لتسجيل مصروف بيوم أو وقت سابق</string>
+    <string name="pill_action_date_time">التاريخ والوقت</string>
+    <string name="settings_pill_layout_title">أزرار الشريط العلوي</string>
+    <string name="settings_layout_edit_button">تعديل التخطيط والأزرار</string>
+    <string name="settings_layout_page_categories">التصنيفات</string>
+    <string-array name="settings_layout_preview_categories">
+        <item>مشتريات</item>
+        <item>قهوة</item>
+        <item>مواصلات</item>
+        <item>إيجار</item>
+        <item>جيم</item>
+        <item>هدايا</item>
+    </string-array>
+    <string name="settings_pill_layout_preset_payments_grouped">المدفوعات معاً</string>
+    <string name="settings_pill_layout_preset_separate">كل زر منفصل</string>
+    <string name="settings_pill_layout_preset_payments_first">المدفوعات أولاً</string>
+    <string name="settings_pill_layout_preset_one_group">الكل في مجموعة واحدة</string>
+    <string name="settings_pill_action_shown">يظهر أثناء كتابة المبلغ</string>
+    <string name="settings_pill_action_wallet">إيداع المحفظة</string>
+    <string name="settings_pill_action_credit">الدفع ببطاقة ائتمانية</string>
+    <string name="settings_pill_action_recurring">مصروف دوري</string>
+
+    <!-- Spend Budget Card -->
+    <string name="spend_budget_card_available_label">المتاح</string>
+    <string name="spend_budget_card_toggle_action">التبديل بين المصروف والمتاح</string>
+
+    <!-- Notification Rules -->
+    <string name="notification_auto_save_note">حُفظت تلقائياً من الإشعارات</string>
+    <string name="notification_rules_title">قواعد الإشعارات</string>
+    <string name="notification_rules_back">رجوع</string>
+    <string name="notification_rules_create">إنشاء قاعدة</string>
+    <string name="notification_rules_empty">لا توجد قواعد بعد. أنشئ قاعدة لحفظ المصاريف أو التذكير بها من إشعاراتك.</string>
+    <string name="notification_rules_save">حفظ القاعدة</string>
+    <string name="notification_rules_cancel">إلغاء</string>
+    <string name="notification_rules_done">تم</string>
+    <string name="notification_rules_delete">حذف القاعدة</string>
+    <string name="notification_rules_edit">تعديل القاعدة</string>
+    <string name="notification_rules_refresh">فحص الإشعارات الحالية</string>
+    <string name="notification_rules_refresh_disconnected">فعّل الفحص لقراءة الإشعارات الحالية</string>
+    <string name="notification_rules_refresh_none">لا يوجد إشعار حالي يطابق أي قاعدة</string>
+    <string name="notification_rules_sentence_mark_as">صنّفه كـ</string>
+    <string name="notification_rules_kind_title">التصنيف</string>
+    <string name="notification_rules_kind_expense">مصروف</string>
+    <string name="notification_rules_kind_income">دخل</string>
+    <string name="notification_rules_banner_expense">مصروف</string>
+    <string name="notification_rules_banner_income">دخل</string>
+    <string name="notification_rules_banner_placeholder">سيظهر نموذج الإشعار هنا</string>
+    <string name="notification_rules_test_filter">اختبار الفلتر</string>
+    <string name="notification_rules_all_from">كل الإشعارات من %1$s</string>
+    <string name="notification_rules_categories">فئات الإشعارات</string>
+    <string name="notification_rules_expenses">المصاريف</string>
+    <string name="notification_rules_incomes">المداخيل</string>
+    <string name="notification_rules_section_empty">لا توجد قواعد من هذا النوع بعد</string>
+    <string name="notification_rules_never_seen">لا توجد إشعارات حديثة</string>
+    <string name="notification_rules_summary_filter">"%1$s"</string>
+    <string name="notification_rules_summary_ending">بآخر أرقام %1$s</string>
+    <string name="notification_rules_summary_remind">تذكير بخصمها</string>
+    <string name="notification_rules_summary_auto">حفظ المعاملة تلقائياً</string>
+    <string name="notification_rules_too_broad">هذه القاعدة تطابق كل إشعار من كل تطبيق. أضف تطبيقاً أو نصاً أو آخر أرقام البطاقة لتخصيصها.</string>
+    <string name="notification_rules_sample_label">الصق نموذج إشعار للاختبار</string>
+    <string name="notification_rules_test_no_match">لا يطابق هذه القاعدة</string>
+    <string name="notification_rules_test_match_no_amount_expense">تم اكتشاف مصروف لكن لم يُعثر على مبلغ</string>
+    <string name="notification_rules_test_match_no_amount_income">تم اكتشاف دخل لكن لم يُعثر على مبلغ</string>
+    <string name="notification_rules_test_match_expense">تم اكتشاف مصروف. سيتم حفظ %1$s</string>
+    <string name="notification_rules_test_match_income">دخل، سيتم إضافة %1$s للميزانية الحالية</string>
+    <string name="notification_rules_more">خيارات إضافية</string>
+    <string name="notification_rules_enabled">مفعّل</string>
+    <string name="notification_rules_sentence_when">عندما يصلني إشعار من</string>
+    <string name="notification_rules_sentence_that_contains">ويحتوي على</string>
+    <string name="notification_rules_sentence_then">فإن</string>
+    <string name="notification_rules_any_app">أي تطبيق</string>
+    <string name="notification_rules_anything">أي نص</string>
+    <string name="notification_rules_contains_card">%1$s، بطاقة *%2$s</string>
+    <string name="notification_rules_pick_app_title">اختر تطبيقاً</string>
+    <string name="notification_rules_contains_label">النص يحتوي على</string>
+    <string name="notification_rules_contains_support">كلمات من الإشعار، مثل: عملية شراء</string>
+    <string name="notification_rules_card_label">آخر أرقام البطاقة</string>
+    <string name="notification_rules_card_support">آخر 4 أرقام، مثل: 2561</string>
+    <string name="notification_rules_action_title">ماذا يجب أن يحدث؟</string>
+    <string name="notification_rules_action_remind">ذكّرني بخصمه</string>
+    <string name="notification_rules_action_auto">احفظ المعاملة تلقائياً</string>
 </resources>

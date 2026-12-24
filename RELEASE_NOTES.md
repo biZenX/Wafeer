@@ -1,19 +1,19 @@
-# Wafeer v1.0.1 • وفير 1.0.1
+# Wafeer v1.2.0 • وفير 1.2.0
 
 ## ما الجديد:
-- جيوب ادخارية لحفظ الفائض وأهداف التوفير
-- مصاريف مخططة لمرة واحدة بخصم تدريجي من الميزانية اليومية
-- بحث فوري وتصفية المعاملات بالتاريخ والمبلغ والفئات
-- حدود إنفاق مخصصة لكل فئة مع تنبيهات بصرية
-- ترقية إلزامية وتوافق كامل لجميع الأجهزة القديمة
-- إصلاح انهيار التطبيق وتحسين فائق للأداء
+- قواعد إشعارات مخصصة مع دعم الحفظ التلقائي واختبار الفلاتر وفحص الإشعارات الحالية
+- محرر جديد لتخصيص تخطيط وأزرار الشريط العلوي والتصنيفات من إعدادات المظهر
+- اختيار التاريخ والوقت للمعاملات الجديدة مباشرة أثناء كتابة المبلغ
+- التبديل بين عرض «المصروف» و«المتاح» عند الضغط على بطاقة الميزانية
+- فتح نافذة المصروف الدوري مباشرة عند الضغط وإلغاء التفعيل تلقائياً عند إغلاقها
+- تقييد الإدخال لرقمين عشريين مع الحفاظ على الأصفار المدخلة
 
 ---
 
 ## What's New:
-- savings pockets for emergency funds and surplus budget rollover
-- planned one-off expenses with proportional daily budget deduction
-- instant transaction search with date range, amount, and category filters
-- custom spending limits and visual threshold alerts per category
-- seamless mandatory upgrade compatibility across all Android versions
-- fixed startup crash and optimized overall performance
+- custom notification rules with auto-save, live filter testing, and active notification scanning
+- new layout editor in Appearance to customize top bar actions and category controls
+- date and time picker for new transactions directly while entering an amount
+- tap-to-toggle between Spent and Available on the budget card
+- open the recurring expense dialog immediately on tap and reset toggle on dismiss
+- cap editor input at two decimals while keeping typed trailing zeros

@@ -104,7 +104,7 @@ private fun longAmountState(): BudgetUiState = BudgetUiState(
         totalSpentInPeriod = BigDecimal("20451.30"),
     ),
     transactions = emptyList(),
-    selectedDate = LocalDate.of(2026, 12, 13),
+    entryDateTime = LocalDate.of(2026, 12, 13).atTime(12, 30),
     currentPeriodStartedAtMillis = LocalDate.of(2026, 12, 1).toEpochDay(),
     currentPeriodId = 7L,
 )
@@ -113,7 +113,7 @@ private fun noBudgetState(): BudgetUiState = BudgetUiState(
     budgetSettings = null,
     budgetState = null,
     transactions = emptyList(),
-    selectedDate = LocalDate.of(2026, 12, 13),
+    entryDateTime = LocalDate.of(2026, 12, 13).atTime(12, 30),
     currentPeriodStartedAtMillis = LocalDate.of(2026, 12, 1).toEpochDay(),
     currentPeriodId = 7L,
 )

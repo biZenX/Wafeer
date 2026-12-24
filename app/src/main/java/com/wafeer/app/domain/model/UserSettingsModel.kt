@@ -35,6 +35,8 @@ data class UserSettings(
     val showPastTransactions: Boolean = false,
     val isRoundedFontEnabled: Boolean = true,
     val isAmoledEnabled: Boolean = false,
+    val entryDateTimePickerEnabled: Boolean = false,
+    val pillLayout: PillLayout = PillLayout.DEFAULT,
     val periodMappingMode: PeriodMappingMode = PeriodMappingMode.ACTIVE_BUDGET,
     val recurrentPaymentsViewMode: RecurrentPaymentsViewMode = RecurrentPaymentsViewMode.VERTICAL_LIST,
     val budgetSplitViewPeriod: BudgetPeriod? = null,

@@ -8,14 +8,14 @@ import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.presentation.ui.editor.AnimState
 import com.wafeer.app.presentation.ui.editor.EditMode
 import java.math.BigDecimal
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class BudgetUiState(
     val isLoading: Boolean = false,
     val budgetSettings: BudgetSettings? = null,
     val budgetState: BudgetState? = null,
     val transactions: List<Transaction> = emptyList(),
-    val selectedDate: LocalDate = LocalDate.now(),
+    val entryDateTime: LocalDateTime? = null,
     val error: String? = null,
     val numpadInput: String = "",
     val isNumpadValid: Boolean = false,

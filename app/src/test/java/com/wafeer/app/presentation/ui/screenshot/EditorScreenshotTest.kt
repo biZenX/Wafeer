@@ -185,7 +185,7 @@ class EditorScreenshotTest {
 			totalSpentInPeriod = BigDecimal("522.45"),
 		),
 		transactions = emptyList(),
-		selectedDate = LocalDate.of(2026, 1, 15),
+		entryDateTime = LocalDate.of(2026, 1, 15).atTime(12, 30),
 		currentPeriodStartedAtMillis = LocalDate.of(2026, 1, 1).toEpochDay(),
 		currentPeriodId = 7L,
 	)

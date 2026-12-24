@@ -119,7 +119,8 @@ fun CategoryToolbar(
     limits: CategoryLimitsUi? = null,
     splitInput: String = "",
     currencyCode: String = "USD",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startCategoryEdit: Boolean = false,
 ) {
     val localDensity = LocalDensity.current
 
@@ -266,6 +267,7 @@ fun CategoryToolbar(
                     },
                     onDeleteTag = onDeleteTag,
                     directCategoryPopupEnabled = directCategoryPopupEnabled,
+                    startInEditMode = startCategoryEdit,
                     categoryGridModeEnabled = categoryGridModeEnabled,
                     isCategoryGridVisible = isCategoryGridVisible,
                     isCalculation = isCalculation,

@@ -6,6 +6,7 @@ import com.wafeer.app.domain.model.ContrastMode
 import com.wafeer.app.domain.model.FirstLaunchTutorialStage
 import com.wafeer.app.domain.model.LeftoverChoice
 import com.wafeer.app.domain.model.PeriodMappingMode
+import com.wafeer.app.domain.model.PillLayout
 import com.wafeer.app.domain.model.RemainingBudgetStrategy
 import com.wafeer.app.domain.model.SavingsPreferences
 import com.wafeer.app.domain.model.ThemeMode
@@ -63,6 +64,10 @@ interface SettingsRepository {
     suspend fun setRoundedFontEnabled(enabled: Boolean)
 
     suspend fun setAmoledEnabled(enabled: Boolean)
+
+    suspend fun setEntryDateTimePickerEnabled(enabled: Boolean)
+
+    suspend fun setPillLayout(layout: PillLayout)
 
     suspend fun setCreditQuickToggleEnabled(enabled: Boolean)
 

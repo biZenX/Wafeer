@@ -13,6 +13,7 @@ import com.wafeer.app.domain.model.ContrastMode
 import com.wafeer.app.domain.model.FirstLaunchTutorialStage
 import com.wafeer.app.domain.model.LeftoverChoice
 import com.wafeer.app.domain.model.PeriodMappingMode
+import com.wafeer.app.domain.model.PillLayout
 import com.wafeer.app.domain.model.RemainingBudgetStrategy
 import com.wafeer.app.domain.model.SavingsPreferences
 import com.wafeer.app.domain.model.SavingsSplitPreset
@@ -47,6 +48,8 @@ const val CREDIT_QUICK_TOGGLE_FEATURE_KEY_NAME = "credit_quick_toggle_feature_en
 const val SHOW_PAST_TRANSACTIONS_KEY_NAME = "show_past_transactions"
 const val ROUNDED_FONT_KEY_NAME = "rounded_font_enabled"
 const val AMOLED_KEY_NAME = "amoled_enabled"
+const val ENTRY_DATE_TIME_PICKER_KEY_NAME = "entry_date_time_picker_enabled"
+const val PILL_LAYOUT_KEY_NAME = "pill_layout"
 const val CATEGORY_PICKER_DIRECT_POPUP_KEY_NAME = "category_picker_direct_popup_enabled"
 const val CATEGORY_GRID_MODE_KEY_NAME = "category_grid_mode_enabled"
 const val EXTRA_NOTE_ENABLED_KEY_NAME = "extra_note_enabled"
@@ -117,6 +120,9 @@ private val ROUNDED_FONT =
     booleanPreferencesKey(ROUNDED_FONT_KEY_NAME)
 private val AMOLED =
     booleanPreferencesKey(AMOLED_KEY_NAME)
+private val ENTRY_DATE_TIME_PICKER =
+    booleanPreferencesKey(ENTRY_DATE_TIME_PICKER_KEY_NAME)
+private val PILL_LAYOUT = stringPreferencesKey(PILL_LAYOUT_KEY_NAME)
 private val CATEGORY_PICKER_DIRECT_POPUP_ENABLED =
     booleanPreferencesKey(CATEGORY_PICKER_DIRECT_POPUP_KEY_NAME)
 private val CATEGORY_GRID_MODE_ENABLED =
@@ -202,6 +208,8 @@ class SettingsRepositoryImpl @Inject constructor(
                 dynamicColorEnabled = preferences[DYNAMIC_COLOR] ?: false,
                 isRoundedFontEnabled = preferences[ROUNDED_FONT] ?: true,
                 isAmoledEnabled = preferences[AMOLED] ?: false,
+                entryDateTimePickerEnabled = preferences[ENTRY_DATE_TIME_PICKER] ?: false,
+                pillLayout = preferences[PILL_LAYOUT]?.let(PillLayout::decode) ?: PillLayout.DEFAULT,
                 showPastTransactions = preferences[SHOW_PAST_TRANSACTIONS] ?: true,
                 isCreditQuickToggleEnabled = preferences[CREDIT_QUICK_TOGGLE_FEATURE_ENABLED] ?: false,
                 categoryPickerDirectPopupEnabled = preferences[CATEGORY_PICKER_DIRECT_POPUP_ENABLED] ?: false,
@@ -405,6 +413,18 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setAmoledEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[AMOLED] = enabled
+        }
+    }
+
+    override suspend fun setEntryDateTimePickerEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[ENTRY_DATE_TIME_PICKER] = enabled
+        }
+    }
+
+    override suspend fun setPillLayout(layout: PillLayout) {
+        dataStore.edit { preferences ->
+            preferences[PILL_LAYOUT] = layout.encode()
         }
     }
 

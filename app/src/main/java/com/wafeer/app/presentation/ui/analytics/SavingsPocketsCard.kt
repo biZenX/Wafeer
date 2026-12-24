@@ -36,7 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,11 +57,13 @@ import com.wafeer.app.R
 import com.wafeer.app.domain.calculator.SavingsPocketStatus
 import com.wafeer.app.domain.model.SavingsPocket
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
+import com.wafeer.app.presentation.ui.theme.component.input.SolidContainerTextInput
 import com.wafeer.app.presentation.ui.theme.labelMediumCondensed
 import com.wafeer.app.presentation.util.combineColors
 import com.wafeer.app.presentation.util.Utils.confirmFeedback
 import com.wafeer.app.presentation.util.font.format.formatCurrencySymbolOnly
 import com.wafeer.app.presentation.util.font.format.localizedFormatter
+import com.wafeer.app.presentation.util.haptic.HapticUtil
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -170,12 +171,18 @@ fun SavingsPocketsCard(
                     stringResource(
                         R.string.pockets_delete_title,
                         pocketDisplayName(current.status.pocket)
-                    )
+                    ),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
             },
             text = { Text(stringResource(R.string.pockets_delete_desc)) },
             dismissButton = {
-                TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { dialog = null }) {
+                    Text(
+                        stringResource(R.string.cancel),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                    )
+                }
             },
             confirmButton = {
                 Button(
@@ -187,7 +194,12 @@ fun SavingsPocketsCard(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
-                ) { Text(stringResource(R.string.delete)) }
+                ) {
+                    Text(
+                        stringResource(R.string.delete),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                    )
+                }
             },
         )
     }
@@ -327,6 +339,7 @@ private fun PocketRow(
     onWithdraw: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val view = LocalView.current
     val target = status.pocket.target?.takeIf { it.signum() > 0 }
     val isEmpty = status.balance.signum() <= 0
     val progress = target?.let { status.balance.divide(it, 4, RoundingMode.HALF_UP).toFloat().coerceIn(0f, 1f) }
@@ -386,7 +399,10 @@ private fun PocketRow(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (isEmpty && !status.pocket.isGoalPocket) {
                         OutlinedButton(
-                            onClick = onDelete,
+                            onClick = {
+                                onDelete()
+                                HapticUtil.performHeavyHaptic(view)
+                            },
                             shapes = ButtonDefaults.shapes(),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
@@ -402,7 +418,10 @@ private fun PocketRow(
                         }
                     } else {
                         OutlinedButton(
-                            onClick = onWithdraw,
+                            onClick = {
+                                onWithdraw()
+                                HapticUtil.performMediumHaptic(view)
+                            },
                             enabled = !isEmpty,
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.weight(1f),
@@ -411,7 +430,10 @@ private fun PocketRow(
                         }
                     }
                     FilledTonalButton(
-                        onClick = onDeposit,
+                        onClick = {
+                            onDeposit()
+                            HapticUtil.performMediumHaptic(view)
+                        },
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f),
                     ) {
@@ -450,32 +472,37 @@ private fun PocketAmountDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, style = MaterialTheme.typography.titleMediumEmphasized) },
         text = {
-            OutlinedTextField(
+            SolidContainerTextInput(
                 value = amountText,
                 onValueChange = { if (isAmountInput(it)) amountText = it },
-                label = { Text(stringResource(R.string.pockets_amount_label)) },
-                supportingText = max?.let {
-                    {
-                        Text(
-                            stringResource(
-                                R.string.pockets_take_out_max,
-                                formatCurrencySymbolOnly(it, currencyCode)
-                            )
-                        )
-                    }
-                },
+                label = stringResource(R.string.pockets_amount_label),
                 singleLine = true,
+                isFirst = true,
+                isLast = true,
+                supportingText = max?.let {
+                    stringResource(
+                        R.string.pockets_take_out_max,
+                        formatCurrencySymbolOnly(it, currencyCode)
+                    )
+                },
                 isError = amountText.isNotBlank() && !valid,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(R.string.cancel),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+            }
         },
         confirmButton = {
             Button(onClick = { amount?.let(onConfirm) }, enabled = valid) {
-                Text(stringResource(R.string.save))
+                Text(
+                    stringResource(R.string.save),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
             }
         },
     )
@@ -500,31 +527,41 @@ private fun NewPocketDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SolidContainerTextInput(
                     value = name,
                     onValueChange = { if (it.length <= 40) name = it },
-                    label = { Text(stringResource(R.string.pockets_name_label)) },
+                    label = stringResource(R.string.pockets_name_label),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    isFirst = true,
+                    isLast = false,
                 )
-                OutlinedTextField(
+                SolidContainerTextInput(
                     value = targetText,
                     onValueChange = { if (isAmountInput(it)) targetText = it },
-                    label = { Text(stringResource(R.string.pockets_target_label)) },
+                    label = stringResource(R.string.pockets_target_label),
                     singleLine = true,
+                    isFirst = false,
+                    isLast = true,
                     isError = targetText.isNotBlank() && target == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(R.string.cancel),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+            }
         },
         confirmButton = {
             Button(onClick = { onSave(name, target) }, enabled = valid) {
-                Text(stringResource(R.string.save))
+                Text(
+                    stringResource(R.string.save),
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
             }
         },
     )

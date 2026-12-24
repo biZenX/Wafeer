@@ -2,6 +2,7 @@
 
 package com.wafeer.app.presentation.ui.settings.appearance
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -34,9 +35,11 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
@@ -55,6 +58,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +72,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +84,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
 import com.wafeer.app.R
 import com.wafeer.app.domain.model.AppColorScheme
+import com.wafeer.app.domain.model.PillAction
 import com.wafeer.app.presentation.ui.settings.SettingsUiState
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
 import com.wafeer.app.presentation.ui.theme.component.FlexibleListGroup
@@ -88,7 +94,9 @@ import com.wafeer.app.presentation.ui.theme.component.PaddedListItemPosition
 import com.wafeer.app.presentation.ui.theme.component.SelectablePaddedItem
 import com.wafeer.app.presentation.ui.theme.component.SettingsLeadingIcon
 import com.wafeer.app.presentation.ui.theme.component.SettingsToggleItem
+import com.wafeer.app.presentation.ui.theme.component.toShape
 import com.wafeer.app.presentation.ui.theme.schemes.getSwatchColors
+import com.wafeer.app.presentation.util.haptic.HapticUtil
 
 @Composable
 fun AppearanceOptionsScreen(
@@ -101,8 +109,20 @@ fun AppearanceOptionsScreen(
     onMaterialYouToggle: () -> Unit,
     onRoundedFontToggle: () -> Unit,
     onAmoledToggle: () -> Unit,
+    onEntryDateTimePickerToggle: () -> Unit = {},
+    onCreditQuickToggle: () -> Unit = {},
+    onPillPresetSelected: (Int) -> Unit = {},
+    onPillActionToggle: (PillAction) -> Unit = {},
+    onExtraNoteToggle: () -> Unit = {},
+    onNewCategoryTagToggle: () -> Unit = {},
+    onCategoryPickerDirectPopupToggle: () -> Unit = {},
+    onCategoryGridModeToggle: () -> Unit = {},
     onBack: () -> Unit
 ) {
+    var editingLayout by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = editingLayout) { editingLayout = false }
+    val view = LocalView.current
+
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         rememberTopAppBarState()
     )
@@ -115,7 +135,15 @@ fun AppearanceOptionsScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { AppearanceTopBar(onBack, scrollBehavior) }
+        topBar = {
+            AppearanceTopBar(
+                title = stringResource(
+                    if (editingLayout) R.string.settings_layout_edit_button else R.string.settings_section_appearance
+                ),
+                onBack = { if (editingLayout) editingLayout = false else onBack() },
+                scrollBehavior = scrollBehavior,
+            )
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -123,6 +151,25 @@ fun AppearanceOptionsScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (editingLayout) {
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LayoutEditor(
+                        state = state,
+                        onPillPresetSelected = onPillPresetSelected,
+                        onPillActionToggle = onPillActionToggle,
+                        onEntryDateTimePickerToggle = onEntryDateTimePickerToggle,
+                        onCreditQuickToggle = onCreditQuickToggle,
+                        onExtraNoteToggle = onExtraNoteToggle,
+                        onNewCategoryTagToggle = onNewCategoryTagToggle,
+                        onCategoryPickerDirectPopupToggle = onCategoryPickerDirectPopupToggle,
+                        onCategoryGridModeToggle = onCategoryGridModeToggle,
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+                return@LazyColumn
+            }
+
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 AppearanceMockupPager(state)
@@ -162,7 +209,13 @@ fun AppearanceOptionsScreen(
             }
 
             item {
-                PaddedListGroup {
+                PaddedListGroup(
+                    paddingValues = PaddingValues(
+                        start = 16.dp,
+                        top = 16.dp,
+                        end = 16.dp,
+                    )
+                ) {
                     SettingsToggleItem(
                         icon = Icons.Default.Palette,
                         title = stringResource(R.string.settings_material_you_title),
@@ -179,9 +232,27 @@ fun AppearanceOptionsScreen(
                         description = stringResource(R.string.settings_amoled_subtitle),
                         checked = state.isAmoledEnabled,
                         onToggle = onAmoledToggle,
-                        position = PaddedListItemPosition.Last,
+                        position = PaddedListItemPosition.Middle,
                         modifier = Modifier.testTag("AppearanceAmoledItem"),
                         expandDescription = false,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = {
+                        editingLayout = true
+                        HapticUtil.performLightHaptic(view)
+                    },
+                    shape = PaddedListItemPosition.Last.toShape(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, top = 3.dp, end = 16.dp, bottom = 16.dp)
+                        .testTag("AppearanceEditLayoutButton"),
+                ) {
+                    Icon(Icons.Rounded.DashboardCustomize, contentDescription = null)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        stringResource(R.string.settings_layout_edit_button),
+                        style = MaterialTheme.typography.labelLargeEmphasized,
                     )
                 }
             }
@@ -219,13 +290,14 @@ fun AppearanceOptionsScreen(
 
 @Composable
 private fun AppearanceTopBar(
+    title: String,
     onBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     MediumTopAppBar(
         title = {
             Text(
-                text = stringResource(R.string.settings_section_appearance),
+                text = title,
                 style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },

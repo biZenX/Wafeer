@@ -152,6 +152,8 @@ fun MainScreenContent(
     val categoryGridModeEnabled = mainScreenState.categoryGridModeEnabled
     val extraNoteEnabled = mainScreenState.extraNoteEnabled
     val newCategoryTagEnabled = mainScreenState.newCategoryTagEnabled
+    val entryDateTimePickerEnabled = mainScreenState.entryDateTimePickerEnabled
+    val pillLayout = mainScreenState.pillLayout
     val showBudgetPeriodSheet = mainScreenState.showBudgetPeriodSheet
     val forceBudgetPeriodSheetSetup = mainScreenState.forceBudgetPeriodSheetSetup
     val selectedViewPeriod = mainScreenState.selectedViewPeriod
@@ -324,6 +326,8 @@ fun MainScreenContent(
                         categoryGridModeEnabled,
                         extraNoteEnabled,
                         newCategoryTagEnabled,
+                        entryDateTimePickerEnabled,
+                        pillLayout,
                     ) {
                         MainScreenFeatureFlags(
                             showCreditQuickToggleFeature = showCreditQuickToggleFeature,
@@ -331,6 +335,8 @@ fun MainScreenContent(
                             categoryGridModeEnabled = categoryGridModeEnabled,
                             extraNoteEnabled = extraNoteEnabled,
                             newCategoryTagEnabled = newCategoryTagEnabled,
+                            entryDateTimePickerEnabled = entryDateTimePickerEnabled,
+                            pillLayout = pillLayout,
                         )
                     }
 
@@ -395,6 +401,8 @@ fun MainScreenContent(
                         categoryGridModeEnabled,
                         extraNoteEnabled,
                         newCategoryTagEnabled,
+                        entryDateTimePickerEnabled,
+                        pillLayout,
                     ) {
                         MainScreenFeatureFlags(
                             showCreditQuickToggleFeature = showCreditQuickToggleFeature,
@@ -402,6 +410,8 @@ fun MainScreenContent(
                             categoryGridModeEnabled = categoryGridModeEnabled,
                             extraNoteEnabled = extraNoteEnabled,
                             newCategoryTagEnabled = newCategoryTagEnabled,
+                            entryDateTimePickerEnabled = entryDateTimePickerEnabled,
+                            pillLayout = pillLayout,
                         )
                     }
 
@@ -1617,7 +1627,15 @@ private fun MainScreenEditorSection(
                 ),
             )
         },
+        onEntryDateTimeSelected = if (!featureFlags.entryDateTimePickerEnabled) null else { dateTime ->
+            actions.onProcessIntent(
+                MainScreenUiIntent.ProcessBudgetEditorIntent(
+                    BudgetEditorIntent.EntryDateTimeSelected(dateTime),
+                ),
+            )
+        },
         showCreditQuickToggleFeature = featureFlags.showCreditQuickToggleFeature,
+        pillLayout = featureFlags.pillLayout,
         extraNoteEnabled = featureFlags.extraNoteEnabled,
         newCategoryTagEnabled = featureFlags.newCategoryTagEnabled,
         directCategoryPopupEnabled = featureFlags.directCategoryPopupEnabled,

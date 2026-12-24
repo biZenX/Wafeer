@@ -40,7 +40,11 @@ class NumpadController(
     }
 
     private fun appendDigit(digit: String): NumpadChange {
-        val updated = _input.value + digit
+        val current = _input.value
+        if (currentSegmentIsFullOfDecimals(current)) {
+            return NumpadChange.InputChanged(current)
+        }
+        val updated = current + digit
         _input.value = updated
         return NumpadChange.InputChanged(updated)
     }
@@ -143,6 +147,13 @@ class NumpadController(
         _input.value = newInput
         return NumpadChange.InputChanged(newInput)
     }
+}
+
+private const val MAX_FRACTION_DIGITS = 2
+
+private fun currentSegmentIsFullOfDecimals(input: String): Boolean {
+    val segment = input.substring(input.indexOfLast { it in "+-×÷(" } + 1)
+    return segment.contains('.') && segment.substringAfter('.').length >= MAX_FRACTION_DIGITS
 }
 
 sealed interface NumpadIntent {

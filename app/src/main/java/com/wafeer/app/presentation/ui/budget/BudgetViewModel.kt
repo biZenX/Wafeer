@@ -75,6 +75,7 @@ import logcat.asLog
 import logcat.logcat
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
@@ -185,7 +186,7 @@ class BudgetViewModel @Inject constructor(
             budgetSettings = settingsWithRollover,
             budgetState = budgetState,
             transactions = transactions,
-            selectedDate = editorState.selectedDate,
+            entryDateTime = editorState.entryDateTime,
             error = null,
             numpadInput = numpadInput,
             isNumpadValid = validateNumpadInput(numpadInput),
@@ -256,6 +257,14 @@ class BudgetViewModel @Inject constructor(
     )
 
     init {
+        viewModelScope.launch {
+            numpadController.input.map { it.isNotEmpty() }.distinctUntilChanged().collect { typing ->
+                editorStateController.process(
+                    EditorIntent.EntryDateTimeSelected(if (typing) LocalDateTime.now() else null),
+                    hasCreditCardCutoffDay = false,
+                )
+            }
+        }
         viewModelScope.launch {
             uiState
                 .distinctUntilChanged { old, new ->
@@ -534,10 +543,13 @@ class BudgetViewModel @Inject constructor(
                 hasCreditCardCutoffDay = uiState.value.budgetSettings?.creditCardCutoffDay != null,
             )
 
-            is BudgetEditorIntent.SetRecurrentEnabled -> editorStateController.process(
-                EditorIntent.SetRecurrentEnabled(intent.enabled),
-                hasCreditCardCutoffDay = uiState.value.budgetSettings?.creditCardCutoffDay != null,
-            )
+            is BudgetEditorIntent.SetRecurrentEnabled -> {
+                editorStateController.process(
+                    EditorIntent.SetRecurrentEnabled(intent.enabled),
+                    hasCreditCardCutoffDay = uiState.value.budgetSettings?.creditCardCutoffDay != null,
+                )
+                if (intent.enabled) handleApply(forceRecurrent = true)
+            }
 
             is BudgetEditorIntent.SetCreditEnabled -> editorStateController.process(
                 EditorIntent.SetCreditEnabled(intent.enabled),
@@ -554,8 +566,8 @@ class BudgetViewModel @Inject constructor(
                 hasCreditCardCutoffDay = uiState.value.budgetSettings?.creditCardCutoffDay != null,
             )
 
-            is BudgetEditorIntent.DateSelected -> editorStateController.process(
-                EditorIntent.DateSelected(intent.date),
+            is BudgetEditorIntent.EntryDateTimeSelected -> editorStateController.process(
+                EditorIntent.EntryDateTimeSelected(intent.dateTime),
                 hasCreditCardCutoffDay = uiState.value.budgetSettings?.creditCardCutoffDay != null,
             )
 
@@ -673,18 +685,20 @@ class BudgetViewModel @Inject constructor(
         }
     }
 
-    private fun handleApply() {
+    private fun handleApply(forceRecurrent: Boolean = false) {
         viewModelScope.launch {
+            val userSettings = settingsRepository.observeSettings().first()
             val actions = transactionActionsController.apply(
                 input = numpadController.input.value,
                 isCalculation = numpadController.isCalculation.value,
-                isRecurrentEnabled = uiState.value.isRecurrentEnabled,
+                isRecurrentEnabled = forceRecurrent || uiState.value.isRecurrentEnabled,
                 isCreditEnabled = uiState.value.isCreditEnabled,
                 isWalletIncomeEnabled = uiState.value.isWalletIncomeEnabled,
                 comment = uiState.value.currentComment,
-                note = uiState.value.currentNote,
+                note = if (userSettings.extraNoteEnabled) uiState.value.currentNote else "",
                 budgetSettings = uiState.value.budgetSettings,
                 resolveActivePeriodId = ::resolveActivePeriodId,
+                dateTime = if (userSettings.entryDateTimePickerEnabled) uiState.value.entryDateTime else null,
             )
             applyTransactionActions(actions)
         }
@@ -933,6 +947,7 @@ private class TransactionHandlerImpl(
         note: String,
         budgetSettings: BudgetSettings?,
         resolveActivePeriodId: suspend () -> Long,
+        dateTime: LocalDateTime?,
     ): ApplyTransactionResult = delegate.applyTransaction(
         input = input,
         isCalculation = isCalculation,
@@ -943,6 +958,7 @@ private class TransactionHandlerImpl(
         note = note,
         budgetSettings = budgetSettings,
         resolveActivePeriodId = this.resolveActivePeriodId,
+        dateTime = dateTime,
     )
 
     override suspend fun applyRecurrent(

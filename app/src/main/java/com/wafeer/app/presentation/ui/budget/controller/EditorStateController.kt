@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.math.BigDecimal
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 class EditorStateController {
 
@@ -26,7 +26,7 @@ class EditorStateController {
         data class CreditCutoffDialogVisibilityChanged(val visible: Boolean) : EditorChange
         data class PendingRecurrentAmountChanged(val amount: BigDecimal?) : EditorChange
         data class PendingRecurrentCommentChanged(val comment: String) : EditorChange
-        data class SelectedDateChanged(val date: LocalDate) : EditorChange
+        data class EntryDateTimeChanged(val dateTime: LocalDateTime?) : EditorChange
         data class WalletIncomeEnabledChanged(val enabled: Boolean) : EditorChange
     }
 
@@ -45,7 +45,7 @@ class EditorStateController {
         is EditorIntent.SetWalletIncomeEnabled -> setWalletIncomeEnabled(intent.enabled)
         is EditorIntent.DismissRecurrentDialog -> dismissRecurrentDialog()
         is EditorIntent.DismissCreditCutoffDialog -> dismissCreditCutoffDialog()
-        is EditorIntent.DateSelected -> setSelectedDate(intent.date)
+        is EditorIntent.EntryDateTimeSelected -> setEntryDateTime(intent.dateTime)
     }
 
     private fun setEditMode(mode: EditMode): List<EditorChange> {
@@ -155,12 +155,14 @@ class EditorStateController {
             showRecurrentDialog = false,
             pendingRecurrentAmount = null,
             pendingRecurrentComment = "",
+            isRecurrentEnabled = false,
         )
         _state.value = updated
         return listOf(
             EditorChange.RecurrentDialogVisibilityChanged(false),
             EditorChange.PendingRecurrentAmountChanged(null),
             EditorChange.PendingRecurrentCommentChanged(""),
+            EditorChange.RecurrentEnabledChanged(false),
         )
     }
 
@@ -176,9 +178,9 @@ class EditorStateController {
         )
     }
 
-    private fun setSelectedDate(date: LocalDate): List<EditorChange> {
-        _state.value = _state.value.copy(selectedDate = date)
-        return listOf(EditorChange.SelectedDateChanged(date))
+    private fun setEntryDateTime(dateTime: LocalDateTime?): List<EditorChange> {
+        _state.value = _state.value.copy(entryDateTime = dateTime)
+        return listOf(EditorChange.EntryDateTimeChanged(dateTime))
     }
 
     fun showRecurrentDialog(amount: BigDecimal, comment: String): List<EditorChange> {
@@ -249,7 +251,7 @@ data class EditorLocalState(
     val showCreditCutoffDialog: Boolean = false,
     val pendingRecurrentAmount: BigDecimal? = null,
     val pendingRecurrentComment: String = "",
-    val selectedDate: LocalDate = LocalDate.now(),
+    val entryDateTime: LocalDateTime? = null,
 )
 
 sealed interface EditorIntent {
@@ -264,5 +266,5 @@ sealed interface EditorIntent {
     data class SetWalletIncomeEnabled(val enabled: Boolean) : EditorIntent
     data object DismissRecurrentDialog : EditorIntent
     data object DismissCreditCutoffDialog : EditorIntent
-    data class DateSelected(val date: LocalDate) : EditorIntent
+    data class EntryDateTimeSelected(val dateTime: LocalDateTime?) : EditorIntent
 }

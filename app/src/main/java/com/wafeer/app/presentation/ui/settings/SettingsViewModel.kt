@@ -20,6 +20,8 @@ import com.wafeer.app.data.repository.SettingsRepository
 import com.wafeer.app.domain.model.AppColorScheme
 import com.wafeer.app.domain.model.ContrastMode
 import com.wafeer.app.domain.model.PeriodMappingMode
+import com.wafeer.app.domain.model.PillAction
+import com.wafeer.app.domain.model.PillLayout
 import com.wafeer.app.domain.model.SavingsPreferences
 import com.wafeer.app.domain.model.ThemeMode
 import com.wafeer.app.domain.model.TypographyMode
@@ -57,6 +59,8 @@ data class SettingsUiState(
     val isMaterialYouEnabled: Boolean = false,
     val isRoundedFontEnabled: Boolean = true,
     val isAmoledEnabled: Boolean = false,
+    val isEntryDateTimePickerEnabled: Boolean = false,
+    val pillLayout: PillLayout = PillLayout.DEFAULT,
     val isCreditQuickToggleEnabled: Boolean = false,
     val showPastTransactions: Boolean = true,
     val isCategoryPickerDirectPopupEnabled: Boolean = false,
@@ -196,6 +200,8 @@ class SettingsViewModel @Inject constructor(
             isMaterialYouEnabled = settings.dynamicColorEnabled,
             isRoundedFontEnabled = settings.isRoundedFontEnabled,
             isAmoledEnabled = settings.isAmoledEnabled,
+            isEntryDateTimePickerEnabled = settings.entryDateTimePickerEnabled,
+            pillLayout = settings.pillLayout,
             isCreditQuickToggleEnabled = settings.isCreditQuickToggleEnabled,
             showPastTransactions = settings.showPastTransactions,
             isCategoryPickerDirectPopupEnabled = settings.categoryPickerDirectPopupEnabled,
@@ -386,6 +392,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun onEntryDateTimePickerToggle() {
+        val newValue = !uiState.value.isEntryDateTimePickerEnabled
+        viewModelScope.launch {
+            settingsRepository.setEntryDateTimePickerEnabled(newValue)
+        }
+    }
+
+    fun onPillPresetSelected(index: Int) {
+        savePillLayout(uiState.value.pillLayout.withPreset(index))
+    }
+
+    fun onPillActionToggle(action: PillAction) {
+        savePillLayout(uiState.value.pillLayout.toggle(action))
+    }
+
+    private fun savePillLayout(layout: PillLayout) {
+        if (layout == uiState.value.pillLayout) return
+        viewModelScope.launch {
+            settingsRepository.setPillLayout(layout)
+        }
+    }
+
     fun onCensorModeToggle() {
         censorManager.setCensored(!uiState.value.isCensored)
     }
@@ -395,6 +423,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setCreditQuickToggleEnabled(newValue)
         }
+        val layout = uiState.value.pillLayout
+        savePillLayout(
+            when {
+                !newValue -> layout.without(PillAction.CREDIT)
+                PillAction.CREDIT in layout.actions -> layout
+                else -> layout.toggle(PillAction.CREDIT)
+            }
+        )
     }
 
     fun onCutoffDayChange(day: Int) {

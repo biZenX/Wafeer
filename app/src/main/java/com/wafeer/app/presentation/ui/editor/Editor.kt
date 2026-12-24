@@ -13,10 +13,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -81,6 +85,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,6 +120,8 @@ import com.wafeer.app.domain.model.BudgetSettings
 import com.wafeer.app.domain.model.BudgetSplitMode
 import com.wafeer.app.domain.model.BudgetState
 import com.wafeer.app.domain.model.CategoryLimitUnit
+import com.wafeer.app.domain.model.PillAction
+import com.wafeer.app.domain.model.PillLayout
 import com.wafeer.app.domain.model.RecurrentFrequency
 import com.wafeer.app.domain.model.SupportedCurrency
 import com.wafeer.app.domain.model.SymbolPosition
@@ -128,6 +135,9 @@ import com.wafeer.app.presentation.ui.editor.category.NewCategoryTag
 import com.wafeer.app.presentation.ui.editor.category.SelectedCategoryLimitCard
 import com.wafeer.app.presentation.ui.editor.dialogs.CreditCutoffDayDialog
 import com.wafeer.app.presentation.ui.editor.dialogs.RecurrentExpenseDialog
+import com.wafeer.app.presentation.ui.history.edit.TransactionDateTimeRow
+import com.wafeer.app.presentation.ui.history.edit.dialogs.EditDatePickerDialog
+import com.wafeer.app.presentation.ui.history.edit.dialogs.EditTimePickerDialog
 import com.wafeer.app.presentation.ui.editor.note.EditableNoteTag
 import com.wafeer.app.presentation.ui.editor.sheets.BudgetPeriodSheet
 import com.wafeer.app.presentation.ui.theme.WafeerTheme
@@ -145,12 +155,13 @@ import com.wafeer.app.presentation.util.LocalCensorMode
 import com.wafeer.app.presentation.util.Utils.strongHapticFeedback
 import com.wafeer.app.presentation.util.Utils.weakHapticFeedback
 import com.wafeer.app.presentation.util.haptic.HapticUtil.performUIHaptic
-import com.wafeer.app.presentation.util.font.format.symbolOnlyCurrencyFormat
+import com.wafeer.app.presentation.util.font.format.typedAmountFormat
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import logcat.logcat
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
 
 private val EditorFontSize = 96.sp
@@ -200,8 +211,10 @@ fun Editor(
     onRecurrentToggle: (Boolean) -> Unit = {},
     onCreditToggle: (Boolean) -> Unit = {},
     onWalletIncomeToggle: (Boolean) -> Unit = {},
+    onEntryDateTimeSelected: ((LocalDateTime) -> Unit)? = null,
     onDismissTip: (Int) -> Unit = {},
     showCreditQuickToggleFeature: Boolean = false,
+    pillLayout: PillLayout = PillLayout.DEFAULT,
     extraNoteEnabled: Boolean = false,
     newCategoryTagEnabled: Boolean = false,
     directCategoryPopupEnabled: Boolean = false,
@@ -281,6 +294,16 @@ fun Editor(
             initialDay = uiState.budgetSettings?.creditCardCutoffDay ?: 15,
             onDismiss = onDismissCreditCutoffDialog,
             onConfirm = onCreditCutoffConfirm
+        )
+    }
+
+    val today = LocalDate.now()
+    val entryDateTimePicker = onEntryDateTimeSelected?.let { onSelected ->
+        EntryDateTimePicker(
+            dateTime = uiState.entryDateTime ?: LocalDateTime.now(),
+            minDate = uiState.budgetSettings?.startDate,
+            maxDate = uiState.budgetSettings?.let { minOf(today, it.getPeriodEndDate()) } ?: today,
+            onSelected = onSelected,
         )
     }
 
@@ -372,245 +395,17 @@ fun Editor(
                             Spacer(Modifier.width(topBarIconGap))
                         }
 
-                        val walletDescription = stringResource(R.string.wallet_mode_tooltip)
-                        val recurrentDescription = "Recurrent payment"
-                        val creditDescription = "Credit card payment"
-
-                        if (showCreditQuickToggleFeature) {
-                            FlowRow(
-                                modifier = Modifier.fillMaxHeight(),
-                                horizontalArrangement = Arrangement.spacedBy(
-                                    ButtonGroupDefaults.ConnectedSpaceBetween
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above
-                                    ),
-                                    tooltip = {
-                                        PlainTooltip(
-                                            modifier = Modifier.semantics {
-                                                liveRegion = LiveRegionMode.Assertive
-                                                paneTitle = creditDescription
-                                            }
-                                        ) { Text(creditDescription) }
-                                    },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    ToggleButton(
-                                        checked = uiState.isCreditEnabled,
-                                        onCheckedChange = {
-                                            performUIHaptic(view)
-                                            onCreditToggle(it)
-                                        },
-                                        shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .semantics { role = Role.RadioButton }
-                                            .let { m ->
-                                                if (tutorialBoxState != null) m.markForTutorial(
-                                                    tutorialBoxState,
-                                                    index = 8
-                                                ) else m
-                                            },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
-                                                alpha = 0.65f
-                                            ),
-                                            checkedContainerColor = MaterialTheme.colorScheme.tertiary,
-                                            contentColor = MaterialTheme.colorScheme.tertiary,
-                                            checkedContentColor = MaterialTheme.colorScheme.onTertiary
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.CreditCard,
-                                            contentDescription = creditDescription
-                                        )
-                                    }
-                                }
-
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above
-                                    ),
-                                    tooltip = {
-                                        PlainTooltip(
-                                            modifier = Modifier.semantics {
-                                                liveRegion = LiveRegionMode.Assertive
-                                                paneTitle = walletDescription
-                                            }
-                                        ) { Text(walletDescription) }
-                                    },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    ToggleButton(
-                                        checked = uiState.isWalletIncomeEnabled,
-                                        onCheckedChange = {
-                                            performUIHaptic(view)
-                                            onWalletIncomeToggle(it)
-                                        },
-                                        shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .semantics { role = Role.RadioButton },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
-                                                alpha = 0.65f
-                                            ),
-                                            checkedContainerColor = Color(0xFF10B981),
-                                            contentColor = Color(0xFF10B981),
-                                            checkedContentColor = Color.White
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.AccountBalanceWallet,
-                                            contentDescription = walletDescription
-                                        )
-                                    }
-                                }
-
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above
-                                    ),
-                                    tooltip = {
-                                        PlainTooltip(
-                                            modifier = Modifier.semantics {
-                                                liveRegion = LiveRegionMode.Assertive
-                                                paneTitle = recurrentDescription
-                                            }
-                                        ) { Text(recurrentDescription) }
-                                    },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    ToggleButton(
-                                        checked = uiState.isRecurrentEnabled,
-                                        onCheckedChange = { checked ->
-                                            performUIHaptic(view)
-                                            onRecurrentToggle(checked)
-                                        },
-                                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .semantics { role = Role.RadioButton }
-                                            .let { m ->
-                                                if (tutorialBoxState != null) m.markForTutorial(
-                                                    tutorialBoxState,
-                                                    index = 4
-                                                ) else m
-                                            },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
-                                                alpha = 0.65f
-                                            ),
-                                            checkedContainerColor = MaterialTheme.colorScheme.tertiary,
-                                            contentColor = MaterialTheme.colorScheme.tertiary,
-                                            checkedContentColor = MaterialTheme.colorScheme.onTertiary
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.EventRepeat,
-                                            contentDescription = recurrentDescription
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            FlowRow(
-                                modifier = Modifier.fillMaxHeight(),
-                                horizontalArrangement = Arrangement.spacedBy(
-                                    ButtonGroupDefaults.ConnectedSpaceBetween
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above
-                                    ),
-                                    tooltip = {
-                                        PlainTooltip(
-                                            modifier = Modifier.semantics {
-                                                liveRegion = LiveRegionMode.Assertive
-                                                paneTitle = walletDescription
-                                            }
-                                        ) { Text(walletDescription) }
-                                    },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    ToggleButton(
-                                        checked = uiState.isWalletIncomeEnabled,
-                                        onCheckedChange = {
-                                            performUIHaptic(view)
-                                            onWalletIncomeToggle(it)
-                                        },
-                                        shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .semantics { role = Role.RadioButton },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
-                                                alpha = 0.65f
-                                            ),
-                                            checkedContainerColor = Color(0xFF10B981),
-                                            contentColor = Color(0xFF10B981),
-                                            checkedContentColor = Color.White
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.AccountBalanceWallet,
-                                            contentDescription = walletDescription
-                                        )
-                                    }
-                                }
-
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Below
-                                    ),
-                                    tooltip = {
-                                        PlainTooltip(
-                                            modifier = Modifier.semantics {
-                                                liveRegion = LiveRegionMode.Assertive
-                                                paneTitle = recurrentDescription
-                                            }
-                                        ) { Text(recurrentDescription) }
-                                    },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    ToggleButton(
-                                        checked = uiState.isRecurrentEnabled,
-                                        onCheckedChange = { checked ->
-                                            performUIHaptic(view)
-                                            onRecurrentToggle(checked)
-                                        },
-                                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .semantics { role = Role.RadioButton }
-                                            .let { m ->
-                                                if (tutorialBoxState != null) m.markForTutorial(
-                                                    tutorialBoxState,
-                                                    index = 4
-                                                ) else m
-                                            },
-                                        colors = ToggleButtonDefaults.toggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
-                                                alpha = 0.65f
-                                            ),
-                                            checkedContainerColor = MaterialTheme.colorScheme.tertiary,
-                                            contentColor = MaterialTheme.colorScheme.tertiary,
-                                            checkedContentColor = MaterialTheme.colorScheme.onTertiary
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.EventRepeat,
-                                            contentDescription = recurrentDescription
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        PillActionRow(
+                            layout = pillLayout
+                                .let { if (showCreditQuickToggleFeature) it else it.without(PillAction.CREDIT) },
+                            isWalletIncomeEnabled = uiState.isWalletIncomeEnabled,
+                            isCreditEnabled = uiState.isCreditEnabled,
+                            isRecurrentEnabled = uiState.isRecurrentEnabled,
+                            onWalletIncomeToggle = onWalletIncomeToggle,
+                            onCreditToggle = onCreditToggle,
+                            onRecurrentToggle = onRecurrentToggle,
+                            tutorialBoxState = tutorialBoxState,
+                        )
                     }
                 } else {
                     Row(
@@ -747,6 +542,7 @@ fun Editor(
                     onHideCategoryGrid = onHideCategoryGrid,
                     onDisableCalculationMode = onDisableCalculationMode,
                     onApply = onApply,
+                    entryDateTimePicker = entryDateTimePicker,
                     tutorialBoxState = tutorialBoxState,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -842,10 +638,10 @@ private fun EditingContent(
     onHideCategoryGrid: () -> Unit = {},
     onDisableCalculationMode: () -> Unit = {},
     onApply: () -> Unit = {},
+    entryDateTimePicker: EntryDateTimePicker? = null,
     tutorialBoxState: TutorialBoxState? = null,
     modifier: Modifier = Modifier
 ) {
-    val currencyFormat = symbolOnlyCurrencyFormat(currencyCode)
 
     val effectiveTags = remember(isWalletIncomeEnabled, tags) {
         if (isWalletIncomeEnabled) {
@@ -896,7 +692,7 @@ private fun EditingContent(
 
                 val formattedRemaining = if (useLeadingSignOrder) {
                     val value = remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                    val formatted = currencyFormat.format(value)
+                    val formatted = typedAmountFormat(currencyCode, input).format(value)
                     formatted.replace(currencySymbol, "").trim()
                 } else {
                     remaining
@@ -964,7 +760,7 @@ private fun EditingContent(
                 }.toAnnotatedString()
             } else {
                 val value = input.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                val formatted = currencyFormat.format(value)
+                val formatted = typedAmountFormat(currencyCode, input).format(value)
                 val amount = formatted.replace(currencySymbol, "").trim()
                 AnnotatedString.Builder().apply {
                     if (formatted.startsWith(currencySymbol)) {
@@ -1065,6 +861,34 @@ private fun EditingContent(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
+            var lastEntryDateTimePicker by remember { mutableStateOf(entryDateTimePicker) }
+            if (entryDateTimePicker != null) lastEntryDateTimePicker = entryDateTimePicker
+            val entryRowState = remember { MutableTransitionState(false) }
+            SideEffect {
+                entryRowState.targetState = entryDateTimePicker != null
+            }
+            AnimatedVisibility(
+                visibleState = entryRowState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clipToBounds(),
+                enter = slideInVertically(tween(425, easing = FastOutSlowInEasing)) { -it * 2 } +
+                    expandVertically(tween(425, easing = FastOutSlowInEasing), expandFrom = Alignment.Top) +
+                    fadeIn(tween(425, easing = FastOutSlowInEasing)),
+                exit = slideOutVertically(tween(425, easing = FastOutSlowInEasing)) { -it * 2 } +
+                    shrinkVertically(tween(425, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top) +
+                    fadeOut(tween(425, easing = FastOutSlowInEasing)),
+            ) {
+                lastEntryDateTimePicker?.let { picker ->
+                    EntryDateTimeRow(
+                        picker = picker,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1259,6 +1083,56 @@ private fun EditingContent(
                 )
             }
         }
+    }
+}
+
+private data class EntryDateTimePicker(
+    val dateTime: LocalDateTime,
+    val minDate: LocalDate?,
+    val maxDate: LocalDate,
+    val onSelected: (LocalDateTime) -> Unit,
+)
+
+@Composable
+private fun EntryDateTimeRow(picker: EntryDateTimePicker, modifier: Modifier = Modifier) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    val date = picker.dateTime.toLocalDate()
+    val time = picker.dateTime.toLocalTime()
+
+    TransactionDateTimeRow(
+        date = date,
+        time = time,
+        onDateClick = { showDatePicker = true },
+        onTimeClick = { showTimePicker = true },
+        today = LocalDate.now(),
+        fillWidth = true,
+        modifier = modifier,
+    )
+
+    if (showDatePicker) {
+        EditDatePickerDialog(
+            initialDate = date,
+            minDate = picker.minDate,
+            maxDate = picker.maxDate,
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { selected ->
+                picker.onSelected(selected.atTime(time))
+                showDatePicker = false
+            },
+        )
+    }
+
+    if (showTimePicker) {
+        EditTimePickerDialog(
+            initialHour = time.hour,
+            initialMinute = time.minute,
+            onDismiss = { showTimePicker = false },
+            onTimeSelected = { hour, minute ->
+                picker.onSelected(date.atTime(hour, minute))
+                showTimePicker = false
+            },
+        )
     }
 }
 

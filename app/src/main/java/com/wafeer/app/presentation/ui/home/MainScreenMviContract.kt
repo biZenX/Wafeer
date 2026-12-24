@@ -3,6 +3,7 @@ package com.wafeer.app.presentation.ui.home
 import com.wafeer.app.domain.model.BudgetPeriod
 import com.wafeer.app.domain.model.FirstLaunchTutorialStage
 import com.wafeer.app.domain.model.LeftoverChoice
+import com.wafeer.app.domain.model.PillLayout
 import com.wafeer.app.domain.model.Transaction
 import com.wafeer.app.presentation.ui.budget.mvi.intent.BudgetEditorIntent
 import com.wafeer.app.presentation.ui.budget.mvi.intent.BudgetNumpadIntent
@@ -77,6 +78,8 @@ data class MainScreenUiState(
     val categoryGridModeEnabled: Boolean = false,
     val extraNoteEnabled: Boolean = false,
     val newCategoryTagEnabled: Boolean = false,
+    val entryDateTimePickerEnabled: Boolean = false,
+    val pillLayout: PillLayout = PillLayout.DEFAULT,
     val demoModeActive: Boolean = false,
     val demoMissionCompleted: Boolean = false,
 )
@@ -104,6 +107,8 @@ data class MainScreenFeatureFlags(
     val categoryGridModeEnabled: Boolean,
     val extraNoteEnabled: Boolean,
     val newCategoryTagEnabled: Boolean,
+    val entryDateTimePickerEnabled: Boolean = false,
+    val pillLayout: PillLayout = PillLayout.DEFAULT,
 )
 
 data class MainScreenBudgetPeriodState(

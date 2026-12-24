@@ -60,6 +60,18 @@ class NumpadControllerTest {
     }
 
     @Test
+    fun `when_more_than_two_decimal_digits_typed_then_extra_digits_are_ignored`() {
+        val controller = newController()
+        listOf("1", "2").forEach { controller.process(NumpadIntent.NumberTapped(it), false) }
+        controller.process(NumpadIntent.DotTapped, false)
+        controller.process(NumpadIntent.NumberTapped("3"), false)
+        controller.process(NumpadIntent.NumberTapped("4"), false)
+        controller.process(NumpadIntent.NumberTapped("5"), false)
+
+        assertThat(controller.input.value).isEqualTo("12.34")
+    }
+
+    @Test
     fun `when_dot_tapped_twice_in_same_segment_then_second_dot_is_ignored`() {
         val controller = newController()
         controller.process(NumpadIntent.NumberTapped("5"), currentIsCalculation = false)

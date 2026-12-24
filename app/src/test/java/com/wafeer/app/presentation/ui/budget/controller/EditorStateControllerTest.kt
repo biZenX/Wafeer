@@ -6,7 +6,7 @@ import com.wafeer.app.presentation.ui.editor.AnimState
 import com.wafeer.app.presentation.ui.editor.EditMode
 import org.junit.Test
 import java.math.BigDecimal
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * Unit tests for [EditorStateController] — a pure state machine for the
@@ -211,10 +211,12 @@ class EditorStateControllerTest {
         assertThat(state.showRecurrentDialog).isFalse()
         assertThat(state.pendingRecurrentAmount).isNull()
         assertThat(state.pendingRecurrentComment).isEqualTo("")
+        assertThat(state.isRecurrentEnabled).isFalse()
         assertThat(changes).containsExactly(
             EditorChange.RecurrentDialogVisibilityChanged(false),
             EditorChange.PendingRecurrentAmountChanged(null),
             EditorChange.PendingRecurrentCommentChanged(""),
+            EditorChange.RecurrentEnabledChanged(false),
         )
     }
 
@@ -279,18 +281,18 @@ class EditorStateControllerTest {
     }
 
     // -------------------------------------------------------------------------
-    // DateSelected
+    // EntryDateTimeSelected
     // -------------------------------------------------------------------------
 
     @Test
-    fun `when_date_selected_is_processed_then_selected_date_and_change_are_updated`() {
+    fun `when_entry_date_time_selected_is_processed_then_entry_date_time_and_change_are_updated`() {
         val controller = newController()
-        val date = LocalDate.of(2026, 6, 21)
+        val dateTime = LocalDateTime.of(2026, 6, 21, 14, 30)
 
-        val changes = controller.process(EditorIntent.DateSelected(date), hasCreditCardCutoffDay = false)
+        val changes = controller.process(EditorIntent.EntryDateTimeSelected(dateTime), hasCreditCardCutoffDay = false)
 
-        assertThat(controller.state.value.selectedDate).isEqualTo(date)
-        assertThat(changes).containsExactly(EditorChange.SelectedDateChanged(date))
+        assertThat(controller.state.value.entryDateTime).isEqualTo(dateTime)
+        assertThat(changes).containsExactly(EditorChange.EntryDateTimeChanged(dateTime))
     }
 
     // -------------------------------------------------------------------------

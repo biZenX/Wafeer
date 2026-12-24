@@ -60,6 +60,7 @@ import com.wafeer.app.presentation.ui.history.sections.pastPeriodToggleSection
 import com.wafeer.app.presentation.ui.history.sections.pastTransactionDateSections
 import com.wafeer.app.presentation.ui.history.sections.transactionDateSections
 import com.wafeer.app.presentation.ui.theme.component.expense.NoTransactionsView
+import com.wafeer.app.presentation.util.font.format.currencyFractionDigits
 import com.wafeer.app.presentation.util.font.format.symbolOnlyCurrencyFormat
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -131,7 +132,9 @@ fun History(
     val resources = LocalResources.current
     val scrollState = rememberLazyListState()
     val currencyCode = uiState.budgetSettings?.currencyCode ?: "USD"
-    val currencyFormat = remember(currencyCode) { symbolOnlyCurrencyFormat(currencyCode) }
+    val currencyFormat = remember(currencyCode) {
+        symbolOnlyCurrencyFormat(currencyCode, minimumFractionDigits = currencyFractionDigits(currencyCode))
+    }
 
     val activeEditingTransaction = uiState.editingTransaction ?: uiState.recurrentToEdit
 

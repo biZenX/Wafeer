@@ -111,4 +111,34 @@ class ExpenseNotificationParserTest {
         assertEquals(BigDecimal("42.90"), parse("Purchase approved $42.90 USD at STARBUCKS"))
         assertEquals(BigDecimal("420.00"), parse("Compra MXN $420.00 en OXXO", "MXN"))
     }
+
+    @Test
+    fun parseSigned_detects_income_when_allowed() {
+        val result = ExpenseNotificationParser.parseSigned(
+            text = "Salary deposited +$1,250.50",
+            currencyCode = "USD",
+            denyWords = listOf("deposited"),
+            allowIncome = true,
+        )
+        assertNull(result)
+
+        val allowed = ExpenseNotificationParser.parseSigned(
+            text = "Salary received +$1,250.50",
+            currencyCode = "USD",
+            denyWords = emptyList(),
+            allowIncome = true,
+        )
+        assertEquals(SignedAmount(BigDecimal("1250.50"), isIncome = true), allowed)
+    }
+
+    @Test
+    fun parseSigned_prefers_amount_adjacent_to_currency() {
+        val result = ExpenseNotificationParser.parseSigned(
+            text = "Order 12345 charged $18.25",
+            currencyCode = "USD",
+            denyWords = emptyList(),
+            allowIncome = false,
+        )
+        assertEquals(SignedAmount(BigDecimal("18.25"), isIncome = false), result)
+    }
 }

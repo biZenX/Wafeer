@@ -130,4 +130,13 @@ class CurrencyFormatTest {
         assertThat(arabic).contains("\u0662\u0668")
         assertThat(arabic).contains("\u066A")
     }
+
+    @Test
+    fun `typedFractionDigits keeps typed trailing zeros capped at two`() {
+        assertThat(typedFractionDigits("12")).isEqualTo(0)
+        assertThat(typedFractionDigits("12.0")).isEqualTo(1)
+        assertThat(typedFractionDigits("12.50")).isEqualTo(2)
+        assertThat(typedFractionDigits("12.345")).isEqualTo(2)
+        assertThat(typedAmountFormat("USD", "12.50",).format(BigDecimal("12.5"))).isEqualTo("$12.50")
+    }
 }

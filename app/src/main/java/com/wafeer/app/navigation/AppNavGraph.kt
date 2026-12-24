@@ -31,6 +31,8 @@ import com.wafeer.app.presentation.ui.settings.SettingsViewModel
 import com.wafeer.app.presentation.ui.settings.appearance.AppearanceOptionsScreen
 import com.wafeer.app.presentation.ui.settings.bugreport.BugReportScreen
 import com.wafeer.app.presentation.ui.settings.features.FeatureLabScreen
+import com.wafeer.app.presentation.ui.settings.features.NotificationAppRulesScreen
+import com.wafeer.app.presentation.ui.settings.features.NotificationRulesViewModel
 import com.wafeer.app.presentation.ui.settings.features.NotificationScanScreen
 import com.wafeer.app.presentation.ui.settings.features.NotificationScanViewModel
 import com.wafeer.app.presentation.ui.subscriptions.SubscriptionsScreen
@@ -189,13 +191,8 @@ fun AppNavGraph(
 
             FeatureLabScreen(
                 state = uiState,
-                onCreditQuickToggle = viewModel::onCreditQuickToggleFeatureToggle,
                 onShowPastTransactionsToggle = viewModel::onShowPastTransactionsToggle,
-                onCategoryPickerDirectPopupToggle = viewModel::onCategoryPickerDirectPopupFeatureToggle,
-                onCategoryGridModeToggle = viewModel::onCategoryGridModeToggle,
-                onExtraNoteToggle = viewModel::onExtraNoteToggle,
                 onReserveUpcomingChargesToggle = viewModel::onReserveUpcomingChargesToggle,
-                onNewCategoryTagToggle = viewModel::onNewCategoryTagToggle,
                 onNavigateToNotificationScan = {
                     navController.navigate(Screen.NotificationScan.route)
                 },
@@ -206,11 +203,14 @@ fun AppNavGraph(
         composable(Screen.NotificationScan.route) {
             val viewModel: NotificationScanViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val rulesViewModel: NotificationRulesViewModel = hiltViewModel()
+            val rulesState by rulesViewModel.uiState.collectAsStateWithLifecycle()
             val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
             LaunchedEffect(lifecycleOwner) {
                 lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
                     viewModel.refreshAccess()
+                    rulesViewModel.refreshLastSeen()
                 }
             }
 
@@ -220,7 +220,34 @@ fun AppNavGraph(
                 onAppToggle = viewModel::onAppToggle,
                 onQueryChange = viewModel::onQueryChange,
                 onOpenAccessSettings = viewModel::openAccessSettings,
+                rules = rulesState,
+                onSaveRule = rulesViewModel::saveRule,
+                onOpenApp = { navController.navigate(Screen.NotificationAppRules.createRoute(it)) },
+                onSetAppEnabled = rulesViewModel::setAppEnabled,
+                onRefreshRules = rulesViewModel::refreshCurrentNotifications,
                 onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = Screen.NotificationAppRules.route,
+            arguments = listOf(
+                navArgument(Screen.NotificationAppRules.ARG_PACKAGE) {
+                    type = NavType.StringType
+                },
+            ),
+        ) { backStackEntry ->
+            val packageArg = backStackEntry.arguments?.getString(Screen.NotificationAppRules.ARG_PACKAGE).orEmpty()
+            val rulesViewModel: NotificationRulesViewModel = hiltViewModel()
+            val rulesState by rulesViewModel.uiState.collectAsStateWithLifecycle()
+
+            NotificationAppRulesScreen(
+                sourcePackage = packageArg.takeUnless { it == Screen.NotificationAppRules.ANY_APP },
+                state = rulesState,
+                onSave = rulesViewModel::saveRule,
+                onToggleRule = rulesViewModel::setEnabled,
+                onDeleteRule = rulesViewModel::deleteRule,
+                onSetAppEnabled = rulesViewModel::setAppEnabled,
             )
         }
 
@@ -238,6 +265,14 @@ fun AppNavGraph(
                 onMaterialYouToggle = viewModel::onMaterialYouToggle,
                 onRoundedFontToggle = viewModel::onRoundedFontToggle,
                 onAmoledToggle = viewModel::onAmoledToggle,
+                onEntryDateTimePickerToggle = viewModel::onEntryDateTimePickerToggle,
+                onCreditQuickToggle = viewModel::onCreditQuickToggleFeatureToggle,
+                onPillPresetSelected = viewModel::onPillPresetSelected,
+                onPillActionToggle = viewModel::onPillActionToggle,
+                onExtraNoteToggle = viewModel::onExtraNoteToggle,
+                onNewCategoryTagToggle = viewModel::onNewCategoryTagToggle,
+                onCategoryPickerDirectPopupToggle = viewModel::onCategoryPickerDirectPopupFeatureToggle,
+                onCategoryGridModeToggle = viewModel::onCategoryGridModeToggle,
                 onBack = { navController.popBackStack() }
             )
         }
