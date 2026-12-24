@@ -1194,4 +1194,82 @@
     <string name="without_date">بدون تاریخ</string>
     <string name="yesterday">دیروز</string>
     <string name="category_limit_summary">سقف: %1$s (%2$s)</string>
+    <string name="notification_auto_save_note">به‌صورت خودکار از اعلان ذخیره شد</string>
+    <string name="notification_rules_action_auto">تراکنش را خودکار ذخیره کن</string>
+    <string name="notification_rules_action_remind">یادم بیاور که کسرش کنم</string>
+    <string name="notification_rules_action_title">چه کاری انجام شود؟</string>
+    <string name="notification_rules_all_from">همه اعلان‌های %1$s</string>
+    <string name="notification_rules_any_app">هر برنامه‌ای</string>
+    <string name="notification_rules_anything">هر متنی</string>
+    <string name="notification_rules_back">بازگشت</string>
+    <string name="notification_rules_banner_expense">هزینه</string>
+    <string name="notification_rules_banner_income">درآمد</string>
+    <string name="notification_rules_banner_placeholder">نمونه اعلان شما اینجا نمایش داده می‌شود</string>
+    <string name="notification_rules_cancel">لغو</string>
+    <string name="notification_rules_card_label">پایان شماره کارت</string>
+    <string name="notification_rules_card_support">۴ رقم آخر، مثلاً ۲۵۶۱</string>
+    <string name="notification_rules_categories">دسته‌بندی‌های اعلان</string>
+    <string name="notification_rules_contains_card">%1$s، کارت *%2$s</string>
+    <string name="notification_rules_contains_label">متن شامل</string>
+    <string name="notification_rules_contains_support">کلماتی از اعلان، مثلاً TDC Oro</string>
+    <string name="notification_rules_create">ساخت قاعده</string>
+    <string name="notification_rules_delete">حذف قاعده</string>
+    <string name="notification_rules_done">انجام شد</string>
+    <string name="notification_rules_edit">ویرایش قاعده</string>
+    <string name="notification_rules_empty">هنوز قاعده‌ای نیست. یکی بسازید تا هزینه‌ها را از اعلان‌هایتان ذخیره یا یادآوری کنید.</string>
+    <string name="notification_rules_enabled">فعال</string>
+    <string name="notification_rules_expenses">هزینه‌ها</string>
+    <string name="notification_rules_incomes">درآمدها</string>
+    <string name="notification_rules_kind_expense">هزینه</string>
+    <string name="notification_rules_kind_income">درآمد</string>
+    <string name="notification_rules_kind_title">ثبت به‌عنوان</string>
+    <string name="notification_rules_more">گزینه‌های بیشتر</string>
+    <string name="notification_rules_never_seen">اعلان تازه‌ای نیست</string>
+    <string name="notification_rules_pick_app_title">یک برنامه انتخاب کنید</string>
+    <string name="notification_rules_refresh">بررسی اعلان‌های کنونی</string>
+    <string name="notification_rules_refresh_disconnected">برای خواندن اعلان‌های کنونی، پویش را روشن کنید</string>
+    <string name="notification_rules_refresh_none">هیچ اعلان کنونی با قاعده‌ای هم‌خوان نیست</string>
+    <string name="notification_rules_sample_label">برای آزمایش، نمونه‌ای از اعلان را بچسبانید</string>
+    <string name="notification_rules_save">ذخیره قاعده</string>
+    <string name="notification_rules_section_empty">هنوز قاعده‌ای از این نوع نیست</string>
+    <string name="notification_rules_sentence_mark_as">آن را ثبت کن به‌عنوان</string>
+    <string name="notification_rules_sentence_that_contains">که شامل</string>
+    <string name="notification_rules_sentence_then">آن‌گاه</string>
+    <string name="notification_rules_sentence_when">وقتی اعلانی دریافت می‌کنم از</string>
+    <string name="notification_rules_summary_auto">ذخیره خودکار تراکنش</string>
+    <string name="notification_rules_summary_ending">با پایان %1$s</string>
+    <string name="notification_rules_summary_filter">"%1$s"</string>
+    <string name="notification_rules_summary_remind">یادآوری برای کسر آن</string>
+    <string name="notification_rules_test_filter">آزمایش فیلتر</string>
+    <string name="notification_rules_test_match_expense">هزینه شناسایی شد. %1$s ذخیره می‌شود</string>
+    <string name="notification_rules_test_match_income">درآمد؛ %1$s به بودجه جاری افزوده می‌شود</string>
+    <string name="notification_rules_test_match_no_amount_expense">هزینه شناسایی شد اما مبلغی پیدا نشد</string>
+    <string name="notification_rules_test_match_no_amount_income">درآمد شناسایی شد اما مبلغی پیدا نشد</string>
+    <string name="notification_rules_test_no_match">با این قاعده هم‌خوان نیست</string>
+    <string name="notification_rules_title">قواعد اعلان</string>
+    <string name="notification_rules_too_broad">این قاعده با هر اعلان از هر برنامه هم‌خوان است. یک برنامه، متن یا پایان شماره کارت اضافه کنید تا محدودتر شود.</string>
+    <string name="pill_action_date_time">تاریخ و زمان</string>
+    <string name="settings_entry_date_time_subtitle">نمایش دکمه‌های تاریخ و زمان هنگام تایپ، برای ثبت هزینه در روز یا زمان پیش‌تر</string>
+    <string name="settings_entry_date_time_title">تاریخ و زمان برای ورودی‌های جدید</string>
+    <string name="settings_layout_edit_button">ویرایش چیدمان و دکمه‌ها</string>
+    <string name="settings_layout_page_categories">دسته‌بندی‌ها</string>
+    <string name="settings_pill_action_credit">پرداخت با کارت اعتباری</string>
+    <string name="settings_pill_action_recurring">هزینه دوره‌ای</string>
+    <string name="settings_pill_action_shown">هنگام تایپ مبلغ نمایش داده می‌شود</string>
+    <string name="settings_pill_action_wallet">واریز به کیف پول</string>
+    <string name="settings_pill_layout_preset_one_group">همه در یک گروه</string>
+    <string name="settings_pill_layout_preset_payments_first">پرداخت‌ها اول</string>
+    <string name="settings_pill_layout_preset_payments_grouped">پرداخت‌ها با هم</string>
+    <string name="settings_pill_layout_preset_separate">همه جدا</string>
+    <string name="settings_pill_layout_title">دکمه‌های نوار بالا</string>
+    <string name="spend_budget_card_available_label">موجود</string>
+    <string name="spend_budget_card_toggle_action">جابه‌جایی بین خرج‌شده و موجود</string>
+    <string-array name="settings_layout_preview_categories">
+        <item>خرید خواروبار</item>
+        <item>قهوه</item>
+        <item>حمل‌ونقل</item>
+        <item>اجاره</item>
+        <item>باشگاه</item>
+        <item>هدیه</item>
+    </string-array>
 </resources>
