@@ -1,0 +1,2 @@
+- fix: align Wear budget state calculations with phone metrics (rollover, reserved upcoming charges, and leftover choices)
+- fix: improve category tag icon accessibility and keep selected category label visible

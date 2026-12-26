@@ -631,6 +631,7 @@ fun changelogVersionCodeToName(code: Int): String {
         30103 -> "1.1.1"
         30107 -> "1.1.2"
         30108 -> "1.2.0"
+        30109 -> "1.2.1"
         else -> appVersionName
     }
 }
